@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Declare the `ops>=2.23.0` dependency. The library imports `ops` and uses `Relation.save` and `Relation.load`, which ops added in 2.23.0.
+- Declare the `pydantic>=2.12.0` dependency. The library uses the pydantic v2 API directly but only got pydantic through `cosl`, which doesn't bound it. 2.12.0 is the first release with wheels for every Python version this library supports.
 - Require `cosl>=1.8.0` and `requests>=2.25.0`. The unit tests need `cosl.types.AlertingRuleFormat`, which became public in cosl 1.8.0, and requests releases before 2.25.0 don't import on Python 3.12.
 
 ## [0.1.0]

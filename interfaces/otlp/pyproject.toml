@@ -17,6 +17,7 @@ dynamic = ["version"]
 dependencies = [
     "ops>=2.23.0",
     "cosl>=1.8.0",
+    "pydantic>=2.12.0",
     "requests>=2.25.0",
 ]
 
