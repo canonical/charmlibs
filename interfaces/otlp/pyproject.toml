@@ -15,7 +15,7 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "ops>=2.23.0",
+    "ops>=2.23.0,<4",
     "cosl>=1.12.1",
     "pydantic>=2.12.0",
 ]

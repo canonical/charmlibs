@@ -59,6 +59,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Declare the `ops>=2.23.0` dependency. The library imports `ops` and uses `Relation.save` and `Relation.load`, which ops added in 2.23.0.
+- Declare the `ops>=2.23.0,<4` dependency. The library imports `ops` and uses `Relation.save` and `Relation.load`, which ops added in 2.23.0. The cap means a charm doesn't pick up an ops major version the library hasn't been tested with.
 - Declare the `pydantic>=2.12.0` dependency. The library uses the pydantic v2 API directly but only got pydantic through `cosl`, which doesn't bound it. 2.12.0 is the first release with wheels for every Python version this library supports.
 - Drop the runtime dependency on `requests`. Only the unit tests use it.

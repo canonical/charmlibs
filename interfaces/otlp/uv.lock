@@ -42,7 +42,7 @@ unit = [
 [package.metadata]
 requires-dist = [
     { name = "cosl", specifier = ">=1.12.1" },
-    { name = "ops", specifier = ">=2.23.0" },
+    { name = "ops", specifier = ">=2.23.0,<4" },
     { name = "pydantic", specifier = ">=2.12.0" },
 ]
 
