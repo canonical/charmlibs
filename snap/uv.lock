@@ -20,7 +20,7 @@ unit = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-functional = [{ name = "pytest" }]
+functional = [{ name = "pytest", specifier = ">=8" }]
 integration = []
 lint = [{ name = "typing-extensions" }]
 unit = [{ name = "pytest", specifier = ">=8" }]

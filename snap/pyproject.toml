@@ -24,7 +24,7 @@ unit = [
     "pytest>=8",
 ]
 functional = [
-    "pytest",
+    "pytest>=8",
 ]
 integration = []
 
