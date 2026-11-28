@@ -1,4 +1,4 @@
-# 0.1.1 - 16 November 2026
+# 0.1.1 - 30 November 2026
 
 Require `ops>=2.23.0`, the first release with `Relation.save` and `Relation.load`, and `pydantic>=2.12.0`, since `Relation.save` can't serialise pydantic v1 models and 2.12.0 is the first release with wheels for every Python version this library supports (up to 3.14). Previously neither dependency had a lower bound.
 
