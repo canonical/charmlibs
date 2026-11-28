@@ -19,7 +19,7 @@ dependencies = []
 [dependency-groups]
 lint = []
 unit = [
-    "ops[testing]>=2.17",
+    "ops[testing]>=2.23.1",
 ]
 functional = []
 integration = []
