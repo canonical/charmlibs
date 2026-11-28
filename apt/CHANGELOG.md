@@ -1,4 +1,4 @@
-# 1.0.1 - 16 November 2026
+# 1.0.1 - 30 November 2026
 
 Require `opentelemetry-api>=1.16.0`. Older releases import `pkg_resources`, which isn't available in an environment without setuptools, so the library fails to import with them.
 
