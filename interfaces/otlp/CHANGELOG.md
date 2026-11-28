@@ -5,14 +5,6 @@ All notable changes to the charmlibs.interfaces.otlp library will be documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.1] - 2026-11-16
-
-### Fixed
-
-- Declare the `ops>=2.23.0` dependency. The library imports `ops` and uses `Relation.save` and `Relation.load`, which ops added in 2.23.0.
-- Declare the `pydantic>=2.12.0` dependency. The library uses the pydantic v2 API directly but only got pydantic through `cosl`, which doesn't bound it. 2.12.0 is the first release with wheels for every Python version this library supports.
-- Require `cosl>=1.8.0` and `requests>=2.25.0`. The unit tests need `cosl.types.AlertingRuleFormat`, which became public in cosl 1.8.0, and requests releases before 2.25.0 don't import on Python 3.12.
-
 ## [0.1.0]
 
 ### Added
@@ -54,3 +46,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Separated the package into 2 private modules: _otlp and _rules
 - Enable user-defined rule labels
+
+## [0.6.0]
+
+### Updated
+
+- `OtlpProvider.rules` keeps the valid rule groups of a query type when another group of that type fails validation, instead of discarding the whole query type
+- Dropped rule groups are logged as a warning per query type
+- Minimum `cosl` version raised to 1.12.1
+
+## [0.6.1] - 2026-11-30
+
+### Fixed
+
+- Declare the `ops>=2.23.0` dependency. The library imports `ops` and uses `Relation.save` and `Relation.load`, which ops added in 2.23.0.
+- Declare the `pydantic>=2.12.0` dependency. The library uses the pydantic v2 API directly but only got pydantic through `cosl`, which doesn't bound it. 2.12.0 is the first release with wheels for every Python version this library supports.
+- Drop the runtime dependency on `requests`. Only the unit tests use it.
