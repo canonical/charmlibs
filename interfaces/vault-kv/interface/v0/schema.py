@@ -9,8 +9,8 @@ CA_CERT = (
     "-----BEGIN CERTIFICATE-----\nMIIDPzCCAiegAwIBAgIUSV4nLL94rCgt...\n-----END CERTIFICATE-----\n"
 )
 CREDENTIALS = {
-    "3081279da89c48a32923473c2c587019": "secret:cjk5slcrl3uc767oebp0",
-    "b49e6098f245344f1035c3aa0e0c9181": "secret:cjk5slcrl3uc767oebpg",
+    "3081279da89c48a32923473c2c587019": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjk5slcrl3uc767oebp0",
+    "b49e6098f245344f1035c3aa0e0c9181": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjk5slcrl3uc767oebpg",
 }
 
 
