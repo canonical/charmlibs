@@ -86,7 +86,7 @@ class ProviderAppData(BaseModel):
                     "app": "kubeflow-profiles",
                     "relation_name": "profiles-backup-config",
                     "model": "kubeflow",
-                    "spec": '{"include_namespaces":["kubeflow"],"include_resources":["profiles.kubeflow.org"],"exclude_namespaces":null,"exclude_resources":null,"label_selector":{"app":"kubeflow"},"ttl":null,"include_cluster_resources":false,"schedule":null,"paused":null,"skip_immediately":null,"use_owner_references_in_backup":null}',
+                    "spec": '{"include_namespaces":null,"include_resources":["profiles.kubeflow.org"],"exclude_namespaces":null,"exclude_resources":null,"label_selector":null,"ttl":null,"include_cluster_resources":null,"schedule":null,"paused":null,"skip_immediately":null,"use_owner_references_in_backup":null}',
                 },
                 {
                     "app": "my-app",
