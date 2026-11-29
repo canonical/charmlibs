@@ -207,6 +207,17 @@ jobs:
             : 'CHANGELOG.md must be updated before merging :('
             exit 1
           fi
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+      - name: Ensure the release notes can be extracted from CHANGELOG.md
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -xueo pipefail
+          # The publish workflow feeds this section to `gh release create
+          # --notes-file`. Parse it here too, so a heading the extractor
+          # can't match fails the PR rather than the release.
+          VERSION=$(.scripts/ls.py packages --regex "^${PACKAGE}$" --exclude-examples --exclude-placeholders --output-only version --no-json)
+          .scripts/extract_changelog.py "${PACKAGE}/CHANGELOG.md" "${VERSION}"
 
   changelogs-updated-if-releasing:  # GitHub status checks require a static job name
     needs: [changelog-updated]
@@ -250,7 +261,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
-      - run: uvx zizmor@v1.11.0 --format=sarif . > results.sarif
+      - run: uv run --only-group zizmor -- zizmor --format=sarif . > results.sarif
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370  # v4.39.1

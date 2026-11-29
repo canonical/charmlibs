@@ -174,6 +174,8 @@ extensions = [
     "sphinx_related_links",
     # llms.txt generation (Sphinx Stack 2.0)
     "sphinx_llm.txt",
+    # For "In this documentation" on the homepage
+    "sphinx_structured_toc",
     # charmlibs-specific extensions
     "sphinxcontrib.cairosvgconverter",
     "sphinxcontrib.mermaid",
@@ -185,6 +187,12 @@ extensions = [
     "sphinx_sitemap",
     *local_extensions,
 ]
+
+# sphinx-last-updated-by-git: don't look for Git timestamps in the .save directory, where the
+# package_docs extension stores per-package doctree pickles. The pickles are untracked, so
+# there's no timestamp to get from them, and missing ones would otherwise each emit a warning
+# (which fails the -W build) until a full `just docs` run has built every package.
+git_exclude_patterns = ['.save/**']
 
 # Custom MyST syntax extensions; see
 # https://myst-parser.readthedocs.io/en/latest/syntax/optional.html
