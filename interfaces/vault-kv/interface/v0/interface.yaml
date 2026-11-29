@@ -7,11 +7,7 @@ description: |
   The `vault-kv` interface allows charms to securely request and receive the credentials needed to interact with the Key-Value (KV) backend of Vault.
   The requirer charm requests a KV mount and credentials for each unit, and the provider charm creates them and shares them, with the credentials in Juju secrets.
 
-providers:
-  - name: vault-k8s
-    url: https://github.com/canonical/vault-k8s-operator
-  - name: vault
-    url: https://github.com/canonical/vault-k8s-operator
+providers: []
 requirers: []
 
 maintainer: tls
