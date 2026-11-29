@@ -14,17 +14,7 @@ providers:
     url: https://github.com/canonical/postgresql-operator
   - name: postgresql-k8s
     url: https://github.com/canonical/postgresql-k8s-operator
-  - name: pgbouncer
-    url: https://github.com/canonical/pgbouncer-operator
-  - name: pgbouncer-k8s
-    url: https://github.com/canonical/pgbouncer-k8s-operator
 
-requirers:
-  - name: pgbouncer
-    url: https://github.com/canonical/pgbouncer-operator
-  - name: pgbouncer-k8s
-    url: https://github.com/canonical/pgbouncer-k8s-operator
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
+requirers: []
 
 maintainer: data-postgresql
