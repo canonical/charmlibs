@@ -11,11 +11,7 @@ description: |
   A typical provider is the SD-Core Webui charm, which is responsible for the configuration of the SD-Core network, and a typical requirer is the SD-Core NMS (Network Management System) charm, which provides a user interface to manage and configure the network.
   The SD-Core NMS charm has since taken over the role of the Webui charm, and no longer uses this interface.
 
-providers:
-  - name: sdcore-webui-k8s
-    url: https://github.com/canonical/sdcore-webui-k8s-operator
-requirers:
-  - name: sdcore-nms-k8s
-    url: https://github.com/canonical/sdcore-nms-k8s-operator
+providers: []
+requirers: []
 
 maintainer: charmlibs-maintainers

@@ -9,13 +9,7 @@ description: |
   Within 5G, the Network Repository Function (NRF) is responsible for providing information about discovered network function instances.
   The `fiveg_nrf` interface allows a network function to get the NRF's URL, so that it can register itself or learn about registered network functions.
 
-providers:
-  - name: sdcore-nrf-k8s
-    url: https://github.com/canonical/sdcore-nrf-k8s-operator
-requirers:
-  - name: sdcore-amf-k8s
-    url: https://github.com/canonical/sdcore-amf-k8s-operator
-  - name: sdcore-smf-k8s
-    url: https://github.com/canonical/sdcore-smf-k8s-operator
+providers: []
+requirers: []
 
 maintainer: charmlibs-maintainers

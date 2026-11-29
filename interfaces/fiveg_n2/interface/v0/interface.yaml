@@ -13,10 +13,6 @@ description: |
 providers:
   - name: sdcore-amf-k8s
     url: https://github.com/canonical/sdcore-amf-k8s-operator
-requirers:
-  - name: sdcore-gnbsim-k8s
-    url: https://github.com/canonical/sdcore-gnbsim-k8s-operator
-  - name: oai-ran-cu-k8s
-    url: https://github.com/canonical/oai-ran-cu-k8s-operator
+requirers: []
 
 maintainer: charmlibs-maintainers

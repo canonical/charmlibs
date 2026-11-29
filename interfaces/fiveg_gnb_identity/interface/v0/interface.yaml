@@ -11,11 +11,7 @@ description: |
   In a typical 5G network, the provider of this interface would be a gNodeB, and the requirer would be the NMS (Network Management System).
   The charms that used this interface have replaced it with `fiveg_core_gnb`.
 
-providers:
-  - name: sdcore-gnbsim-k8s
-    url: https://github.com/canonical/sdcore-gnbsim-k8s-operator
-requirers:
-  - name: sdcore-nms-k8s
-    url: https://github.com/canonical/sdcore-nms-k8s-operator
+providers: []
+requirers: []
 
 maintainer: charmlibs-maintainers

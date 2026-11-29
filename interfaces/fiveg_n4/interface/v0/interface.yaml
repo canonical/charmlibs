@@ -10,13 +10,7 @@ description: |
   The `fiveg_n4` interface allows a charm to get the hostname and port of the UPF's N4 interface, so that it can communicate with the UPF over that interface.
   In a typical 5G network, the N4 interface is used between the UPF and the SMF.
 
-providers:
-  - name: sdcore-upf-k8s
-    url: https://github.com/canonical/sdcore-upf-k8s-operator
-  - name: sdcore-upf
-    url: https://github.com/canonical/sdcore-upf-operator
-requirers:
-  - name: sdcore-nms-k8s
-    url: https://github.com/canonical/sdcore-nms-k8s-operator
+providers: []
+requirers: []
 
 maintainer: charmlibs-maintainers

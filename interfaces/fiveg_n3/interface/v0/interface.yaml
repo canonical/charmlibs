@@ -10,9 +10,7 @@ description: |
   The `fiveg_n3` interface allows a charm to get the UPF's IP address, so that it can communicate with the UPF over the N3 interface.
   In a typical 5G network, the requirer of this interface would be a gNodeB (a 5G base station).
 
-providers:
-  - name: sdcore-upf-k8s
-    url: https://github.com/canonical/sdcore-upf-k8s-operator
+providers: []
 requirers: []
 
 maintainer: charmlibs-maintainers
