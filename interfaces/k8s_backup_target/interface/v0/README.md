@@ -4,6 +4,8 @@
 
 Keywords are as in RFC 2119.
 
+In this interface, the client charm is the provider and the backup charm is the requirer. In charm metadata it's the other way round. Client charms declare the endpoint under `requires`, and backup charms declare it under `provides`.
+
 ### Provider
 
 - MUST write `backup_targets` to the application databag from the leader unit.
