@@ -32,7 +32,10 @@ class ProviderAppData(BaseModel):
     )
 
     grpc_api_url: str = Field(
-        description='The URL of the gRPC API.',
+        description=(
+            'The URL of the gRPC API. Without ingress, this is a host and port with no scheme,'
+            ' unlike `http_api_url`.'
+        ),
         title='gRPC URL',
         examples=['openfga-k8s.mymodel.svc.cluster.local:8081', 'http://10.10.0.17:8081'],
     )
