@@ -21,8 +21,6 @@ providers:
     url: https://github.com/canonical/kfp-operators
   - name: kubeflow-profiles
     url: https://github.com/canonical/kubeflow-profiles-operator
-  - name: mlmd
-    url: https://github.com/canonical/mlmd-operator
 
 requirers:
   - name: kfp-api
@@ -30,10 +28,6 @@ requirers:
   - name: kfp-ui
     url: https://github.com/canonical/kfp-operators
   - name: kfp-persistence
-    url: https://github.com/canonical/kfp-operators
-  - name: kfp-schedwf
-    url: https://github.com/canonical/kfp-operators
-  - name: kfp-metadata-writer
     url: https://github.com/canonical/kfp-operators
   - name: kubeflow-dashboard
     url: https://github.com/canonical/kubeflow-dashboard-operator

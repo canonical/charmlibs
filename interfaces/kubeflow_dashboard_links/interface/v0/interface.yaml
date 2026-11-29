@@ -12,8 +12,6 @@ description: |
 providers:
   - name: kubeflow-dashboard
     url: https://github.com/canonical/kubeflow-dashboard-operator
-requirers:
-  - name: kfp-ui
-    url: https://github.com/canonical/kfp-operators
+requirers: []
 
 maintainer: mlops
