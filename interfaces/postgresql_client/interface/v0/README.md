@@ -18,7 +18,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - If the requirer lists `read-only-uris` in `requested-secrets`, MUST put a connection string for the read-only endpoints, in libpq's URI format, in the same secret as the credentials.
 - MAY write `version`, the version of the database engine.
 - SHOULD write `tls`, `True` or `False`, to say whether TLS is enabled.
-- When TLS is enabled (such as with the [TLS Certificates Operator](https://github.com/canonical/tls-certificates-operator)), SHOULD write the CA chain in `tls-ca`. If the requirer lists `tls` or `tls-ca` in `requested-secrets`, those go in a Juju secret, whose ID the provider writes to `secret-tls`.
+- When TLS is enabled (for example, through a `tls-certificates` relation), SHOULD write the CA chain in `tls-ca`. If the requirer lists `tls` or `tls-ca` in `requested-secrets`, those go in a Juju secret, whose ID the provider writes to `secret-tls`.
 - If the requirer lists fields in `requested-secrets` other than those in the user and TLS secrets, MUST put those fields in another Juju secret and write its ID to `secret-extra`.
 - MUST add the roles in `extra-user-roles` to the relation user. If a requested role isn't valid, SHOULD set a blocked status.
 - MAY use the name and password in `requested-entity-secret` for the relation user, instead of generating them. If a user with that name already exists, MUST NOT reuse it, and SHOULD set a blocked status.
