@@ -11,8 +11,6 @@ providers:
   - name: wazuh-server
     url: https://github.com/canonical/wazuh-server-operator
 
-requirers:
-  - name: wazuh-dashboard
-    url: https://github.com/canonical/wazuh-dashboard-operator
+requirers: []
 
 maintainer: platform-engineering

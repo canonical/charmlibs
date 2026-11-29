@@ -11,17 +11,7 @@ description: |
 providers:
   - name: nginx-ingress-integrator
     url: https://github.com/canonical/nginx-ingress-integrator-operator
-  - name: content-cache-k8s
-    url: https://github.com/canonical/content-cache-k8s-operator
 
-requirers:
-  - name: content-cache-k8s
-    url: https://github.com/canonical/content-cache-k8s-operator
-  - name: discourse-k8s
-    url: https://github.com/canonical/discourse-k8s-operator
-  - name: synapse
-    url: https://github.com/canonical/synapse-operator
-  - name: wordpress-k8s
-    url: https://github.com/canonical/wordpress-k8s-operator
+requirers: []
 
 maintainer: platform-engineering

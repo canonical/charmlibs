@@ -12,14 +12,6 @@ providers:
   - name: saml-integrator
     url: https://github.com/canonical/saml-integrator-operator
 
-requirers:
-  - name: discourse-k8s
-    url: https://github.com/canonical/discourse-k8s-operator
-  - name: indico
-    url: https://github.com/canonical/indico-operator
-  - name: netbox-k8s
-    url: https://github.com/canonical/netbox-k8s-operator
-  - name: synapse
-    url: https://github.com/canonical/synapse-operator
+requirers: []
 
 maintainer: platform-engineering

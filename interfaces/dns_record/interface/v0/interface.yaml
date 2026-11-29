@@ -10,16 +10,8 @@ description: |
 version: 0
 status: published
 
-providers:
-  - name: bind
-    url: https://github.com/canonical/dns-operators
-  - name: dns-policy
-    url: https://github.com/canonical/dns-operators
+providers: []
 
-requirers:
-  - name: dns-integrator
-    url: https://github.com/canonical/dns-operators
-  - name: dns-policy
-    url: https://github.com/canonical/dns-operators
+requirers: []
 
 maintainer: platform-engineering
