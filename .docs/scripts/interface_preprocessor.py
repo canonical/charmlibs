@@ -748,8 +748,19 @@ def _nested_models(schema: _JsonSchema, defs: dict[str, _JsonSchema]) -> list[st
 def _cell(text: str) -> str:
     """Make text safe for a single Markdown table cell."""
     text = ' '.join(text.split())
-    # A '<' starts a raw HTML tag in Markdown, so `<name>` in a description would vanish.
-    return text.replace('|', '\\|').replace('<', '&lt;')
+    # A '<' starts a raw HTML tag in Markdown, so <name> in a description would vanish. Code spans
+    # show entities literally, so a '<' inside one is left alone.
+    out: list[str] = []
+    pos = 0
+    for span in _CODE_SPAN.finditer(text):
+        out.extend([text[pos : span.start()].replace('<', '&lt;'), span.group()])
+        pos = span.end()
+    out.append(text[pos:].replace('<', '&lt;'))
+    return ''.join(out).replace('|', '\\|')
+
+
+# A run of backticks, then anything, then a run of the same length.
+_CODE_SPAN = re.compile(r'(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)')
 
 
 if __name__ == '__main__':

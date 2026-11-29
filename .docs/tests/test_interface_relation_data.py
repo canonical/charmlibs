@@ -508,6 +508,14 @@ def test_markup_in_description_and_diagram_is_escaped():
     assert '-->|"unit: #quot;quoted#quot;"| provider' in diagram
 
 
+def test_angle_brackets_in_code_spans_are_not_escaped():
+    assert ip._cell('Set to `<name>.<namespace>`, not <name>.') == (
+        'Set to `<name>.<namespace>`, not &lt;name>.'
+    )
+    assert ip._cell('Use `` a`<b> `` or <c>.') == 'Use `` a`<b> `` or &lt;c>.'
+    assert ip._cell('An unclosed ` before <d>.') == 'An unclosed ` before &lt;d>.'
+
+
 def test_multi_line_description_stays_in_one_table_row():
     databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
     databags['provider-app'] = {
