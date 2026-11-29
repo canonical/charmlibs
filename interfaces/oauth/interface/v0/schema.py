@@ -195,7 +195,10 @@ class RequirerAppData(BaseModel):
     )
     client_id: str | None = Field(
         default=None,
-        description='The ID of the client, if the requirer sets one.',
+        description=(
+            "The ID of the client, if the requirer sets one. Hydra doesn't use it, because it"
+            ' creates the client and assigns its ID itself.'
+        ),
         examples=['myapp-client'],
     )
 
