@@ -17,8 +17,6 @@ providers:
   - name: kubeflow-profiles-operator
     url: https://github.com/canonical/kubeflow-profiles-operator
     branch: main
-  - name: velero-integrator
-    url: https://github.com/canonical/velero-integrator
 
 requirers:
   - name: velero-operator
