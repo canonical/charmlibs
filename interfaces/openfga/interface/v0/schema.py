@@ -13,7 +13,7 @@ class ProviderAppData(BaseModel):
             'examples': [
                 {
                     'store_id': '01GK13VYZK62Q1T0X55Q2BHYD6',
-                    'token_secret_id': 'secret:cs8l6hvmp25c77r5ou5g',
+                    'token_secret_id': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cs8l6hvmp25c77r5ou5g',
                     'address': '10.10.0.17',
                     'scheme': 'http',
                     'port': '8080',
@@ -58,7 +58,7 @@ class ProviderAppData(BaseModel):
             'OpenFGA service, under the `token` key.'
         ),
         title='Secret ID of the OpenFGA token',
-        examples=['secret:cs8l6hvmp25c77r5ou5g'],
+        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cs8l6hvmp25c77r5ou5g'],
     )
     token: str | None = Field(
         default=None,
