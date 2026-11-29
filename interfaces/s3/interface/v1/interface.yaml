@@ -12,21 +12,7 @@ providers:
     url: https://github.com/canonical/object-storage-integrator/tree/main/s3
 
 requirers:
-  - name: mysql
-    url: https://github.com/canonical/mysql-operators/tree/main/machines
-  - name: mysql-k8s
-    url: https://github.com/canonical/mysql-operators/tree/main/kubernetes
-  - name: opensearch
-    url: https://github.com/canonical/opensearch-operator/tree/main/machine
-  - name: opensearch-k8s
-    url: https://github.com/canonical/opensearch-operator/tree/main/kubernetes
-  - name: spark-integration-hub-k8s
-    url: https://github.com/canonical/spark-integration-hub-k8s-operator
-  - name: spark-history-server-k8s
-    url: https://github.com/canonical/spark-history-server-k8s-operator
-  - name: cassandra
-    url: https://github.com/canonical/cassandra-operator
-  - name: valkey
-    url: https://github.com/canonical/valkey-operator
+  - name: test-charm-s3
+    url: https://github.com/canonical/object-storage-integrator/tree/main/s3/tests/integration/test-charm-s3
 
 maintainer: data

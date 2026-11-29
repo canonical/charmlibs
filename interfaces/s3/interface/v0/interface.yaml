@@ -13,6 +13,10 @@ providers:
     url: https://github.com/canonical/s3-integrator
 
 requirers:
+  - name: mysql-operator
+    url: https://www.github.com/canonical/mysql-operator
+  - name: mysql-k8s-operator
+    url: https://www.github.com/canonical/mysql-k8s-operator
   - name: postgresql
     url: https://github.com/canonical/postgresql-operator
   - name: postgresql-k8s
@@ -21,7 +25,9 @@ requirers:
     url: https://github.com/canonical/mongodb-operator
   - name: mongodb-k8s
     url: https://github.com/canonical/mongodb-k8s-operator
-  - name: velero-operator
-    url: https://github.com/canonical/velero-operator
+  - name: spark-integration-hub-k8s-operator
+    url: https://github.com/canonical/spark-integration-hub-k8s-operator
+  - name: spark-history-server-k8s-operator
+    url: https://github.com/canonical/spark-history-server-k8s-operator
 
 maintainer: data
