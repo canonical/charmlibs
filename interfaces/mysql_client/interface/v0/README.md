@@ -17,7 +17,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - SHOULD write `read-only-endpoints`, the addresses that can be used for read-only queries.
 - MAY write `uris` and `read-only-uris`, connection strings in MySQL Shell's URI format that can be used to connect directly to the primary and to a read-only endpoint. If the requirer lists them in `requested-secrets`, they go in the same secret as the credentials.
 - MAY write `version`, the version of the database engine.
-- When TLS is enabled (such as with the [Manual TLS Certificates](https://github.com/canonical/manual-tls-certificates-operator)), SHOULD put the CA chain in `tls-ca`, and `True` in `tls`, in a Juju secret, and write the secret's ID to `secret-tls`.
+- When TLS is enabled (for example, through a `tls-certificates` relation), SHOULD put the CA chain in `tls-ca`, and `True` in `tls`, in a Juju secret, and write the secret's ID to `secret-tls`.
 - If the requirer lists fields in `requested-secrets` other than those in the user, entity, and TLS secrets, MUST put those fields in another Juju secret and write its ID to `secret-extra`.
 - MUST add the roles in `extra-user-roles` to the relation user. If it doesn't support a requested role, MUST NOT create the user, and SHOULD set a blocked status. When there are extra roles, MAY give the relation user only those roles, rather than privileges on the requested database.
 - If it supports the `charmed_router` role and the requirer asks for it, MUST give the relation user the privileges that MySQL Router needs to create databases and users for its own requirers. It doesn't need to create the requested database or write `database`.
