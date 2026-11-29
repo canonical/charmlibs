@@ -14,9 +14,5 @@ providers:
 requirers:
   - name: kyuubi-k8s
     url: https://github.com/canonical/kyuubi-k8s-operator
-  - name: data-kubeflow-integrator
-    url: https://github.com/canonical/data-kubeflow-integrator
-  - name: airflow-coordinator-k8s
-    url: https://github.com/canonical/airflow-coordinator-k8s-operator
 
 maintainer: processing
