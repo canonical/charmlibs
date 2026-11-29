@@ -14,8 +14,6 @@ providers:
     url: https://github.com/canonical/filesystem-charms
   - name: cephfs-server-proxy
     url: https://github.com/canonical/filesystem-charms
-  - name: lustre-server-proxy
-    url: https://github.com/canonical/filesystem-charms
 
 requirers:
   - name: filesystem-client
