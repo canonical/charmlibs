@@ -16,8 +16,6 @@ providers:
     url: https://github.com/canonical/kafka-operator
 
 requirers:
-  - name: opentelemetry-collector
-    url: https://github.com/canonical/opentelemetry-collector-operator
   - name: grafana-agent
     url: https://github.com/canonical/grafana-agent-operator
 
