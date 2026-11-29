@@ -14,6 +14,7 @@
 
 """Source code of ``certificate_transfer_interface.certificate_transfer`` v1.15."""
 
+import hashlib
 import json
 import logging
 from collections.abc import MutableMapping
@@ -29,9 +30,10 @@ from ops import (
     RelationBrokenEvent,
     RelationChangedEvent,
     RelationCreatedEvent,
+    RelationNotFoundError,
 )
 from ops.charm import CharmBase
-from ops.framework import Object
+from ops.framework import Object, StoredState
 
 logger = logging.getLogger(__name__)
 
@@ -195,6 +197,23 @@ class ProviderApplicationData(DatabagModel):
         default=1,
     )
 
+    # Sets serialize in iteration order, which varies between processes (hash randomization).
+    # Sort them so that the same certificates always produce the same databag content,
+    # avoiding spurious relation-changed events on the requirer.
+    if IS_PYDANTIC_V1:
+
+        class Config(DatabagModel.Config):
+            """Pydantic config."""
+
+            json_encoders = {set: sorted}  # noqa: RUF012
+            """Serialize sets as sorted lists."""
+
+    else:
+
+        @pydantic.field_serializer("certificates")
+        def _serialize_certificates(self, certificates: set[str]) -> list[str]:
+            return sorted(certificates)
+
 
 class ProviderUnitDataV0(DatabagModel):
     """Provider Unit databag v0 model."""
@@ -255,9 +274,12 @@ class CertificateTransferProvides(Object):
             return
 
         for relation in relations:
-            existing_data = self._get_relation_data(relation)
-            existing_data.update(certificates)
-            self._set_relation_data(relation, existing_data)
+            try:
+                existing_data = self._get_relation_data(relation)
+                existing_data.update(certificates)
+                self._set_relation_data(relation, existing_data)
+            except RelationNotFoundError:  # noqa: PERF203
+                self._log_relation_not_found(relation)
 
     def remove_all_certificates(self, relation_id: int | None = None) -> None:
         """Remove all certificates from relation data.
@@ -288,7 +310,10 @@ class CertificateTransferProvides(Object):
             return
 
         for relation in relations:
-            self._set_relation_data(relation, set())
+            try:
+                self._set_relation_data(relation, set())
+            except RelationNotFoundError:  # noqa: PERF203
+                self._log_relation_not_found(relation)
 
     def remove_certificate(
         self,
@@ -324,9 +349,19 @@ class CertificateTransferProvides(Object):
             return
 
         for relation in relations:
-            existing_data = self._get_relation_data(relation)
-            existing_data.discard(certificate)
-            self._set_relation_data(relation, existing_data)
+            try:
+                existing_data = self._get_relation_data(relation)
+                existing_data.discard(certificate)
+                self._set_relation_data(relation, existing_data)
+            except RelationNotFoundError:  # noqa: PERF203
+                self._log_relation_not_found(relation)
+
+    def _log_relation_not_found(self, relation: Relation) -> None:
+        logger.warning(
+            "Skipping not found relation %d with the relation name '%s'",
+            relation.id,
+            self.relationship_name,
+        )
 
     def _get_active_relations(self, relation_id: int | None = None) -> list[Relation]:
         """Get the relation if relation is active and id is given, or all active relations."""
@@ -372,9 +407,12 @@ class CertificateTransferProvides(Object):
                     relation.id,
                 )
 
+            app_databag = relation.data[self.model.app]
+            ProviderApplicationData(certificates=data).dump(app_databag, True)
+
             databag = relation.data[self.model.unit]
             if data:
-                certificates = list(data)
+                certificates = sorted(data)
                 ProviderUnitDataV0(
                     ca=certificates[0], certificate=certificates[0], chain=certificates
                 ).dump(databag, True)
@@ -457,6 +495,7 @@ class CertificateTransferRequires(Object):
     """Certificate transfer requirer class to be instantiated by charms expecting certificates."""
 
     on = CertificateTransferRequirerCharmEvents()  # type: ignore
+    _stored = StoredState()
 
     def __init__(
         self,
@@ -472,6 +511,7 @@ class CertificateTransferRequires(Object):
         super().__init__(charm, relationship_name + "_v1")
         self.relationship_name = relationship_name
         self.charm = charm
+        self._stored.set_default(certificate_hashes={})
         self.framework.observe(
             charm.on[relationship_name].relation_changed, self._on_relation_changed
         )
@@ -483,7 +523,7 @@ class CertificateTransferRequires(Object):
         )
 
     def _on_relation_changed(self, event: RelationChangedEvent) -> None:
-        """Emit certificate set updated event.
+        """Emit certificate set updated event if the set of certificates has changed.
 
         Args:
             event: Juju event
@@ -491,11 +531,45 @@ class CertificateTransferRequires(Object):
         Returns:
             None
         """
-        remote_unit_relation_data = self.get_all_certificates(event.relation.id)
+        certificates = self.get_all_certificates(event.relation.id)
+        key = self._stored_hash_key(event.relation)
+        certificates_hash = self._hash_certificates(certificates)
+        previous_hash = self._stored.certificate_hashes.get(key)
+        remote_unit = event.unit.name if event.unit else None
+        if previous_hash == certificates_hash:
+            logger.info(
+                "Relation %s changed (remote unit %s) but its %d certificate(s) are unchanged "
+                "(hash %s), not emitting certificate_set_updated",
+                key,
+                remote_unit,
+                len(certificates),
+                certificates_hash,
+            )
+            return
+        logger.info(
+            "Certificates in relation %s changed (remote unit %s): now %d certificate(s), "
+            "hash %s (previously %s), emitting certificate_set_updated",
+            key,
+            remote_unit,
+            len(certificates),
+            certificates_hash,
+            previous_hash,
+        )
+        self._stored.certificate_hashes[key] = certificates_hash
         self.on.certificate_set_updated.emit(
-            certificates=remote_unit_relation_data,
+            certificates=certificates,
             relation_id=event.relation.id,
         )
+
+    @staticmethod
+    def _stored_hash_key(relation: Relation) -> str:
+        """Return the key for a relation's certificate hash, in Juju's ``<endpoint>:<id>`` form."""
+        return f"{relation.name}:{relation.id}"
+
+    @staticmethod
+    def _hash_certificates(certificates: set[str]) -> str:
+        """Return a hash of the certificates that doesn't depend on their order."""
+        return hashlib.sha256(json.dumps(sorted(certificates)).encode()).hexdigest()
 
     def _on_relation_broken(self, event: RelationBrokenEvent) -> None:
         """Handle relation broken event.
@@ -506,6 +580,7 @@ class CertificateTransferRequires(Object):
         Returns:
             None
         """
+        self._stored.certificate_hashes.pop(self._stored_hash_key(event.relation), None)
         self.on.certificates_removed.emit(relation_id=event.relation.id)
 
     def _on_relation_created(self, event: RelationCreatedEvent) -> None:
@@ -574,8 +649,9 @@ class CertificateTransferRequires(Object):
         try:
             databag = relation.data[relation.app]
             certificates = ProviderApplicationData().load(databag).certificates
-            if not certificates and relation.units:
-                databag = relation.data.get(relation.units.pop(), {})
+            if not certificates and databag.get("version", "0") != "1" and relation.units:
+                unit = next(iter(relation.units))
+                databag = relation.data.get(unit, {})
                 certs = ProviderUnitDataV0.load(databag).chain
                 if certs is None:
                     return set()
