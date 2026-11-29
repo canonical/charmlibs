@@ -15,7 +15,7 @@ class ProviderAppData(BaseModel):
                     'grpc_api_url': 'openfga-k8s.mymodel.svc.cluster.local:8081',
                     'http_api_url': 'http://openfga-k8s.mymodel.svc.cluster.local:8080',
                     'store_id': '01GK13VYZK62Q1T0X55Q2BHYD6',
-                    'token_secret_id': 'secret:cs8l6hvmp25c77r5ou5g',
+                    'token_secret_id': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cs8l6hvmp25c77r5ou5g',
                 },
                 {
                     'grpc_api_url': 'openfga-k8s.mymodel.svc.cluster.local:8081',
@@ -47,7 +47,7 @@ class ProviderAppData(BaseModel):
             'OpenFGA service, under the `token` key.'
         ),
         title='Secret ID of the OpenFGA token',
-        examples=['secret:cs8l6hvmp25c77r5ou5g'],
+        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cs8l6hvmp25c77r5ou5g'],
         default=None,
     )
     token: str | None = Field(
