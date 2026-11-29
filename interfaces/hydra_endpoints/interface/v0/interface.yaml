@@ -16,9 +16,5 @@ providers:
 requirers:
   - name: kratos
     url: https://github.com/canonical/kratos-operator
-  - name: identity-platform-login-ui-operator
-    url: https://github.com/canonical/identity-platform-login-ui-operator
-  - name: identity-platform-admin-ui
-    url: https://github.com/canonical/identity-platform-admin-ui-operator
 
 maintainer: identity

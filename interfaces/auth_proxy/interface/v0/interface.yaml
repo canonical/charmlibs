@@ -11,11 +11,7 @@ description: |
 providers:
   - name: oauth2-proxy-k8s
     url: https://github.com/canonical/oauth2-proxy-k8s-operator
-  - name: oathkeeper
-    url: https://github.com/canonical/oathkeeper-operator
 
-requirers:
-  - name: spark-history-server-k8s
-    url: https://github.com/canonical/spark-history-server-k8s-operator
+requirers: []
 
 maintainer: identity

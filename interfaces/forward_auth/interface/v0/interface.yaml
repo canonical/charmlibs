@@ -13,17 +13,11 @@ description: |
 providers:
   - name: oauth2-proxy-k8s
     url: https://github.com/canonical/oauth2-proxy-k8s-operator
-  - name: oathkeeper
-    url: https://github.com/canonical/oathkeeper-operator
-  - name: authorization-service
-    url: https://github.com/canonical/authorization-service-operator
 
 requirers:
   - name: traefik-k8s
     url: https://github.com/canonical/traefik-k8s-operator
   - name: istio-ingress-k8s
-    url: https://github.com/canonical/service-mesh
-  - name: envoy-ingress-k8s
     url: https://github.com/canonical/service-mesh
 
 maintainer: identity
