@@ -398,7 +398,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The databag for each requirer unit. The library writes copies of the secret field lists."""
+    """The databag for each requirer unit, which the library uses for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -408,6 +408,10 @@ class RequirerUnitData(_BareStringDatabag):
                 {
                     'requested-secrets': _REQUESTED_SECRETS_EXAMPLE,
                     'provided-secrets': '["mtls-cert"]',
+                    'data': (
+                        '{"database": "myapp", "endpoints": "10.180.162.5:3306", "secret-user":'
+                        ' "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0"}'
+                    ),
                 },
             ]
         },
@@ -434,6 +438,16 @@ class RequirerUnitData(_BareStringDatabag):
         description='The alias that the requirer gave this relation.',
         examples=['cluster1'],
         title='Relation alias',
+    )
+
+    data: str | None = Field(
+        None,
+        description=(
+            "A JSON copy of the provider's application databag, which the library keeps to work"
+            ' out what has changed.'
+        ),
+        examples=['{"database": "myapp", "endpoints": "10.180.162.5:3306"}'],
+        title='Provider data copy',
     )
 
     @field_validator('requested_secrets', 'provided_secrets', mode='before')
