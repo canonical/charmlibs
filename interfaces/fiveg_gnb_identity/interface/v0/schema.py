@@ -18,7 +18,7 @@ class ProviderAppData(BaseModel):
     )
     tac: int = Field(
         description="The Tracking Area Code that the gNodeB is configured with.",
-        examples=["1"],
+        examples=[1],
     )
 
 

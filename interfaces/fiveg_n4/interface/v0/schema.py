@@ -24,7 +24,7 @@ class ProviderAppData(BaseModel):
     )
     upf_port: int = Field(
         description="The port on which the UPF's N4 interface is exposed.",
-        examples=["8805"],
+        examples=[8805],
     )
 
 

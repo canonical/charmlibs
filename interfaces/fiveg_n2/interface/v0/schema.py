@@ -26,7 +26,7 @@ class ProviderAppData(BaseModel):
     )
     amf_port: int = Field(
         description="The port to reach the AMF's N2 interface.",
-        examples=["38412"],
+        examples=[38412],
     )
 
 

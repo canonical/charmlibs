@@ -25,7 +25,7 @@ class ProviderAppData(BaseModel):
     version: int | None = Field(
         default=None,
         description="The version of the `fiveg_rfsim` interface that the provider uses.",
-        examples=["0"],
+        examples=[0],
         ge=0,
     )
     rfsim_address: str = Field(
@@ -34,47 +34,47 @@ class ProviderAppData(BaseModel):
     )
     sst: int = Field(
         description="The Slice/Service Type of the network slice.",
-        examples=["1", "2", "3", "4"],
+        examples=[1, 2, 3, 4],
         ge=0,
         le=255,
     )
     sd: int | None = Field(
         description="The Slice Differentiator of the network slice. Not set if the slice has none.",
         default=None,
-        examples=["1"],
+        examples=[1],
         ge=0,
         le=16777215,
     )
     band: int | None = Field(
         default=None,
         description="The frequency band.",
-        examples=["34", "77", "102"],
+        examples=[34, 77, 102],
         gt=0,
     )
     dl_freq: int | None = Field(
         default=None,
         description="The downlink frequency, in Hz.",
-        examples=["4059090000"],
+        examples=[4059090000],
         ge=410000000,
     )
     carrier_bandwidth: int | None = Field(
         default=None,
         description="The carrier bandwidth, as the number of downlink PRBs (Physical Resource Blocks).",
-        examples=["106"],
+        examples=[106],
         ge=11,
         le=273,
     )
     numerology: int | None = Field(
         default=None,
         description="The numerology, which sets the subcarrier spacing.",
-        examples=["0", "1", "2", "3"],
+        examples=[0, 1, 2, 3],
         ge=0,
         le=6,
     )
     start_subcarrier: int | None = Field(
         default=None,
         description="The first usable subcarrier.",
-        examples=["530", "541"],
+        examples=[530, 541],
         ge=0,
     )
 
@@ -91,7 +91,7 @@ class RequirerAppData(BaseModel):
     version: int | None = Field(
         default=None,
         description="The version of the `fiveg_rfsim` interface that the requirer uses.",
-        examples=["0"],
+        examples=[0],
         ge=0,
     )
 

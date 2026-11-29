@@ -54,11 +54,11 @@ class ProviderAppData(BaseModel):
     )
     f1_port: int = Field(
         description="The port that the CU uses for F1 traffic.",
-        examples=["2153"],
+        examples=[2153],
     )
     tac: int = Field(
         description="The Tracking Area Code that the CU is configured with.",
-        examples=["1"],
+        examples=[1],
         ge=1,
         le=16777215,
     )
@@ -79,7 +79,7 @@ class RequirerAppData(BaseModel):
 
     f1_port: int = Field(
         description="The port that the DU uses for F1 traffic.",
-        examples=["2152"],
+        examples=[2152],
     )
 
 
