@@ -10,14 +10,8 @@ description: |
   The requirer adds the datasources to Grafana, and replies with a unique ID for the Grafana application and the UIDs of the datasources, which the provider can share with other charms for correlation.
 
 providers:
-  - name: prometheus-k8s
-    url: https://github.com/canonical/prometheus-k8s-operator
-  - name: loki-k8s
-    url: https://github.com/canonical/loki-k8s-operator
   - name: tempo-coordinator-k8s
     url: https://github.com/canonical/tempo-operators
-  - name: mimir-coordinator-k8s
-    url: https://github.com/canonical/mimir-operators
 
 requirers:
   - name: grafana-k8s
