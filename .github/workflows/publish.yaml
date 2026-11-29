@@ -125,3 +125,4 @@ jobs:
       package: ${{ matrix.package }}
       name: ${{ matrix.name }}
       tag: ${{ matrix.tag }}
+      version: ${{ matrix.version }}
