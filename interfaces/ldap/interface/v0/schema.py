@@ -17,7 +17,7 @@ class ProviderAppData(BaseModel):
                     'ldaps_urls': '["ldaps://ldap.canonical.com:3894", "ldaps://ldap.ubuntu.com:3894"]',
                     'base_dn': 'dc=canonical,dc=com',
                     'bind_dn': 'cn=sssd,ou=mymodel,dc=canonical,dc=com',
-                    'bind_password_secret': 'secret:cjqub6vubg2s77p3nio0',
+                    'bind_password_secret': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0',
                     'auth_method': 'simple',
                     'starttls': 'True',
                 },
@@ -60,7 +60,7 @@ class ProviderAppData(BaseModel):
             'under the `password` key.'
         ),
         title='Bind password secret',
-        examples=['secret:cjqub6vubg2s77p3nio0'],
+        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0'],
     )
     auth_method: str | None = Field(
         default=None,
