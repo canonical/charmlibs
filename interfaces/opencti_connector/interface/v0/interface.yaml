@@ -21,10 +21,10 @@ providers:
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/cyber_campaign
   - name: opencti-export-file-csv-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/export_file_csv
-  - name: opencti-export-file-stix-connector
-    url: https://github.com/canonical/opencti-operator/tree/main/connectors/export_file_stix
   - name: opencti-export-file-txt-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/export_file_txt
+  - name: opencti-export-file-stix-connector
+    url: https://github.com/canonical/opencti-operator/tree/main/connectors/export_file_stix
   - name: opencti-import-document-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/import_document
   - name: opencti-import-file-stix-connector
@@ -37,8 +37,6 @@ providers:
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/misp_feed
   - name: opencti-mitre-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/mitre
-  - name: opencti-nti-connector
-    url: https://github.com/canonical/opencti-operator/tree/main/connectors/nti
   - name: opencti-sekoia-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/sekoia
   - name: opencti-urlhaus-connector
@@ -51,8 +49,6 @@ providers:
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/virustotal_livehunt
   - name: opencti-vxvault-connector
     url: https://github.com/canonical/opencti-operator/tree/main/connectors/vxvault
-  - name: wazuh-server
-    url: https://github.com/canonical/wazuh-server-operator
 
 requirers:
   - name: opencti
