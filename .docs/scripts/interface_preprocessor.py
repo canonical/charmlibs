@@ -534,6 +534,18 @@ def _join_sentences(description: str, examples: str) -> str:
     return f'{text} {examples}'.strip()
 
 
+class _ExampleDumper(yaml.SafeDumper):
+    """Dump strings that span lines as literal blocks, which is how Juju shows them."""
+
+
+def _represent_str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
+    style = '|' if '\n' in value else None
+    return dumper.represent_scalar('tag:yaml.org,2002:str', value, style=style)
+
+
+_ExampleDumper.add_representer(str, _represent_str)
+
+
 def _databag_examples(schema: _JsonSchema) -> list[str]:
     """Return the lines of a YAML block for each of the databag model's own examples.
 
@@ -551,7 +563,9 @@ def _databag_examples(schema: _JsonSchema) -> list[str]:
             example = typing.cast('dict[str, object]', example)
             known = {field: example[field] for field in fields if field in example}
             example = {**known, **example}
-        text = yaml.safe_dump(example, sort_keys=False, allow_unicode=True, width=10_000)
+        text = yaml.dump(
+            example, Dumper=_ExampleDumper, sort_keys=False, allow_unicode=True, width=10_000
+        )
         fence = '`' * max([3, *(len(run) + 1 for run in re.findall(r'`{3,}', text))])
         out.extend(['Example:', '', f'{fence}yaml', *text.rstrip().splitlines(), fence, ''])
     return out

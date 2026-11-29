@@ -256,6 +256,15 @@ def test_databag_examples_come_from_the_model():
     assert markdown.count('```yaml') == 2
 
 
+def test_databag_example_shows_multi_line_strings_as_blocks():
+    schema: dict[str, typing.Any] = {
+        'properties': {'data': {'type': 'string'}},
+        'examples': [{'data': "service-name: kfp-api.kubeflow\nservice-port: '8888'\n"}],
+    }
+    lines = ip._databag_examples(schema)
+    assert lines[3:6] == ['data: |', '  service-name: kfp-api.kubeflow', "  service-port: '8888'"]
+
+
 def test_databag_example_has_the_fields_in_order():
     schema: dict[str, typing.Any] = {
         'properties': {'port': {'type': 'integer'}, 'host': {'type': 'string'}},
