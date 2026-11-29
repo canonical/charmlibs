@@ -17,7 +17,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - MUST write `replset`, the name of the replica set, when sharding is disabled, because clients need it to connect.
 - SHOULD provide `uris`, a URI that can be passed to MongoDB client libraries as it is, so that clients don't need to build it.
 - MAY write `version`, the version of the database engine.
-- When TLS is enabled (such as with the [TLS Certificates Operator](https://github.com/canonical/tls-certificates-operator)), MUST put the CA chain in `tls-ca`, and `True` in `tls`, in a Juju secret, and write the secret's ID to `secret-tls`.
+- When TLS is enabled (for example, through a `tls-certificates` relation), MUST put the CA chain in `tls-ca`, and `True` in `tls`, in a Juju secret, and write the secret's ID to `secret-tls`.
 - If the requirer lists fields in `requested-secrets` other than those in the user, entity, and TLS secrets, MUST put those fields in another Juju secret and write its ID to `secret-extra`.
 - MUST add the roles in `extra-user-roles` to the relation user, and the roles in `extra-group-roles` to the requested group.
 - MUST allow more than one application to use the same database name.

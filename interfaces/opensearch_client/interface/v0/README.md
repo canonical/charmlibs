@@ -19,7 +19,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - If the requirer writes `entity-type`, MUST put the custom entity's credentials (`entity-name`, and `entity-password` if there is one) in a Juju secret, write the secret's ID to `secret-entity`, and grant the secret to the relation.
 - MUST write `endpoints`, a comma-separated list of all the cluster endpoint addresses, and keep it up to date.
 - MUST write `version`, the version of OpenSearch.
-- When TLS is enabled (such as with the [TLS Certificates Operator](https://github.com/canonical/tls-certificates-operator)), MUST put the CA chain in `tls-ca` in a Juju secret, and write the secret's ID to `secret-tls`.
+- When TLS is enabled (for example, through a `tls-certificates` relation), MUST put the CA chain in `tls-ca` in a Juju secret, and write the secret's ID to `secret-tls`.
 - If the requirer lists fields in `requested-secrets` other than those in the user, entity, and TLS secrets, MUST put those fields in another Juju secret and write its ID to `secret-extra`.
 
 ### Requirer
