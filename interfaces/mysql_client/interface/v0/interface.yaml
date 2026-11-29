@@ -13,17 +13,7 @@ providers:
     url: https://github.com/canonical/mysql-operators/tree/main/machines
   - name: mysql-k8s
     url: https://github.com/canonical/mysql-operators/tree/main/kubernetes
-  - name: mysql-router
-    url: https://github.com/canonical/mysql-router-operators/tree/main/machines
-  - name: mysql-router-k8s
-    url: https://github.com/canonical/mysql-router-operators/tree/main/kubernetes
 
-requirers:
-  - name: mysql-router
-    url: https://github.com/canonical/mysql-router-operators/tree/main/machines
-  - name: mysql-router-k8s
-    url: https://github.com/canonical/mysql-router-operators/tree/main/kubernetes
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
+requirers: []
 
 maintainer: data-mysql
