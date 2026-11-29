@@ -11,13 +11,9 @@ description: |
 providers:
   - name: tempo-coordinator-k8s
     url: https://github.com/canonical/tempo-operators
-  - name: opentelemetry-collector-k8s
-    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
 
 requirers:
   - name: pyroscope-coordinator-k8s
     url: https://github.com/canonical/pyroscope-operators
-  - name: opentelemetry-collector-k8s
-    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
 
 maintainer: tracing-and-profiling
