@@ -15,7 +15,7 @@ class ProviderAppData(BaseModel):
         json_schema_extra={
             "examples": [
                 {
-                    "tunnel_token_secret_id": "secret:csn5caau557j9bojn7rg",
+                    "tunnel_token_secret_id": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/csn5caau557j9bojn7rg",
                     "nameserver": "1.1.1.1",
                 },
             ]
@@ -28,7 +28,7 @@ class ProviderAppData(BaseModel):
             "`tunnel-token` key."
         ),
         title="Tunnel token secret ID",
-        examples=["secret:csn5caau557j9bojn7rg"],
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/csn5caau557j9bojn7rg"],
     )
     nameserver: IPvAnyAddress | None = Field(
         default=None,
