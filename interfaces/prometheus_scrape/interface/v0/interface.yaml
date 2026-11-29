@@ -27,8 +27,6 @@ providers:
 requirers:
   - name: prometheus-k8s
     url: https://www.github.com/canonical/prometheus-k8s-operator
-  - name: opentelemetry-collector-k8s
-    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
   - name: grafana-agent-k8s
     url: https://www.github.com/canonical/grafana-agent-k8s-operator
 
