@@ -12,8 +12,6 @@ providers:
     url: https://github.com/canonical/charmed-etcd-operator
     branch: 3.6/edge
 
-requirers:
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
+requirers: []
 
 maintainer: data-nosql

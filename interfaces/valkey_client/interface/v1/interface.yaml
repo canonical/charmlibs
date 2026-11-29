@@ -12,12 +12,6 @@ providers:
     url: https://github.com/canonical/valkey-operator
     branch: 9/edge
 
-requirers:
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
-  - name: discourse-k8s
-    url: https://github.com/canonical/discourse-k8s-operator
-  - name: mediawiki-k8s
-    url: https://github.com/canonical/mediawiki-k8s-operator
+requirers: []
 
 maintainer: data-nosql

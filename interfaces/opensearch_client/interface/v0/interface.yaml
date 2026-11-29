@@ -11,15 +11,7 @@ description: |
 providers:
   - name: opensearch
     url: https://github.com/canonical/opensearch-operator/tree/main/machine
-  - name: opensearch-k8s
-    url: https://github.com/canonical/opensearch-operator/tree/main/kubernetes
 
-requirers:
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
-  - name: opensearch-dashboards
-    url: https://github.com/canonical/opensearch-dashboards-operator/tree/main/machine
-  - name: opensearch-dashboards-k8s
-    url: https://github.com/canonical/opensearch-dashboards-operator/tree/main/kubernetes
+requirers: []
 
 maintainer: data-nosql

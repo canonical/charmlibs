@@ -13,11 +13,7 @@ providers:
     url: https://github.com/canonical/mongodb-operator
   - name: mongodb-k8s
     url: https://github.com/canonical/mongodb-k8s-operator
-  - name: mongos-k8s
-    url: https://github.com/canonical/mongos-k8s-operator
 
-requirers:
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
+requirers: []
 
 maintainer: data-nosql
