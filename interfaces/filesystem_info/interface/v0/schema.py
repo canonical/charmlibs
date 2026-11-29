@@ -25,7 +25,7 @@ class ProviderAppData(BaseModel):
         examples=[
             "nfs://(192.168.1.1)/export",
             "nfs://(nfs.example.com%3A2049)/srv/data?version=4",
-            "cephfs://fsuser@(10.0.0.1%3A6789%2C10.0.0.2%3A6789%2C10.0.0.3%3A6789)/?fsid=354ca7c4-f10d-11ee-93f8-1f85f87b7845&name=scratch&auth=secret%3Ad0erdhvmp25c7e3pa0ug&auth-rev=1",
+            "cephfs://fsuser@(10.0.0.1%3A6789%2C10.0.0.2%3A6789%2C10.0.0.3%3A6789)/?fsid=354ca7c4-f10d-11ee-93f8-1f85f87b7845&name=scratch&auth=secret%3A%2F%2F59060ecc-0495-4a80-8006-5f1fc13fd783%2Fd0erdhvmp25c7e3pa0ug&auth-rev=1",
             "lustre://(192.168.227.11%40tcp1%2C192.168.227.12%40tcp1)/?fs-name=lustre",
         ],
     )
