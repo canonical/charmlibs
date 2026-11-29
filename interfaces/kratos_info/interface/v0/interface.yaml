@@ -21,7 +21,5 @@ requirers:
     url: https://github.com/canonical/oathkeeper-operator
   - name: identity-platform-admin-ui
     url: https://github.com/canonical/identity-platform-admin-ui-operator
-  - name: tenant-service
-    url: https://github.com/canonical/tenant-service-operator
 
 maintainer: identity
