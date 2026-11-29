@@ -14,10 +14,6 @@ providers:
   - name: karapace-k8s
     url: https://github.com/canonical/karapace-k8s-operator
 
-requirers:
-  - name: kafka-ui
-    url: https://github.com/canonical/kafka-ui-operator
-  - name: kafka-ui-k8s
-    url: https://github.com/canonical/kafka-ui-k8s-operator
+requirers: []
 
 maintainer: data-bigdata

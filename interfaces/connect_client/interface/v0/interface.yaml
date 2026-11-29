@@ -16,10 +16,6 @@ providers:
     url: https://github.com/canonical/kafka-operator/tree/main/connect_k8s
 
 requirers:
-  - name: kafka-ui
-    url: https://github.com/canonical/kafka-ui-operator
-  - name: kafka-ui-k8s
-    url: https://github.com/canonical/kafka-ui-k8s-operator
   - name: template-connect-integrator
     url: https://github.com/canonical/template-connect-integrator
 

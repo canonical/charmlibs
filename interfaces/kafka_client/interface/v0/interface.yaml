@@ -14,20 +14,6 @@ providers:
   - name: kafka-k8s
     url: https://github.com/canonical/kafka-operator/tree/main/k8s
 
-requirers:
-  - name: kafka-connect
-    url: https://github.com/canonical/kafka-operator/tree/main/connect_machine
-  - name: kafka-connect-k8s
-    url: https://github.com/canonical/kafka-operator/tree/main/connect_k8s
-  - name: karapace
-    url: https://github.com/canonical/karapace-operator
-  - name: karapace-k8s
-    url: https://github.com/canonical/karapace-k8s-operator
-  - name: kafka-ui
-    url: https://github.com/canonical/kafka-ui-operator
-  - name: kafka-ui-k8s
-    url: https://github.com/canonical/kafka-ui-k8s-operator
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
+requirers: []
 
 maintainer: data-bigdata

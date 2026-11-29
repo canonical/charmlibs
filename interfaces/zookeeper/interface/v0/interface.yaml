@@ -20,7 +20,5 @@ requirers:
     url: https://github.com/canonical/kafka-k8s-operator
   - name: kyuubi-k8s
     url: https://github.com/canonical/kyuubi-k8s-operator
-  - name: data-integrator
-    url: https://github.com/canonical/data-integrator
 
 maintainer: data-bigdata
