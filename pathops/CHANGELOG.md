@@ -1,4 +1,4 @@
-# Unreleased
+# 1.4.2 - 1 December 2026
 
 `LocalPath.write_bytes` and `LocalPath.write_text` now set the ownership and permissions on the open file before writing any content, so content is never briefly exposed with the default permissions or owner.
 
