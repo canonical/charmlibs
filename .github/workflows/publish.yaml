@@ -122,7 +122,6 @@ jobs:
         include: ${{ fromJSON(needs.unify-inputs.outputs.include) }}
     uses: $/.github/workflows/sbom-secscan.yaml
     with:
-      package: ${{ matrix.package }}
       name: ${{ matrix.name }}
       tag: ${{ matrix.tag }}
       version: ${{ matrix.version }}

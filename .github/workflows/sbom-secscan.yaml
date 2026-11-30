@@ -3,10 +3,6 @@ name: SBOM and secscan
 on:
   workflow_call:
     inputs:
-      package:
-        description: Package path (e.g. "pathops").
-        required: true
-        type: string
       name:
         description: PyPI distribution name (e.g. "charmlibs-pathops").
         required: true
@@ -98,6 +94,6 @@ jobs:
       - name: Upload reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: secscan-report-${{ inputs.package }}
+          name: secscan-report-${{ inputs.name }}
           path: ./scanner/reports/
           if-no-files-found: error
