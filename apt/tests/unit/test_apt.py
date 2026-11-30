@@ -293,6 +293,17 @@ class TestApt:
         assert 'Unable to locate package' in exc_info.value.message
 
     @patch.object(apt, 'check_output')
+    def test_from_apt_cache_virtual_package(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = [
+            'amd64',
+            "N: Can't select versions from package 'amavis' as it is purely virtual\n"
+            'N: No packages found\n',
+        ]
+
+        with pytest.raises(apt.PackageNotFoundError):
+            apt.DebianPackage.from_apt_cache('amavis')
+
+    @patch.object(apt, 'check_output')
     @patch.object(apt.subprocess, 'run')
     @patch('os.environ.copy')
     def test_can_run_apt_commands(
