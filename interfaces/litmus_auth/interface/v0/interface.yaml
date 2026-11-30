@@ -1,6 +1,6 @@
 name: litmus_auth
 version: 0
-status: draft
+status: published
 lib: litmus-libs
 summary: Exchange gRPC server endpoints for communication between Litmus auth and backend charms.
 description: |
