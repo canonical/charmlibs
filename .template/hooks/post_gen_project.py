@@ -84,19 +84,3 @@ else:  # Not an interface library.
     # General libraries only use the k8s and machine test charms.
     shutil.rmtree(pathlib.Path('tests', 'integration', 'charms', 'provider-charm'))
     shutil.rmtree(pathlib.Path('tests', 'integration', 'charms', 'requirer-charm'))
-
-
-######################################################################
-# keep only the interface definition for a definition-only interface #
-######################################################################
-
-# False by default, set to True by `just init --definition-only`
-# Keep this last: restoring the symlinks above fails on paths removed here.
-if {{cookiecutter._interface and cookiecutter._definition_only}}:  # noqa: F821
-    for path in pathlib.Path().iterdir():
-        if path.name == 'interface':
-            continue
-        if path.is_dir():
-            shutil.rmtree(path)
-        else:
-            path.unlink()

@@ -36,7 +36,7 @@ interfaces/<interface-name>/
 
 For a new interface, run `just init --interface`.
 As well as the library, this writes `interface/v0/` with a `README.md`, `interface.yaml` and `schema.py` for you to fill in.
-If the interface's library isn't in this repository, run `just init --definition-only` instead, which writes only the `interface/` directory. In that case, `lib` in `interface.yaml` is commented out.
+If the interface's library isn't in this repository, copy `interfaces/.example/interface/` to `interfaces/<name>/interface/` instead, and remove the `lib` line from `interface.yaml`.
 
 The placeholder sentences in these files are plain text rather than comments, so that any you haven't replaced are easy to spot in review and on the docs site.
 
