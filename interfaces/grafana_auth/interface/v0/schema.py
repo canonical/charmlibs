@@ -30,10 +30,12 @@ class ProxyAuth(BaseModel):
         description='Whether to create users that are not in the Grafana database yet.',
         examples=[True, False],
     )
-    sync_ttl: int = Field(
-        default=60,
-        description='How long, in minutes, to cache the user.',
-        examples=[60],
+    sync_ttl: int | None = Field(
+        default=None,
+        description=(
+            "How long, in minutes, to cache the user. If it's not set, Grafana uses its own default."
+        ),
+        examples=[60, 30],
     )
     whitelist: list[str] | None = Field(
         default=None,
