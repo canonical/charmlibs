@@ -115,7 +115,11 @@ jobs:
 
   sbom-secscan:
     needs: [unify-inputs, build-n-publish]
-    if: ${{ needs.unify-inputs.outputs.include != '[]' }}
+    # Scan every package that was published, even if publishing another one
+    # failed. The scan workflow skips a package that isn't on PyPI.
+    if: >-
+      ${{ !cancelled() && needs.unify-inputs.result == 'success'
+      && needs.unify-inputs.outputs.include != '[]' }}
     strategy:
       fail-fast: false
       matrix:

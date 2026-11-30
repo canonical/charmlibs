@@ -23,9 +23,41 @@ on:
 permissions: {}
 
 jobs:
+  check:
+    name: Check ${{ inputs.name }} ${{ inputs.version }} is on PyPI
+    if: ${{ inputs.tag != '' && inputs.name != '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.wait.outputs.available }}
+    steps:
+      - name: Wait for PyPI to serve the release
+        id: wait
+        env:
+          PACKAGE_NAME: ${{ inputs.name }}
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          # The publish job for this package may have failed, and a release
+          # that did publish can take a few minutes to reach the index that
+          # pip reads. Check that index, rather than scanning something that
+          # isn't there.
+          url="https://pypi.org/simple/${PACKAGE_NAME}/"
+          for attempt in $(seq 1 20); do
+            if curl -fsSL -H 'Accept: application/vnd.pypi.simple.v1+json' "${url}" \
+                | jq -e --arg v "${PACKAGE_VERSION}" '.versions | index($v) != null' >/dev/null; then
+              echo "available=true" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: ${PACKAGE_NAME} ${PACKAGE_VERSION} is not on PyPI yet."
+            sleep 30
+          done
+          echo "::warning::${PACKAGE_NAME} ${PACKAGE_VERSION} is not on PyPI after 10 minutes, so it won't be scanned."
+          echo "available=false" >> "${GITHUB_OUTPUT}"
+
   scan:
     name: SBOM and secscan (${{ inputs.name }})
-    if: ${{ inputs.tag != '' && inputs.name != '' }}
+    needs: check
+    if: ${{ needs.check.outputs.available == 'true' }}
     # Self-hosted runner is required for access to the internal SBOM and
     # secscan services.
     runs-on: [self-hosted, self-hosted-linux-amd64-jammy-private-endpoint-medium]
