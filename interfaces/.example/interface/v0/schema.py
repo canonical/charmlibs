@@ -28,7 +28,8 @@ class ProviderAppData(BaseModel):
 
     model_config = ConfigDict(json_schema_extra={'examples': [{'url': 'https://example.com'}]})
 
-    url: str = Field(
+    url: str | None = Field(
+        default=None,
         description='The URL that the requirer connects to.',
         examples=['https://example.com'],
     )
@@ -39,7 +40,8 @@ class RequirerAppData(BaseModel):
 
     model_config = ConfigDict(json_schema_extra={'examples': [{'name': 'my-app'}]})
 
-    name: str = Field(
+    name: str | None = Field(
+        default=None,
         description='The name that the provider uses for the requirer.',
         examples=['my-app'],
     )
