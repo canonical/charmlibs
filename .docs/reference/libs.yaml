@@ -1801,11 +1801,23 @@ interfaces:
   description: Provide and consume tracing data.
   tags:
   - observability
+- name: charms.pyroscope_coordinator_k8s.profiling
+  status: ''
+  url: https://charmhub.io/pyroscope-coordinator-k8s/libraries/profiling
+  docs: ''
+  src: https://github.com/canonical/pyroscope-operators
+  kind: Charmhub
+  rel_name: profiling
+  rel_url_charmhub: https://charmhub.io/integrations/profiling
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/profiling/interface/v0
+  description: Send profiles to a profiling backend, such as Pyroscope.
+  tags:
+  - observability
 - name: charms.tempo_k8s.tracing
   status: legacy
   url: https://charmhub.io/tempo-k8s/libraries/tracing
   docs: ''
-  src: https://github.com/canonical/tempo-coordinator-k8s-operator
+  src: https://github.com/canonical/tempo-k8s-operator
   kind: Charmhub
   rel_name: tracing
   rel_url_charmhub: https://charmhub.io/integrations/tracing
