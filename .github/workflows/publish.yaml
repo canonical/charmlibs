@@ -45,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.unify-inputs.outputs.include) }}
-    uses: ./.github/workflows/test-package.yaml
+    uses: $/.github/workflows/test-package.yaml
     with:
       package: ${{ matrix.package }}
       skip-juju: ${{ fromJSON(needs.unify-inputs.outputs.skip-juju) }}
