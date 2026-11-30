@@ -61,8 +61,10 @@ class ProviderAppData(_BareStringDatabag):
                 {
                     "service-account": "spark:kyuubi",
                     "spark-properties": (
-                        '{"spark.kubernetes.namespace": "spark",'
-                        ' "spark.kubernetes.authenticate.driver.serviceAccountName": "kyuubi"}'
+                        '{"spark.eventLog.enabled": "true",'
+                        ' "spark.hadoop.fs.s3a.endpoint": "http://10.1.2.3:9000",'
+                        ' "spark.eventLog.dir": "s3a://spark/spark-events",'
+                        ' "spark.kubernetes.file.upload.path": "s3a://spark/"}'
                     ),
                     "resource-manifest": (
                         "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n"
@@ -106,7 +108,9 @@ class ProviderAppData(_BareStringDatabag):
             " here if Juju secrets aren't supported; otherwise it's in the `secret-extra`"
             " secret."
         ),
-        examples=['{"spark.kubernetes.namespace": "spark"}'],
+        examples=[
+            '{"spark.eventLog.enabled": "true", "spark.eventLog.dir": "s3a://spark/spark-events"}'
+        ],
         title="Spark properties",
     )
 
