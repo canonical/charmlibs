@@ -1053,7 +1053,8 @@ class DebianRepository:
         Combining ``gpg_key``, if set (and ``include_signed_by`` is ``True``), with any other
         provided options to form the options section of a one-line-style definition.
         """
-        options = self._options if self._options else {}
+        # Copy the options, so that adding signed-by doesn't change the repository's own.
+        options = dict(self._options) if self._options else {}
         if include_signed_by and self.gpg_key:
             options['signed-by'] = self.gpg_key
         if not options:

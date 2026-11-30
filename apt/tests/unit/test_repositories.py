@@ -203,3 +203,17 @@ def test_add_repository_with_options_and_update_cache(
         capture_output=True,
         check=True,
     )
+
+
+def test_make_options_string_does_not_change_options():
+    repo = apt.DebianRepository(
+        enabled=True,
+        repotype='deb',
+        uri='http://example.com',
+        release='focal',
+        groups=['main'],
+        gpg_key_filename='/key.asc',
+        options={'arch': 'amd64'},
+    )
+    assert repo.make_options_string() == '[arch=amd64 signed-by=/key.asc] '
+    assert repo.options == {'arch': 'amd64'}
