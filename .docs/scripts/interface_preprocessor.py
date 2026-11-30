@@ -583,9 +583,12 @@ def _type(schema: _JsonSchema, defs: dict[str, _JsonSchema]) -> str:
     if 'anyOf' in schema or 'oneOf' in schema:
         options: list[_JsonSchema] = schema.get('anyOf', schema.get('oneOf', []))
         nullable = any(o.get('type') == 'null' for o in options)
-        types = [_type(o, defs) for o in options if o.get('type') != 'null']
-        text = ' or '.join(dict.fromkeys(types)) or 'null'
-        return f'{text} or null' if nullable and types else text
+        types = list(dict.fromkeys(_type(o, defs) for o in options if o.get('type') != 'null'))
+        if nullable and types:
+            types.append('null')
+        # A comma inside an option would make a plain "or" ambiguous.
+        separator = ', or ' if any(',' in t for t in types) else ' or '
+        return separator.join(types) or 'null'
     if 'allOf' in schema and len(schema['allOf']) == 1:
         return _type(schema['allOf'][0], defs)
     if 'const' in schema:
@@ -593,7 +596,12 @@ def _type(schema: _JsonSchema, defs: dict[str, _JsonSchema]) -> str:
     if 'enum' in schema:
         return _enum(schema['enum'], schema)
     if schema.get('contentMediaType') == 'application/json':
-        return f'JSON-encoded {_type(schema.get("contentSchema", {}), defs)}'
+        content = schema.get('contentSchema', {})
+        text = _type(content, defs)
+        # Bracket a union, so that it's clear that every option is encoded.
+        if len(content.get('anyOf', content.get('oneOf', []))) > 1:
+            text = f'({text})'
+        return f'JSON-encoded {text}'
     type_ = schema.get('type')
     if type_ == 'array':
         items = schema.get('items')

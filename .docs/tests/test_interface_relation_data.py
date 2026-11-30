@@ -168,6 +168,31 @@ def test_relation_data_tables():
         ),
         ({'anyOf': [{'type': 'string'}, {'type': 'integer'}]}, 'string or integer'),
         ({'anyOf': [{'type': 'null'}]}, 'null'),
+        # A comma inside an option separates the options with ", or".
+        (
+            {'anyOf': [{'type': 'string', 'pattern': '^a'}, {'type': 'integer'}]},
+            'string, matching `^a`, or integer',
+        ),
+        (
+            {'anyOf': [{'type': 'string', 'minLength': 1}, {'type': 'null'}]},
+            'string, at least 1 character, or null',
+        ),
+        # A JSON-encoded union is bracketed, so it's clear what is encoded.
+        (
+            {
+                'anyOf': [
+                    {
+                        'type': 'string',
+                        'contentMediaType': 'application/json',
+                        'contentSchema': {
+                            'anyOf': [{'type': 'object'}, {'type': 'string', 'pattern': '^x'}]
+                        },
+                    },
+                    {'type': 'string', 'pattern': '^x'},
+                ]
+            },
+            'JSON-encoded (object, or string, matching `^x`), or string, matching `^x`',
+        ),
         ({'allOf': [{'type': 'boolean'}]}, 'boolean'),
         # An enum's values are shown as code, so a type other than string is named.
         ({'enum': ['a', 'b'], 'type': 'string'}, 'one of `a`, `b`'),
