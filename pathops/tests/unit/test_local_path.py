@@ -20,34 +20,11 @@ import grp
 import os
 import pathlib
 import pwd
-import re
-import shutil
 from dataclasses import dataclass
 
 import pytest
 
 from charmlibs.pathops import LocalPath
-
-
-class MockChown:
-    calls: list[tuple[pathlib.Path, str | int | None, str | int | None]]
-
-    def __init__(self):
-        self.calls = []
-
-    def __call__(
-        self, path: pathlib.Path, user: str | int | None = None, group: str | int | None = None
-    ) -> None:
-        self.calls.append((path, user, group))
-        return
-
-
-@dataclass
-class MockGetPwNam:
-    pw_gid: int
-
-    def __call__(self, _: str) -> MockPwdStruct:
-        return MockPwdStruct(1)
 
 
 @dataclass
@@ -59,15 +36,6 @@ class MockPwdStruct:
 @dataclass
 class MockGrpStruct:
     gr_gid: int
-
-
-def mock_pass(*args: object, **kwargs: object) -> None:
-    pass
-
-
-@pytest.fixture
-def mock_chown():
-    return MockChown()
 
 
 @pytest.mark.parametrize(
@@ -159,54 +127,53 @@ def test_write_methods_leave_an_empty_file_when_chmod_fails(
 
 
 @pytest.mark.parametrize(
-    ('method', 'content'),
-    [('mkdir', None)],
+    ('method', 'data'),
+    [('write_bytes', 'not bytes'), ('write_text', b'not str')],
 )
+def test_write_methods_type_check_before_truncating(
+    tmp_path: pathlib.Path, method: str, data: object
+):
+    path = LocalPath(tmp_path, 'file')
+    path.write_bytes(b'old content')
+    with pytest.raises(TypeError):
+        getattr(path, method)(data)
+    assert path.read_bytes() == b'old content'
+
+
 @pytest.mark.parametrize(
-    ('user', 'group'),
+    ('user', 'group', 'expected_ids'),
     (
-        ('user-name', 'group-name'),
-        ('user-name', None),
-        (None, 'group-name'),
-        (None, None),
+        ('user-name', 'group-name', (7, 2)),
+        ('user-name', None, (7, 1)),
+        (None, 'group-name', (-1, 2)),
+        (None, None, None),
     ),
 )
-def test_file_creation_methods_call_chown(
+def test_mkdir_calls_chown(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: pathlib.Path,
-    mock_chown: MockChown,
-    method: str,
-    content: bytes | str | None,
     user: str | None,
     group: str | None,
+    expected_ids: tuple[int, int] | None,
 ):
-    stubbed_gid = 1
-    monkeypatch.setattr(shutil, 'chown', mock_chown)
-    monkeypatch.setattr(pwd, 'getpwnam', MockGetPwNam(stubbed_gid))
-    monkeypatch.setattr(grp, 'getgrnam', mock_pass)
-    args = [content] if content is not None else ()
+    calls: list[tuple[pathlib.Path, int, int]] = []
+
+    def chown(path: pathlib.Path, uid: int, gid: int) -> None:
+        calls.append((path, uid, gid))
+
+    def getpwnam(_name: str) -> MockPwdStruct:
+        return MockPwdStruct(1, 7)
+
+    def getgrnam(_name: str) -> MockGrpStruct:
+        return MockGrpStruct(2)
+
+    monkeypatch.setattr(os, 'chown', chown)
+    monkeypatch.setattr(pwd, 'getpwnam', getpwnam)
+    monkeypatch.setattr(grp, 'getgrnam', getgrnam)
     path = LocalPath(tmp_path, 'subdirectory')
-    assert not path.exists()
-    path_method = getattr(path, method)
-    path_method(*args, user=user, group=group)
-    assert path.exists()
-    if method == 'write_bytes':
-        assert isinstance(content, bytes)
-        assert path.read_bytes() == content
-    elif method == 'write_text':
-        assert isinstance(content, str)
-        expected_result = re.sub(r'\r\n|\r', '\n', content)
-        assert path.read_text() == expected_result
-    elif method == 'mkdir':
-        assert path.is_dir()
-    else:
-        raise ValueError(f'Unexpected method: {method}')
-    if (user, group) == (None, None):
-        assert not mock_chown.calls
-    else:
-        (call,) = mock_chown.calls
-        expected_group = group if group is not None else stubbed_gid
-        assert call == (path, user, expected_group)
+    path.mkdir(user=user, group=group)
+    assert path.is_dir()
+    assert calls == ([(path, *expected_ids)] if expected_ids else [])
 
 
 @pytest.mark.parametrize(
