@@ -5,7 +5,7 @@
 Keywords are as in RFC 2119.
 
 The interface is symmetrical: the provider and the requirer write the same data, and follow the same rules.
-A charm MAY implement a provider endpoint, a requirer endpoint, or both, so that it can be integrated with any other charm that implements the interface.
+A charm SHOULD implement both a provider and a requirer endpoint, so that it can be integrated with any other charm that implements the interface.
 
 ### Provider
 
