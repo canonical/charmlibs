@@ -1,3 +1,9 @@
+# Unreleased
+
+`RepositoryMapping.add()` and `DebianRepository.from_repo_line()` now write a repository with options (such as `arch`) to its source file directly, because `add-apt-repository` silently drops the options. Repositories without options are still added with `add-apt-repository`.
+
+`DebianRepository.make_options_string()` no longer adds `signed-by` to the repository's own options.
+
 # 1.0.0.post1 - 16 June 2026
 
 Update project URLs.
