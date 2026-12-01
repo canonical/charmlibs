@@ -1555,7 +1555,7 @@ def _write_repository(repo: DebianRepository) -> None:
     logger.info("writing apt source to %s: '%s'", repo.filename, line)
     if os.path.isfile(repo.filename):
         with open(repo.filename) as f:
-            if line in f.read().splitlines():  # keep adding the repository idempotent
+            if line in f.read().splitlines():  # Don't write the same line twice.
                 return
     with open(repo.filename, 'a') as f:
         f.write(f'{line}\n')
