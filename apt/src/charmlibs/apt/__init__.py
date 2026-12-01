@@ -1491,9 +1491,10 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
     ) -> None:
         """Add a new repository to the system.
 
-        Repositories without options are added using add-apt-repository. Repositories with
-        options (such as ``arch``) are written directly to their source file, because
-        add-apt-repository silently drops repository options.
+        Repositories without options are added using add-apt-repository. One-line repositories
+        with options (such as ``arch``) are written directly to their source file, because
+        add-apt-repository silently drops repository options. Repositories loaded from a
+        ``deb822`` ``.sources`` file are always added using add-apt-repository.
 
         Args:
             repo: a :class:`DebianRepository` object
@@ -1558,6 +1559,20 @@ def _write_repository(repo: DebianRepository) -> None:
         f.write(f'{line}\n')
 
 
+def _writes_directly(repo: DebianRepository) -> bool:
+    """Report whether *repo* is added by writing its source file directly.
+
+    Only one-line repositories with options are. A repository loaded from a ``deb822``
+    ``.sources`` file has every field the parser doesn't use (such as ``Architectures``) as an
+    option, and a one-line entry appended to a ``.sources`` file can stop apt reading it.
+    """
+    return (
+        bool(repo.options)
+        and repo._deb822_stanza is None
+        and not repo.filename.endswith('.sources')
+    )
+
+
 def _remove_written_repository(repo: DebianRepository) -> None:
     """Remove a repository definition that :func:`_write_repository` wrote.
 
@@ -1597,13 +1612,13 @@ def _add_repository(
             ' Ensure it is imported correctly to use this repository.'
         )
         logger.warning(msg, line, key_file)
-    if repo.options and not remove:
+    if _writes_directly(repo) and not remove:
         # Write the file directly, because add-apt-repository drops options such as `arch`.
         _write_repository(repo)
         if update_cache:
             update()
         return
-    if repo.options:
+    if _writes_directly(repo):
         # Remove the line written directly above. add-apt-repository still runs afterwards,
         # to remove a line it wrote itself, without the options, before they were kept.
         _remove_written_repository(repo)

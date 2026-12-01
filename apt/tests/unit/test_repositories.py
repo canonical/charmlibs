@@ -241,6 +241,34 @@ def test_remove_last_repository_with_options_removes_file(
     assert not (tmp_path / 'example.com-focal.list').exists()
 
 
+def test_add_deb822_repository_with_options_uses_add_apt_repository(
+    repositories: apt.RepositoryMapping,
+    tmp_path: pathlib.Path,
+) -> None:
+    sources = tmp_path / 'example.sources'
+    stanza = (
+        'Types: deb\n'
+        'URIs: http://example.com/ubuntu\n'
+        'Suites: noble\n'
+        'Components: main\n'
+        'Architectures: amd64\n'
+    )
+    sources.write_text(stanza)
+    repositories.load_deb822(str(sources))
+    (repo,) = repositories
+    assert repo.options  # The unused `Architectures` field becomes an option.
+    with patch.object(apt.subprocess, 'run') as mock_run:
+        repositories.add(repo)
+        assert sources.read_text() == stanza
+        apt._add_repository(repo, remove=True)
+
+    assert sources.read_text() == stanza
+    assert [call.args[0][0] for call in mock_run.call_args_list] == [
+        'add-apt-repository',
+        'add-apt-repository',
+    ]
+
+
 def test_add_repository_with_options_and_update_cache(
     repo: apt.DebianRepository,
 ) -> None:
