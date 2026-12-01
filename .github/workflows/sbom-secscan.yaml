@@ -88,6 +88,13 @@ jobs:
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          # PyPI versions are normalised, so a pre-release or development
+          # release is spelt aN, bN, rcN, or .devN.
+          if [[ "${PACKAGE_VERSION}" =~ [0-9](a|b|rc)[0-9]+ || "${PACKAGE_VERSION}" =~ \.dev[0-9]+ ]]; then
+            channel=edge
+          else
+            channel=stable
+          fi
           cat > .sbomber-manifest.yaml <<EOF
           clients:
             sbom:
@@ -104,7 +111,7 @@ jobs:
               ssdlc_params:
                   name: '${PACKAGE_NAME}'
                   version: '${PACKAGE_VERSION}'
-                  channel: 'stable'
+                  channel: '${channel}'
           EOF
       - name: Prepare the artifacts
         run: |
