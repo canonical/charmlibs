@@ -171,6 +171,26 @@ def test_from_repo_line_with_options_writes_file_directly(
     assert (sources_prefix / 'example.com-focal.list').read_text() == EXPECTED_LINE
 
 
+def test_from_repo_line_commented_with_options_writes_disabled_line(
+    repositories: apt.RepositoryMapping,
+    sources_prefix: pathlib.Path,
+) -> None:
+    # Unlike RepositoryMapping.add(), from_repo_line() writes a disabled repository too.
+    with patch.object(apt.subprocess, 'run') as mock_run:
+        repo = apt.DebianRepository.from_repo_line(
+            '# deb [arch=amd64] http://example.com focal main'
+        )
+
+    mock_run.assert_not_called()
+    assert not repo.enabled
+    source = sources_prefix / 'example.com-focal.list'
+    assert source.read_text() == f'#{EXPECTED_LINE}'
+    repositories.load(str(source))
+    (loaded,) = repositories
+    assert not loaded.enabled
+    assert loaded.options == {'arch': 'amd64'}
+
+
 def test_add_disabled_repo_does_nothing(
     repositories: apt.RepositoryMapping,
     tmp_path: pathlib.Path,
