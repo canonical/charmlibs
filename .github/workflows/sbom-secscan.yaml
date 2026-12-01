@@ -71,6 +71,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: canonical/sbomber
+          # sbomber has no releases, so pin a commit rather than run whatever
+          # is on its default branch.
+          ref: 2b11503a3d840abadc50a9c14a7f0cc56e8b8096
           path: scanner
           persist-credentials: false
       - name: Install uv
