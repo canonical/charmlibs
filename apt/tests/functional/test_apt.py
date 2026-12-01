@@ -11,6 +11,8 @@ import subprocess
 from pathlib import Path
 from urllib.request import urlopen
 
+import pytest
+
 import charmlibs.apt as apt
 
 logger = logging.getLogger(__name__)
@@ -35,10 +37,9 @@ def test_install_package_error():
         arch='amd64',
         state=apt.PackageState.Available,
     )
-    try:
+    with pytest.raises(apt.PackageError) as excinfo:
         package.ensure(apt.PackageState.Present)
-    except apt.PackageError as e:
-        assert 'Unable to locate package' in str(e)
+    assert 'Unable to locate package' in str(excinfo.value)
 
 
 def test_remove_package():
@@ -202,7 +203,6 @@ def test_install_hardware_observer_ssacli():
 
 
 def test_from_apt_cache_error():
-    try:
+    with pytest.raises(apt.PackageError) as excinfo:
         apt.DebianPackage.from_apt_cache("ceci-n'est-pas-un-paquet")
-    except apt.PackageError as e:
-        assert 'No packages found' in str(e)
+    assert 'No packages found' in str(excinfo.value)

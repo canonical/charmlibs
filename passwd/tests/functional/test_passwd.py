@@ -14,6 +14,8 @@
 
 """Functional tests for the `passwd` charm library."""
 
+import pytest
+
 from charmlibs import passwd
 
 
@@ -56,9 +58,9 @@ def test_add_user_to_nonexistent_group() -> None:
     """Verify adding a user to a non-existent group raises ValueError."""
     passwd.add_user(username='bob')
     try:
-        passwd.add_user_to_group(username='bob', group='nonexistentgroup')
-    except ValueError as e:
-        assert str(e) == "group 'nonexistentgroup' does not exist"
+        with pytest.raises(ValueError) as excinfo:
+            passwd.add_user_to_group(username='bob', group='nonexistentgroup')
+        assert str(excinfo.value) == "group 'nonexistentgroup' does not exist"
     finally:
         passwd.remove_user(user='bob')
 

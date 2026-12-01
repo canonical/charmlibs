@@ -1123,9 +1123,9 @@ class DebianRepository:
             with fileinput.input(self._filename, inplace=True) as lines:
                 for line in lines:
                     if re.match(rf'^{re.escape(searcher)}\s', line):
-                        print(f'# {line}', end='')
+                        print(f'# {line}', end='')  # noqa: T201 (inplace writes stdout to the file)
                     else:
-                        print(line, end='')
+                        print(line, end='')  # noqa: T201 (inplace writes stdout to the file)
 
     def import_key(self, key: str) -> None:
         """Import an ASCII Armor key.
