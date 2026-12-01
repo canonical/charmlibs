@@ -427,7 +427,7 @@ _NESTED_REQUIRED_NOTE = (
 
 
 def _render_relation_data(relation_data: dict[str, _JsonSchema | None]) -> str:
-    """Return Markdown with a diagram, and a table per non-empty app or unit data and nested object."""
+    """Return Markdown with a diagram, and a table for each non-empty part and nested model."""
     out = ['Generated from the [Pydantic schema](schema.py).', '']
     if diagram := _render_direction_diagram(relation_data):
         out.extend([diagram, ''])
@@ -440,7 +440,8 @@ def _render_relation_data(relation_data: dict[str, _JsonSchema | None]) -> str:
             continue
         defs: dict[str, _JsonSchema] = schema.get('$defs', {})
         if '$ref' in schema:
-            # The app or unit data model itself, so a field that refers back to it isn't a nested model.
+            # The app or unit data model itself, so a field that refers back to it isn't a nested
+            # model.
             rendered.add(schema['$ref'].rsplit('/', 1)[-1])
         schema = _relation_data_model(schema)
         out.extend([f'### {title}', '', *_fields_table(schema, defs), ''])
@@ -473,8 +474,8 @@ def _or_list(items: list[str]) -> str:
 def _relation_data_model(schema: _JsonSchema) -> _JsonSchema:
     """Return the object schema for app or unit data.
 
-    Pydantic puts a model that refers to itself in `$defs`, and the app or unit data's schema is then
-    only a `$ref` to it.
+    Pydantic puts a model that refers to itself in `$defs`, and the schema for the app or unit data
+    is then only a `$ref` to it.
     """
     if '$ref' in schema and 'properties' not in schema:
         return {**_resolve(schema, schema.get('$defs', {})), '$defs': schema.get('$defs', {})}
