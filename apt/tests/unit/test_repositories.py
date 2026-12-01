@@ -192,6 +192,55 @@ def test_add_disabled_repo_does_nothing(
     assert 'deb-http://example.com-focal' not in repositories
 
 
+def test_add_with_options_then_remove(
+    repositories: apt.RepositoryMapping,
+    repo: apt.DebianRepository,
+    tmp_path: pathlib.Path,
+) -> None:
+    source = tmp_path / 'example.com-focal.list'
+    source.write_text('deb http://example.com focal other\n')
+    repositories.add(repo)
+    with patch.object(apt.subprocess, 'run') as mock_run:
+        apt._add_repository(repo, remove=True)
+
+    assert source.read_text() == 'deb http://example.com focal other\n'
+    # add-apt-repository still runs, for a line it wrote itself without the options.
+    mock_run.assert_called_once_with(
+        [
+            'add-apt-repository',
+            '--yes',
+            '--sourceslist=deb [arch=amd64] http://example.com focal main',
+            '--remove',
+            '--no-update',
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_remove_last_repository_with_options_removes_file(
+    repositories: apt.RepositoryMapping,
+    tmp_path: pathlib.Path,
+) -> None:
+    key_file = tmp_path / 'test.gpg'
+    key_file.write_bytes(b'')
+    repo = apt.DebianRepository(
+        enabled=True,
+        repotype='deb',
+        uri='http://example.com',
+        release='focal',
+        groups=['main'],
+        filename=str(tmp_path / 'example.com-focal.list'),
+        options={'arch': 'amd64'},
+        gpg_key_filename=str(key_file),
+    )
+    repositories.add(repo)
+    with patch.object(apt.subprocess, 'run'):
+        apt._add_repository(repo, remove=True)
+
+    assert not (tmp_path / 'example.com-focal.list').exists()
+
+
 def test_add_repository_with_options_and_update_cache(
     repo: apt.DebianRepository,
 ) -> None:

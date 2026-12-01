@@ -1558,6 +1558,31 @@ def _write_repository(repo: DebianRepository) -> None:
         f.write(f'{line}\n')
 
 
+def _remove_written_repository(repo: DebianRepository) -> None:
+    """Remove a repository definition that :func:`_write_repository` wrote.
+
+    ``add-apt-repository --remove`` doesn't match the line, because it never sees the
+    options, so the exact line written by :func:`_write_repository` is removed here.
+    """
+    filename = repo.filename or repo._make_filename()
+    if not os.path.isfile(filename):
+        return
+    line = _repo_to_line(repo)
+    with open(filename) as f:
+        lines = f.read().splitlines()
+    kept = [existing for existing in lines if existing != line]
+    if len(kept) == len(lines):
+        return
+    logger.info("removing apt source from %s: '%s'", filename, line)
+    if not any(existing.strip() for existing in kept):
+        # RepositoryMapping can't load a source file with no repositories in it, so remove
+        # the file, as add-apt-repository does.
+        os.remove(filename)
+        return
+    with open(filename, 'w') as f:
+        f.writelines(f'{existing}\n' for existing in kept)
+
+
 def _add_repository(
     repo: DebianRepository,
     remove: bool = False,
@@ -1578,6 +1603,10 @@ def _add_repository(
         if update_cache:
             update()
         return
+    if repo.options:
+        # Remove the line written directly above. add-apt-repository still runs afterwards,
+        # to remove a line it wrote itself, without the options, before they were kept.
+        _remove_written_repository(repo)
     cmd = [
         'add-apt-repository',
         '--yes',
