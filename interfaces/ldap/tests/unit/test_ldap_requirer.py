@@ -219,19 +219,21 @@ def test_consume_ldap_relation_data_invalid_schema_returns_none(
     assert not any(isinstance(e, LdapReadyEvent) for e in context.emitted_events)
 
 
+@pytest.mark.parametrize('blank', ['', '   ', '\t\n'])
 def test_consume_ldap_relation_data_empty_optional_strings_become_none(
     context: Context,
     provider_data: dict[str, str],
+    blank: str,
 ) -> None:
     password = 'p4ssw0rd'
     secret = Secret(id='secret:bind-0006', tracked_content={'password': password})
     data = {
         **provider_data,
         'bind_password_secret': secret.id,
-        'user_filter': '',
-        'user_search_bases': '',
-        'group_search_bases': '',
-        'user_name': '',
+        'user_filter': blank,
+        'user_search_bases': blank,
+        'group_search_bases': blank,
+        'user_name': blank,
     }
     relation = Relation('ldap', remote_app_data=data)
     state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])

@@ -179,7 +179,7 @@ with warnings.catch_warnings():
         @field_validator('user_search_bases', 'group_search_bases', mode='before')
         @classmethod
         def deserialize_optional_list(cls, vs: list[str] | str | None) -> list[str] | None:
-            if vs is None or vs == '':
+            if vs is None or (isinstance(vs, str) and not vs.strip()):
                 return None
             if isinstance(vs, str):
                 vs = json.loads(vs)
@@ -204,7 +204,7 @@ with warnings.catch_warnings():
         )
         @classmethod
         def deserialize_optional_str(cls, v: str | None) -> str | None:
-            if v == '':
+            if isinstance(v, str) and not v.strip():
                 return None
             return v
 
