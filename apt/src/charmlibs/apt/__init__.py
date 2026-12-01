@@ -1502,8 +1502,10 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
         Raises:
             CalledProcessError: if there's an error running apt-add-repository
 
-        WARNING: Does not associate the repository with a signing key.
-        Use ``import_key`` to add a signing key globally.
+        WARNING: A repository added using add-apt-repository is not associated with its
+        signing key. Use ``import_key`` to add a signing key globally. A repository written
+        directly to its source file keeps its ``signed-by`` option, so apt uses only that key
+        for it.
 
         WARNING: if :attr:`DebianRepository.enabled` is false, will return without adding the repo
 

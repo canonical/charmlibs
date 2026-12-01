@@ -1,6 +1,6 @@
 # Unreleased
 
-`RepositoryMapping.add()` and `DebianRepository.from_repo_line()` now write a repository with options (such as `arch`) to its source file directly, because `add-apt-repository` silently drops the options. Repositories without options, and repositories loaded from a deb822 `.sources` file, are still added with `add-apt-repository`.
+`RepositoryMapping.add()` and `DebianRepository.from_repo_line()` now write a repository with options (such as `arch`) to its source file directly, because `add-apt-repository` silently drops the options. Repositories without options, and repositories loaded from a deb822 `.sources` file, are still added with `add-apt-repository`. A repository written directly keeps its `signed-by` option, so apt uses only that key for it.
 
 `DebianRepository.make_options_string()` no longer adds `signed-by` to the repository's own options.
 
