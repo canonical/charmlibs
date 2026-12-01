@@ -3,6 +3,8 @@
 
 """LDAP relation schema definitions."""
 
+from typing import Literal
+
 from pydantic import AnyUrl, BaseModel, Field
 
 
@@ -43,6 +45,66 @@ class ProviderAppData(BaseModel):
         description='The indicator of StartTLS operation enabled or not',
         title='StartTLS',
         example=True,
+    )
+    schema: Literal['rfc2307', 'rfc2307bis', 'ad', 'ipa'] = Field(
+        default='rfc2307bis',
+        description='The LDAP schema used by the directory server',
+        title='LDAP Schema',
+        example='rfc2307bis',
+    )
+    read_only: bool = Field(
+        default=True,
+        description='Whether the LDAP directory is read-only and disallows MODIFY operations',
+        title='Read-Only',
+        example=True,
+    )
+    user_filter: str | None = Field(
+        default=None,
+        description='An RFC 4515 LDAP filter matching user entries allowed to authenticate',
+        title='User Filter',
+        example='(ak-active=TRUE)',
+    )
+    user_search_bases: list[str] | None = Field(
+        default=None,
+        description='List of search bases for querying user entries',
+        title='User Search Bases',
+        example=['ou=users,dc=canonical,dc=com'],
+    )
+    user_object_class: str | None = Field(
+        default=None,
+        description='The LDAP objectClass for user entries',
+        title='User Object Class',
+        example='user',
+    )
+    user_name: str | None = Field(
+        default=None,
+        description='The LDAP attribute holding the username',
+        title='User Name Attribute',
+        example='cn',
+    )
+    group_search_bases: list[str] | None = Field(
+        default=None,
+        description='List of search bases for querying group entries',
+        title='Group Search Bases',
+        example=['ou=groups,dc=canonical,dc=com'],
+    )
+    group_object_class: str | None = Field(
+        default=None,
+        description='The LDAP objectClass for group entries',
+        title='Group Object Class',
+        example='group',
+    )
+    group_name: str | None = Field(
+        default=None,
+        description='The LDAP attribute holding the group name',
+        title='Group Name Attribute',
+        example='cn',
+    )
+    group_member: str | None = Field(
+        default=None,
+        description='The LDAP attribute holding group membership',
+        title='Group Member Attribute',
+        example='member',
     )
 
 

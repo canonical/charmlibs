@@ -81,6 +81,16 @@ def test_consume_ldap_relation_data(context: Context, provider_data: dict[str, s
     assert result.bind_password == password
     assert result.bind_password_secret == secret.id
     assert result.ldaps_enabled is True
+    assert result.schema == 'rfc2307bis'
+    assert result.read_only is True
+    assert result.user_filter is None
+    assert result.user_search_bases is None
+    assert result.user_object_class is None
+    assert result.user_name is None
+    assert result.group_search_bases is None
+    assert result.group_object_class is None
+    assert result.group_name is None
+    assert result.group_member is None
 
 
 @pytest.mark.parametrize(
@@ -138,3 +148,142 @@ def test_ready(context: Context, provider_data: dict[str, str]) -> None:
     with context(context.on.relation_changed(relation), state) as mgr:
         mgr.run()
         assert mgr.charm.ldap_requirer.ready()
+
+
+@pytest.mark.parametrize('schema', ['rfc2307', 'rfc2307bis', 'ad', 'ipa'])
+@pytest.mark.parametrize('read_only_raw, expected_read_only', [('True', True), ('False', False)])
+def test_consume_ldap_relation_data_directory_schema_fields(
+    context: Context,
+    provider_data: dict[str, str],
+    schema: str,
+    read_only_raw: str,
+    expected_read_only: bool,
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0004', tracked_content={'password': password})
+    data = {
+        **provider_data,
+        'bind_password_secret': secret.id,
+        'schema': schema,
+        'read_only': read_only_raw,
+        'user_filter': '(ak-active=TRUE)',
+        'user_search_bases': '["ou=users,dc=glauth,dc=com"]',
+        'user_object_class': 'user',
+        'user_name': 'cn',
+        'group_search_bases': json.dumps([
+            'ou=groups,dc=glauth,dc=com',
+            'ou=virtual-groups,dc=glauth,dc=com',
+        ]),
+        'group_object_class': 'group',
+        'group_name': 'cn',
+        'group_member': 'member',
+    }
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is not None
+    assert result.schema == schema
+    assert result.read_only is expected_read_only
+    assert result.user_filter == '(ak-active=TRUE)'
+    assert result.user_search_bases == ['ou=users,dc=glauth,dc=com']
+    assert result.user_object_class == 'user'
+    assert result.user_name == 'cn'
+    assert result.group_search_bases == [
+        'ou=groups,dc=glauth,dc=com',
+        'ou=virtual-groups,dc=glauth,dc=com',
+    ]
+    assert result.group_object_class == 'group'
+    assert result.group_name == 'cn'
+    assert result.group_member == 'member'
+
+
+def test_consume_ldap_relation_data_invalid_schema_returns_none(
+    context: Context,
+    provider_data: dict[str, str],
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0005', tracked_content={'password': password})
+    data = {**provider_data, 'bind_password_secret': secret.id, 'schema': 'invalid'}
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is None
+    assert not any(isinstance(e, LdapReadyEvent) for e in context.emitted_events)
+
+
+def test_consume_ldap_relation_data_empty_optional_strings_become_none(
+    context: Context,
+    provider_data: dict[str, str],
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0006', tracked_content={'password': password})
+    data = {
+        **provider_data,
+        'bind_password_secret': secret.id,
+        'user_filter': '',
+        'user_search_bases': '',
+        'group_search_bases': '',
+        'user_name': '',
+    }
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is not None
+    assert result.user_filter is None
+    assert result.user_search_bases is None
+    assert result.group_search_bases is None
+    assert result.user_name is None
+
+
+@pytest.mark.parametrize('invalid_read_only', ['yes', '1', '', 'garbage'])
+def test_consume_ldap_relation_data_invalid_read_only_returns_none(
+    context: Context,
+    provider_data: dict[str, str],
+    invalid_read_only: str,
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0007', tracked_content={'password': password})
+    data = {**provider_data, 'bind_password_secret': secret.id, 'read_only': invalid_read_only}
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is None
+    assert not any(isinstance(e, LdapReadyEvent) for e in context.emitted_events)
+
+
+def test_consume_ldap_relation_data_malformed_search_bases_returns_none(
+    context: Context,
+    provider_data: dict[str, str],
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0008', tracked_content={'password': password})
+    data = {
+        **provider_data,
+        'bind_password_secret': secret.id,
+        'user_search_bases': 'ou=users,dc=glauth,dc=com',
+    }
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is None
+    assert not any(isinstance(e, LdapReadyEvent) for e in context.emitted_events)
