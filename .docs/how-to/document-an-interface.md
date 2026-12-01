@@ -65,7 +65,7 @@ flowchart
 
 ### Behavior
 
-List the expectations for each side of the relation, under `### Provider` and `### Requirer` subheadings. Start the section with the line "Keywords are as in RFC 2119.", and start each bullet with an upper-case [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) keyword, such as MUST, SHOULD or MAY. For example, "MUST write the URL to the application databag from the leader unit." These are the criteria a charm must meet to be considered compatible with the interface. These criteria should be the source of truth for validators written to check compliance with interfaces, and must be kept up-to-date with library behaviour.
+List the expectations for each side of the relation, under `### Provider` and `### Requirer` subheadings. Start the section with the line "Keywords are as in RFC 2119.", and start each bullet with an upper-case [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) keyword, such as MUST, SHOULD or MAY. For example, "MUST write the URL to the app data from the leader unit." These are the criteria a charm must meet to be considered compatible with the interface. These criteria should be the source of truth for validators written to check compliance with interfaces, and must be kept up-to-date with library behaviour.
 
 ### Relation data
 

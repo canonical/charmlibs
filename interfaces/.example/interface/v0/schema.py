@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Schema for the databags of the `example-interface` interface.
+"""Schema for the relation data of the `example-interface` interface.
 
 Each of `ProviderAppData`, `ProviderUnitData`, `RequirerAppData` and `RequirerUnitData`
-is a Pydantic model for that databag, or `None` if nothing is written to it.
+is a Pydantic model for that part of the relation data, or `None` if nothing is written to it.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProviderAppData(BaseModel):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(json_schema_extra={'examples': [{'url': 'https://example.com'}]})
 
@@ -36,7 +36,7 @@ class ProviderAppData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(json_schema_extra={'examples': [{'name': 'my-app'}]})
 
