@@ -218,14 +218,14 @@ def test_generate_orders_header_readme_and_relation_data(
     )
     ref_dir = tmp_path / 'ref'
     ref_dir.mkdir()
-    databags: dict[str, typing.Any] = {
+    relation_data: dict[str, typing.Any] = {
         'provider-app': {'properties': {'host': {'type': 'string'}}, 'type': 'object'}
     }
 
     ip._generate_interface_docs(
         interface_dir=v0_dir.parent.parent,
         ref_dir=ref_dir,
-        schemas={'interfaces/foo/interface/v0/schema.py': databags},
+        schemas={'interfaces/foo/interface/v0/schema.py': relation_data},
         package_labels=frozenset({'charmlibs-interfaces-foo'}),
     )
 

@@ -65,7 +65,7 @@ REQUIRER_UNIT: dict[str, typing.Any] = {
     'required': ['address'],
     'type': 'object',
 }
-DATABAGS: dict[str, dict[str, typing.Any] | None] = {
+RELATION_DATA: dict[str, dict[str, typing.Any] | None] = {
     'provider-app': PROVIDER_APP,
     'provider-unit': None,
     'requirer-app': None,
@@ -74,7 +74,7 @@ DATABAGS: dict[str, dict[str, typing.Any] | None] = {
 
 
 def test_relation_data_tables():
-    markdown = ip._render_relation_data(DATABAGS)
+    markdown = ip._render_relation_data(RELATION_DATA)
     assert markdown == textwrap.dedent("""\
         Generated from the [Pydantic schema](schema.py).
 
@@ -86,7 +86,7 @@ def test_relation_data_tables():
             requirer -->|"unit: address, endpoint"| provider
         ```
 
-        ### Provider application databag
+        ### Provider app data
 
         | Field | Type | Required | Description |
         |---|---|---|---|
@@ -105,14 +105,14 @@ def test_relation_data_tables():
         |---|---|---|---|
         | `url` | string (URI) | yes | Where to connect. |
 
-        ### Requirer unit databag
+        ### Requirer unit data
 
         | Field | Type | Required | Description |
         |---|---|---|---|
         | `address` | string (IP address) | yes |  |
         | `endpoint` | `Endpoint` object | no |  |
 
-        Empty databags: provider unit, requirer application.""")
+        Nothing is written to the provider unit data or requirer app data.""")
 
 
 @pytest.mark.parametrize(
@@ -211,7 +211,7 @@ def test_type(prop: dict[str, typing.Any], expected: str):
 
 
 def test_direction_diagram():
-    diagram = ip._render_direction_diagram(DATABAGS)
+    diagram = ip._render_direction_diagram(RELATION_DATA)
     assert diagram == textwrap.dedent("""\
         ```mermaid
         flowchart LR
@@ -223,14 +223,14 @@ def test_direction_diagram():
 
 
 def test_direction_diagram_all_empty():
-    assert ip._render_direction_diagram(dict.fromkeys(DATABAGS)) == ''
+    assert ip._render_direction_diagram(dict.fromkeys(RELATION_DATA)) == ''
 
 
 README_PATH = pathlib.Path('interfaces/foo/interface/v0/README.md')
 
 
 def test_generated_section():
-    lines = ip._render_generated_section(README_PATH, DATABAGS).splitlines()
+    lines = ip._render_generated_section(README_PATH, RELATION_DATA).splitlines()
     assert lines[:5] == [
         '## Relation data',
         '',
@@ -238,7 +238,7 @@ def test_generated_section():
         '',
         '```mermaid',
     ]
-    assert lines.index('```mermaid') < lines.index('### Provider application databag')
+    assert lines.index('```mermaid') < lines.index('### Provider app data')
 
 
 def test_generated_section_without_schema():
@@ -265,9 +265,9 @@ def test_field_examples_follow_the_description():
     ]
 
 
-def test_databag_examples_come_from_the_model():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+def test_relation_data_examples_come_from_the_model():
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         'properties': {
             'password': {'type': 'string', 'examples': ['p']},
             'password_id': {'type': 'string', 'examples': ['secret:1']},
@@ -275,37 +275,37 @@ def test_databag_examples_come_from_the_model():
         'examples': [{'password_id': 'secret:1'}, {'password': 'p', 'ca': 'one\ntwo'}],
         'type': 'object',
     }
-    markdown = ip._render_relation_data(databags)
+    markdown = ip._render_relation_data(relation_data)
     assert 'Example:\n\n```yaml\npassword_id: secret:1\n```\n' in markdown
     assert 'Example:\n\n```yaml\npassword: p\nca: ' in markdown
     assert markdown.count('```yaml') == 2
 
 
-def test_databag_example_shows_multi_line_strings_as_blocks():
+def test_relation_data_example_shows_multi_line_strings_as_blocks():
     schema: dict[str, typing.Any] = {
         'properties': {'data': {'type': 'string'}},
         'examples': [{'data': "service-name: kfp-api.kubeflow\nservice-port: '8888'\n"}],
     }
-    lines = ip._databag_examples(schema)
+    lines = ip._relation_data_examples(schema)
     assert lines[3:6] == ['data: |', '  service-name: kfp-api.kubeflow', "  service-port: '8888'"]
 
 
-def test_databag_example_has_the_fields_in_order():
+def test_relation_data_example_has_the_fields_in_order():
     schema: dict[str, typing.Any] = {
         'properties': {'port': {'type': 'integer'}, 'host': {'type': 'string'}},
         'examples': [{'extra': 'x', 'host': 'example.com', 'port': 25}],
     }
-    lines = ip._databag_examples(schema)
+    lines = ip._relation_data_examples(schema)
     assert lines[3:6] == ['port: 25', 'host: example.com', 'extra: x']
 
 
-def test_databag_has_no_example_made_from_its_fields():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+def test_relation_data_has_no_example_made_from_its_fields():
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         'properties': {'host': {'type': 'string', 'examples': ['example.com']}},
         'type': 'object',
     }
-    assert '```yaml' not in ip._render_relation_data(databags)
+    assert '```yaml' not in ip._render_relation_data(relation_data)
 
 
 def _run_schema_script(*paths: pathlib.Path) -> dict[str, typing.Any]:
@@ -371,19 +371,19 @@ def test_schema_script_handles_both_conventions(tmp_path: pathlib.Path):
     broken = tmp_path / 'broken.py'
     broken.write_text('raise RuntimeError("nope")\n')
     result = _run_schema_script(new_style, old_style, misnamed, broken)
-    new_bags = result[str(new_style)]['databags']
-    assert list(new_bags['provider-app']['properties']) == ['host']
-    assert new_bags['requirer-unit'] is None
-    old_bags = result[str(old_style)]['databags']
-    assert old_bags['provider-app'] is None
-    assert old_bags['requirer-app'] is None
-    assert list(old_bags['requirer-unit']['properties']) == ['address']
+    new_data = result[str(new_style)]['relation_data']
+    assert list(new_data['provider-app']['properties']) == ['host']
+    assert new_data['requirer-unit'] is None
+    old_data = result[str(old_style)]['relation_data']
+    assert old_data['provider-app'] is None
+    assert old_data['requirer-app'] is None
+    assert list(old_data['requirer-unit']['properties']) == ['address']
     assert 'does not define ProviderAppData' in result[str(misnamed)]['error']
     assert 'RuntimeError: nope' in result[str(broken)]['error']
 
 
-def test_schema_script_handles_dataclass_databags(tmp_path: pathlib.Path):
-    """Dataclass databags render like Pydantic ones.
+def test_schema_script_handles_dataclass_models(tmp_path: pathlib.Path):
+    """Dataclass models for app and unit data render like Pydantic ones.
 
     This needs `uv`, and network access unless uv already has schema-requirements.txt cached.
     """
@@ -437,22 +437,22 @@ def test_schema_script_handles_dataclass_databags(tmp_path: pathlib.Path):
         """)
     )
     result = _run_schema_script(stdlib, pydantic_dataclass, legacy)
-    stdlib_bags = result[str(stdlib)]['databags']
-    provider_app = stdlib_bags['provider-app']
+    stdlib_data = result[str(stdlib)]['relation_data']
+    provider_app = stdlib_data['provider-app']
     assert list(provider_app['properties']) == ['host', 'endpoints', 'port']
     assert provider_app['required'] == ['host', 'endpoints']
     assert 'Endpoint' in provider_app['$defs']
-    assert list(result[str(pydantic_dataclass)]['databags']['requirer-unit']['properties']) == [
-        'address'
-    ]
-    assert list(result[str(legacy)]['databags']['provider-app']['properties']) == ['name']
+    assert list(
+        result[str(pydantic_dataclass)]['relation_data']['requirer-unit']['properties']
+    ) == ['address']
+    assert list(result[str(legacy)]['relation_data']['provider-app']['properties']) == ['name']
     # And the result renders like a Pydantic model's.
-    rendered = ip._render_relation_data(stdlib_bags)
-    assert '### Provider application databag' in rendered
+    rendered = ip._render_relation_data(stdlib_data)
+    assert '### Provider app data' in rendered
     assert '#### `Endpoint`' in rendered
 
 
-def test_recursive_databag_model_lists_its_fields():
+def test_recursive_relation_data_model_lists_its_fields():
     # Pydantic puts a self-referencing model in $defs and makes the schema a $ref to it.
     node = {
         'properties': {
@@ -462,26 +462,26 @@ def test_recursive_databag_model_lists_its_fields():
         'required': ['name'],
         'type': 'object',
     }
-    databags = {
+    relation_data = {
         'provider-app': {'$defs': {'Node': node}, '$ref': '#/$defs/Node'},
         'provider-unit': None,
         'requirer-app': None,
         'requirer-unit': None,
     }
-    markdown = ip._render_relation_data(databags)
+    markdown = ip._render_relation_data(relation_data)
     lines = markdown.splitlines()
-    start = lines.index('### Provider application databag')
+    start = lines.index('### Provider app data')
     assert lines[start : start + 6] == [
-        '### Provider application databag',
+        '### Provider app data',
         '',
         '| Field | Type | Required | Description |',
         '|---|---|---|---|',
         '| `name` | string | yes |  |',
         '| `child` | `Node` object or null | no |  |',
     ]
-    # The databag is the Node model, so it isn't documented a second time.
+    # The app data is the Node model, so it isn't documented a second time.
     assert '#### `Node`' not in markdown
-    assert 'app: name, child' in ip._render_direction_diagram(databags)
+    assert 'app: name, child' in ip._render_direction_diagram(relation_data)
 
 
 class _Warnings:
@@ -496,11 +496,11 @@ def test_schema_that_cannot_be_rendered_names_the_readme(monkeypatch: pytest.Mon
     warnings = _Warnings()
     monkeypatch.setattr(ip, '_logger', warnings)
     # A property schema that's a list rather than an object.
-    databags: dict[str, typing.Any] = {
-        **DATABAGS,
+    relation_data: dict[str, typing.Any] = {
+        **RELATION_DATA,
         'provider-app': {'properties': {'host': ['not', 'a', 'schema']}},
     }
-    result = ip._render_generated_section(README_PATH, databags)
+    result = ip._render_generated_section(README_PATH, relation_data)
     assert result == ''
     (message,) = warnings.messages
     assert message.startswith(f'{README_PATH}: relation data not generated')
@@ -542,7 +542,7 @@ def test_schema_script_failure_gives_the_reason(
 
 def test_load_schemas_keeps_errors_for_each_readme(monkeypatch: pytest.MonkeyPatch):
     output = {
-        'a/schema.py': {'databags': dict.fromkeys(DATABAGS)},
+        'a/schema.py': {'relation_data': dict.fromkeys(RELATION_DATA)},
         'b/schema.py': {'error': 'ValueError: nope'},
     }
 
@@ -551,56 +551,59 @@ def test_load_schemas_keeps_errors_for_each_readme(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.setattr(ip.subprocess, 'run', run)
     result = ip._load_schemas(_ROOT, list(output))
-    assert result['a/schema.py'] == dict.fromkeys(DATABAGS)
+    assert result['a/schema.py'] == dict.fromkeys(RELATION_DATA)
     error = result['b/schema.py']
     assert isinstance(error, ip._SchemaError)
     assert str(error) == 'ValueError: nope'
 
 
 def test_relation_data_without_nested_objects_has_no_required_note():
-    databags = {**DATABAGS, 'requirer-unit': None}
-    databags['provider-app'] = {'properties': {'host': {'type': 'string'}}, 'type': 'object'}
-    markdown = ip._render_relation_data(databags)
+    relation_data = {**RELATION_DATA, 'requirer-unit': None}
+    relation_data['provider-app'] = {'properties': {'host': {'type': 'string'}}, 'type': 'object'}
+    markdown = ip._render_relation_data(relation_data)
     assert 'Required means' not in markdown
 
 
 def test_pipes_in_type_and_default_are_escaped():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         'properties': {
             'mode': {'type': 'string', 'pattern': '^(a|b)$', 'default': 'a|b'},
             'sep': {'enum': ['|', ',']},
         },
         'type': 'object',
     }
-    rows = [r for r in ip._render_relation_data(databags).splitlines() if r.startswith('| `')]
+    rows = [r for r in ip._render_relation_data(relation_data).splitlines() if r.startswith('| `')]
     assert rows[0] == '| `mode` | string, matching `^(a\\|b)$` | no (default `a\\|b`) |  |'
     assert rows[1] == '| `sep` | one of `\\|`, `,` | no |  |'
 
 
 def test_required_note_is_given_once():
     other = {'properties': {'name': {'type': 'string'}}, 'type': 'object'}
-    databags: dict[str, typing.Any] = dict(DATABAGS)
-    databags['requirer-app'] = {
+    relation_data: dict[str, typing.Any] = dict(RELATION_DATA)
+    relation_data['requirer-app'] = {
         '$defs': {'Other': other},
         'properties': {'other': {'$ref': '#/$defs/Other'}},
         'type': 'object',
     }
-    markdown = ip._render_relation_data(databags)
+    markdown = ip._render_relation_data(relation_data)
     assert markdown.count('#### `') == 2
     assert markdown.count('Required means') == 1
 
 
 def test_markup_in_description_and_diagram_is_escaped():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         'properties': {'host': {'type': 'string', 'description': 'Set to <name>.'}},
         'type': 'object',
     }
-    databags['requirer-unit'] = {'properties': {'"quoted"': {'type': 'string'}}, 'type': 'object'}
-    markdown = ip._render_relation_data(databags)
+    relation_data['requirer-unit'] = {
+        'properties': {'"quoted"': {'type': 'string'}},
+        'type': 'object',
+    }
+    markdown = ip._render_relation_data(relation_data)
     assert '| `host` | string | no | Set to &lt;name>. |' in markdown
-    diagram = ip._render_direction_diagram(databags)
+    diagram = ip._render_direction_diagram(relation_data)
     assert '-->|"unit: #quot;quoted#quot;"| provider' in diagram
 
 
@@ -613,30 +616,30 @@ def test_angle_brackets_in_code_spans_are_not_escaped():
 
 
 def test_multi_line_description_stays_in_one_table_row():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         'properties': {
             'host': {'type': 'string', 'description': 'The host.\n\n    Without the port.'},
         },
         'type': 'object',
     }
-    markdown = ip._render_relation_data(databags)
+    markdown = ip._render_relation_data(relation_data)
     assert '| `host` | string | no | The host. Without the port. |' in markdown
 
 
-def test_databag_model_with_no_fields():
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {'properties': {}, 'type': 'object'}
-    markdown = ip._render_relation_data(databags)
+def test_relation_data_model_with_no_fields():
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {'properties': {}, 'type': 'object'}
+    markdown = ip._render_relation_data(relation_data)
     lines = markdown.splitlines()
-    start = lines.index('### Provider application databag')
+    start = lines.index('### Provider app data')
     assert lines[start : start + 3] == [
-        '### Provider application databag',
+        '### Provider app data',
         '',
         'No fields are defined.',
     ]
     assert '|' not in markdown
-    assert ip._render_direction_diagram(databags) == ''
+    assert ip._render_direction_diagram(relation_data) == ''
 
 
 def test_recursive_nested_model_is_listed_once():
@@ -646,13 +649,13 @@ def test_recursive_nested_model_is_listed_once():
         },
         'type': 'object',
     }
-    databags: dict[str, typing.Any] = dict.fromkeys(DATABAGS)
-    databags['provider-app'] = {
+    relation_data: dict[str, typing.Any] = dict.fromkeys(RELATION_DATA)
+    relation_data['provider-app'] = {
         '$defs': {'Node': node},
         'properties': {'root': {'$ref': '#/$defs/Node'}},
         'type': 'object',
     }
-    markdown = ip._render_relation_data(databags)
+    markdown = ip._render_relation_data(relation_data)
     assert '| `root` | `Node` object | no |  |' in markdown
     assert '| `children` | list of `Node` objects | no |  |' in markdown
     assert markdown.count('#### `Node`') == 1

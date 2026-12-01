@@ -38,7 +38,7 @@ The `README.md` file is the heart of the specification. On the docs site (under 
 
 1. A header generated from `interface.yaml`: the interface's name, description, recommended library, and status.
 2. The content of the README.
-3. A 'Relation data' section generated from `schema.py`: a diagram of which side writes which fields, and the fields, types, and examples for each databag.
+3. A 'Relation data' section generated from `schema.py`: a diagram of which side writes which fields, and the fields, types, and examples for the app data and unit data on each side.
 
 So don't repeat any of the generated content in the README. Nothing generated is committed: on GitHub, `interface.yaml` and `schema.py` are beside the README.
 
@@ -93,15 +93,15 @@ Use these fields:
 ## Write the schema
 
 The `schema.py` file defines the relation data format using [Pydantic](https://docs.pydantic.dev/) models or Python stdlib `dataclasses`.
-You must provide four such classes, for the matrix of provider/requirer and app/unit relation data, or set the name to `None` for a databag that the interface doesn't use.
+You must provide four such classes, for the matrix of provider/requirer and app/unit relation data, or set the name to `None` for app or unit data that the interface doesn't use.
 These must have exactly the names `ProviderAppData`, `ProviderUnitData`, `RequirerAppData` and `RequirerUnitData`, and the docs build fails if one is missing.
 Some older schemas instead define `ProviderSchema` and `RequirerSchema` classes with `app` and `unit` fields, subclassing `DataBagSchema` from `pytest-interface-tester`. The docs build still accepts these, but new schemas should use the four names.
 
-The docs build generates the 'Relation data' section of the page from the schema, with a table for each databag and nested model. To make the most of this:
+The docs build generates the 'Relation data' section of the page from the schema, with a table for each side's app data and unit data, and for each nested model. To make the most of this:
 
 - Give each field a `description`. This is the only place to document the field.
 - Give each field `examples`. The first three are shown after its description.
-- Give each databag model complete examples, using `model_config = ConfigDict(json_schema_extra={'examples': [{...}]})`. Each is shown as YAML after the table. These aren't put together from the field examples, because fields that can't be used together often each have one.
+- Give each app data and unit data model complete examples, using `model_config = ConfigDict(json_schema_extra={'examples': [{...}]})`. Each is shown as YAML after the table. These aren't put together from the field examples, because fields that can't be used together often each have one.
 
 Follow the design rules from {ref}`design-relation-interfaces` when designing the schema:
 no mandatory top-level fields, no field reuse, stable collection ordering, and so on.

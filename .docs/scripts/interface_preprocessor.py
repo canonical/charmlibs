@@ -137,7 +137,7 @@ def _missing_readmes(interface_dirs: list[pathlib.Path]) -> list[pathlib.Path]:
 def _generate_interface_docs(
     interface_dir: pathlib.Path,
     ref_dir: pathlib.Path,
-    schemas: dict[str, _Databags | _SchemaError] | None = None,
+    schemas: dict[str, _RelationData | _SchemaError] | None = None,
     package_labels: frozenset[str] = frozenset(),
 ) -> None:
     """Write the index stub and the version pages for one interface."""
@@ -300,11 +300,11 @@ def _join(*parts: str) -> str:
 # relation data generated from schema.py #
 ##########################################
 
-_DATABAGS = {
-    'provider-app': 'Provider application databag',
-    'provider-unit': 'Provider unit databag',
-    'requirer-app': 'Requirer application databag',
-    'requirer-unit': 'Requirer unit databag',
+_SECTIONS = {
+    'provider-app': 'Provider app data',
+    'provider-unit': 'Provider unit data',
+    'requirer-app': 'Requirer app data',
+    'requirer-unit': 'Requirer unit data',
 }
 _SCHEMA_SCRIPT = pathlib.Path(__file__).parent / 'interface_schemas.py'
 
@@ -316,13 +316,13 @@ class _SchemaError(Exception):
     """A schema.py couldn't be loaded; the message is the reason."""
 
 
-_Databags = dict[str, _JsonSchema | None]
+_RelationData = dict[str, _JsonSchema | None]
 
 
 def _load_schemas(
     root: pathlib.Path, schema_paths: list[str]
-) -> dict[str, _Databags | _SchemaError]:
-    """Return the databag JSON Schemas for each schema.py, keyed by path relative to root.
+) -> dict[str, _RelationData | _SchemaError]:
+    """Return the relation data JSON Schemas for each schema.py, keyed by path relative to root.
 
     The schemas are imported in a separate environment with the dependencies from
     schema-requirements.txt, so that pydantic isn't needed in the docs environment.
@@ -352,26 +352,26 @@ def _load_schemas(
         )
         return {}
     return {
-        path: _SchemaError(schema['error']) if 'error' in schema else schema['databags']
+        path: _SchemaError(schema['error']) if 'error' in schema else schema['relation_data']
         for path, schema in output.items()
     }
 
 
 def _render_generated_section(
-    readme_path: pathlib.Path, databags: _Databags | _SchemaError | None
+    readme_path: pathlib.Path, relation_data: _RelationData | _SchemaError | None
 ) -> str:
     """Return the 'Relation data' section, or '' if there is no schema.
 
     If the schema couldn't be loaded or rendered, warn, naming the README and the reason,
     and return ''.
     """
-    if databags is None:
+    if relation_data is None:
         return ''
-    if isinstance(databags, _SchemaError):
-        reason = f'could not load schema.py:\n{databags}'
+    if isinstance(relation_data, _SchemaError):
+        reason = f'could not load schema.py:\n{relation_data}'
     else:
         try:
-            return _join('## Relation data', _render_relation_data(databags))
+            return _join('## Relation data', _render_relation_data(relation_data))
         except Exception as e:  # Any malformed schema.
             reason = f'could not render schema.py: {type(e).__name__}: {e}'
     _logger.warning('%s: relation data not generated, because it %s', readme_path, reason)
@@ -393,19 +393,19 @@ def _lines_outside_fences(lines: list[str]) -> typing.Iterator[tuple[int, str]]:
             yield i, line
 
 
-def _render_direction_diagram(databags: dict[str, _JsonSchema | None]) -> str:
+def _render_direction_diagram(relation_data: dict[str, _JsonSchema | None]) -> str:
     """Return a mermaid diagram of which side writes which fields, or '' if nothing is written."""
     edges: list[str] = []
     for side, other in (('provider', 'requirer'), ('requirer', 'provider')):
         parts: list[str] = []
-        for bag in ('app', 'unit'):
-            schema = databags.get(f'{side}-{bag}')
+        for scope in ('app', 'unit'):
+            schema = relation_data.get(f'{side}-{scope}')
             if schema is None:
                 continue
-            fields = list(_databag_model(schema).get('properties', {}))
+            fields = list(_relation_data_model(schema).get('properties', {}))
             if fields:
                 rows = [', '.join(fields[i : i + 3]) for i in range(0, len(fields), 3)]
-                parts.append(f'{bag}: ' + ',<br>'.join(rows))
+                parts.append(f'{scope}: ' + ',<br>'.join(rows))
         if parts:
             label = '<br>'.join(parts).replace('"', '#quot;')
             edges.append(f'    {side} -->|"{label}"| {other}')
@@ -426,25 +426,25 @@ _NESTED_REQUIRED_NOTE = (
 )
 
 
-def _render_relation_data(databags: dict[str, _JsonSchema | None]) -> str:
-    """Return Markdown with a diagram, and a table per non-empty databag and nested object."""
+def _render_relation_data(relation_data: dict[str, _JsonSchema | None]) -> str:
+    """Return Markdown with a diagram, and a table per non-empty app or unit data and nested object."""
     out = ['Generated from the [Pydantic schema](schema.py).', '']
-    if diagram := _render_direction_diagram(databags):
+    if diagram := _render_direction_diagram(relation_data):
         out.extend([diagram, ''])
-    empty = [title for name, title in _DATABAGS.items() if databags.get(name) is None]
+    empty = [title for name, title in _SECTIONS.items() if relation_data.get(name) is None]
     rendered: set[str] = set()
     noted_required = False
-    for name, title in _DATABAGS.items():
-        schema = databags.get(name)
+    for name, title in _SECTIONS.items():
+        schema = relation_data.get(name)
         if schema is None:
             continue
         defs: dict[str, _JsonSchema] = schema.get('$defs', {})
         if '$ref' in schema:
-            # The databag model itself, so a field that refers back to it isn't a nested model.
+            # The app or unit data model itself, so a field that refers back to it isn't a nested model.
             rendered.add(schema['$ref'].rsplit('/', 1)[-1])
-        schema = _databag_model(schema)
+        schema = _relation_data_model(schema)
         out.extend([f'### {title}', '', *_fields_table(schema, defs), ''])
-        out.extend(_databag_examples(schema))
+        out.extend(_relation_data_examples(schema))
         pending = _nested_models(schema, defs)
         while pending:
             model = pending.pop(0)
@@ -459,15 +459,21 @@ def _render_relation_data(databags: dict[str, _JsonSchema | None]) -> str:
             out.extend([*_fields_table(defs[model], defs), ''])
             pending.extend(_nested_models(defs[model], defs))
     if empty:
-        names = [t.removesuffix(' databag').lower() for t in empty]
-        out.append(f'Empty databags: {", ".join(names)}.')
+        out.append(f'Nothing is written to the {_or_list([t.lower() for t in empty])}.')
     return '\n'.join(out).strip()
 
 
-def _databag_model(schema: _JsonSchema) -> _JsonSchema:
-    """Return the object schema for a databag.
+def _or_list(items: list[str]) -> str:
+    """Join items in English, for example 'a, b, or c'."""
+    if len(items) <= 2:
+        return ' or '.join(items)
+    return f'{", ".join(items[:-1])}, or {items[-1]}'
 
-    Pydantic puts a model that refers to itself in `$defs`, and the databag's schema is then
+
+def _relation_data_model(schema: _JsonSchema) -> _JsonSchema:
+    """Return the object schema for app or unit data.
+
+    Pydantic puts a model that refers to itself in `$defs`, and the app or unit data's schema is then
     only a `$ref` to it.
     """
     if '$ref' in schema and 'properties' not in schema:
@@ -546,8 +552,8 @@ def _represent_str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
 _ExampleDumper.add_representer(str, _represent_str)
 
 
-def _databag_examples(schema: _JsonSchema) -> list[str]:
-    """Return the lines of a YAML block for each of the databag model's own examples.
+def _relation_data_examples(schema: _JsonSchema) -> list[str]:
+    """Return the lines of a YAML block for each of the app or unit data model's own examples.
 
     These aren't built from the fields' examples, because fields that can't be used together
     often each have one.
