@@ -9,6 +9,7 @@ In this interface, the client charm is the provider and the backup charm is the 
 ### Provider
 
 - MUST write `backup_targets` to its app data from the leader unit.
+- MUST write `backup_targets` as a JSON-encoded list, as the library does.
 - In each entry in `backup_targets`, MUST set `app` to its application name, `relation_name` to the name of its endpoint for this relation, and `model` to the name of its model, because the requirer identifies the backup target by these.
 - SHOULD write `backup_targets` as soon as the relation is created, and SHOULD update it when what it needs backed up changes.
 - If it sets `ttl`, MUST use a duration in hours, minutes, and seconds (such as `72h`). Days (such as `30d`) aren't accepted.
