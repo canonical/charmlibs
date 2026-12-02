@@ -6,12 +6,12 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the metadata to the application databag from the leader unit.
+- MUST write the metadata to its app data from the leader unit.
 - MUST set `root_namespace` to the namespace that the Istio control plane is installed in.
 - SHOULD publish the metadata when the relation is joined and when a new leader is elected.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - SHOULD set `limit: 1` on its endpoint, since the metadata describes a single Istio installation.
-- SHOULD treat the relation as not ready until the provider's application databag is populated.
+- SHOULD treat the relation as not ready until the provider's app data is populated.
