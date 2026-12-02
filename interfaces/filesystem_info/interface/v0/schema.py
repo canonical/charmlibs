@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProviderAppData(BaseModel):
-    """App databag model for the `filesystem_info` interface."""
+    """App data model for the `filesystem_info` interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

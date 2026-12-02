@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the `endpoint` to the application databag from the leader unit.
+- MUST write the `endpoint` to its app data from the leader unit.
 - MUST write an `endpoint` that follows the grammar and the requirements in "Endpoint format".
 - MUST export mount information for a valid and accessible shared filesystem.
 - MUST provide sensitive data as a Juju secret where possible. Only charms that cannot create secrets MAY provide their sensitive data as plain text.
@@ -15,7 +15,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - MUST be able to parse the `endpoint` according to the grammar in "Endpoint format".
 - MUST either support mounting the provider's exported filesystem, or gracefully handle when it cannot mount it.
 - SHOULD treat the relation as not ready until the provider has written the `endpoint`.
