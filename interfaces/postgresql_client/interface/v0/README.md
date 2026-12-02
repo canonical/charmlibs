@@ -4,11 +4,11 @@
 
 Keywords are as in RFC 2119.
 
-If both sides support Juju secrets, sensitive fields are sent in Juju secrets rather than in the databag, with related fields grouped together in one secret. If either side doesn't support Juju secrets, the provider writes those fields in the databag, under the same names as in the secret.
+If both sides support Juju secrets, sensitive fields are sent in Juju secrets rather than in the app data, with related fields grouped together in one secret. If either side doesn't support Juju secrets, the provider writes those fields in its app data, under the same names as in the secret.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit, except for `state`, which each unit writes to its own databag.
+- MUST write to its app data from the leader unit, except for `state`, which each unit writes to its own unit data.
 - MUST create a relation user in the database cluster when the requirer writes `database`.
 - MUST put the relation user's credentials (`username` and `password`) in a Juju secret, write the secret's ID to `secret-user`, and grant the secret to the relation.
 - MUST write `database` with the name of the database that was actually created, or the prefix that the requirer asked for.
@@ -26,11 +26,11 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - MUST allow more than one application to use the same database name.
 - SHOULD remove the relation user when the relation is removed.
 - MAY make the endpoints reachable only from the requirer's host, unless the requirer sets `external-node-connectivity` to `true`. When the requirer sets it, the endpoints MUST be reachable from other hosts. PgBouncer on machines offers `localhost` or a Unix socket unless the requirer sets it.
-- MAY set `subordinated` to `true` if it needs time to start serving when the requirer scales up. If it does, each of its units MUST set `state` to `ready` in its unit databag when it is ready to serve.
+- MAY set `subordinated` to `true` if it needs time to start serving when the requirer scales up. If it does, each of its units MUST set `state` to `ready` in its unit data when it is ready to serve.
 
 ### Requirer
 
-- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the databag. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
+- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
 - MUST write `database`: either the name of the database it wants, or a prefix, which is at least three characters followed by `*`.
 - MUST use a different relation endpoint, with the same interface, for each database charm that it needs access to. Credentials belong to a relation, so different applications, even of the same charm, get different credentials.
 - MAY write `extra-user-roles`, roles that the provider adds to the relation user.

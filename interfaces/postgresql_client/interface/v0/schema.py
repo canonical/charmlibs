@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -44,7 +44,7 @@ _CA = "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIUZ...\n-----END CERTIFICA
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The databag for the provider side of this interface."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -225,7 +225,7 @@ class ProviderAppData(_BareStringDatabag):
         description=(
             "A connection string for the read-only endpoints, in libpq's URI format. Only written"
             " when the requirer lists it in `requested-secrets`, so it is normally in the user"
-            " secret rather than in the databag."
+            " secret rather than in the app data."
         ),
         examples=[
             "postgresql://relation-17:Dy0k2UTfyNt2B13cfe412K7YGs07S4U7@10.180.162.6,10.180.162.7:5432/myapp"
@@ -254,7 +254,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         None,
         description=(
-            "A JSON copy of the requirer's application databag, which the library keeps to work"
+            "A JSON copy of the requirer's app data, which the library keeps to work"
             " out what has changed. A JSON object on the wire."
         ),
         examples=[{"database": "myapp", "requested-secrets": '["username", "password"]'}],
@@ -272,7 +272,7 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class ProviderUnitData(_BareStringDatabag):
-    """The databag for each provider unit. Only subordinate providers write to it."""
+    """The provider's unit data. Only subordinate providers write to it."""
 
     model_config = ConfigDict(
         strict=True,
@@ -292,7 +292,7 @@ class ProviderUnitData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The databag for the requirer side of this interface."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -341,7 +341,7 @@ class RequirerAppData(_BareStringDatabag):
         None,
         alias="requested-secrets",
         description=(
-            "The provider fields that should be sent in Juju secrets rather than in the databag."
+            "The provider fields that should be sent in Juju secrets rather than in the app data."
             " A JSON array on the wire."
         ),
         examples=[_ALL_REQUESTED_SECRETS],
@@ -438,7 +438,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The databag for each requirer unit, which the library uses for its own bookkeeping."""
+    """The requirer's unit data, which the library uses for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -466,7 +466,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         None,
         alias="requested-secrets",
-        description="A copy of `requested-secrets` from the application databag. A JSON array on the wire.",
+        description="A copy of `requested-secrets` from the app data. A JSON array on the wire.",
         examples=[_ALL_REQUESTED_SECRETS],
         title="Requested secrets",
     )
@@ -474,7 +474,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         None,
         alias="provided-secrets",
-        description="A copy of `provided-secrets` from the application databag. A JSON array on the wire.",
+        description="A copy of `provided-secrets` from the app data. A JSON array on the wire.",
         examples=[["mtls-cert"]],
         title="Provided secrets",
     )
@@ -489,7 +489,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         None,
         description=(
-            "A JSON copy of the provider's application databag, which the library keeps to work"
+            "A JSON copy of the provider's app data, which the library keeps to work"
             " out what has changed. A JSON object on the wire."
         ),
         examples=[{"database": "myapp", "endpoints": "10.180.162.5:5432"}],
