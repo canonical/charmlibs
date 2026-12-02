@@ -7,7 +7,7 @@ Keywords are as in RFC 2119.
 ### Provider
 
 - MUST write `upf_hostname` and `upf_port` to its app data in every relation from the leader unit.
-- MUST update its app data when the hostname changes.
+- MUST update its app data when any of these change.
 
 ### Requirer
 

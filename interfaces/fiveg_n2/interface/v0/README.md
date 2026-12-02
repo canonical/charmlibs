@@ -8,7 +8,7 @@ Keywords are as in RFC 2119.
 
 - MUST write `amf_ip_address`, `amf_hostname`, and `amf_port` to its app data in every relation from the leader unit.
 - SHOULD NOT write anything until the AMF is running and its IP address and hostname are known.
-- MUST update its app data when the IP address or hostname changes.
+- MUST update its app data when the IP address, hostname, or port changes.
 
 ### Requirer
 
