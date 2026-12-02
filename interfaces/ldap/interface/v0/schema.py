@@ -46,7 +46,7 @@ class ProviderAppData(BaseModel):
         title='StartTLS',
         example=True,
     )
-    schema: Literal['rfc2307', 'rfc2307bis', 'ad', 'ipa'] = Field(
+    ldap_schema: Literal['rfc2307', 'rfc2307bis', 'ad', 'ipa'] | str = Field(
         default='rfc2307bis',
         description='The LDAP schema used by the directory server',
         title='LDAP Schema',

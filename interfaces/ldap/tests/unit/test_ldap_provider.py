@@ -114,7 +114,7 @@ def test_update_relations_app_data_directory_schema_fields(provider_context: Con
             bind_password='password',
             auth_method='simple',
             starttls=False,
-            schema='ad',
+            ldap_schema='ad',
             read_only=False,
             user_filter='(ak-active=TRUE)',
             user_search_bases=['ou=users,dc=ldap,dc=goauthentik,dc=io'],
@@ -132,7 +132,7 @@ def test_update_relations_app_data_directory_schema_fields(provider_context: Con
         state_out = mgr.run()
 
     app_data = state_out.get_relation(relation.id).local_app_data
-    assert app_data['schema'] == 'ad'
+    assert app_data['ldap_schema'] == 'ad'
     assert app_data['read_only'] == 'False'
     assert app_data['user_filter'] == '(ak-active=TRUE)'
     assert json.loads(app_data['user_search_bases']) == ['ou=users,dc=ldap,dc=goauthentik,dc=io']
@@ -173,7 +173,7 @@ def test_update_relations_app_data_defaults_and_unset_optional_fields(
         state_out = mgr.run()
 
     app_data = state_out.get_relation(relation.id).local_app_data
-    assert app_data['schema'] == 'rfc2307bis'
+    assert app_data['ldap_schema'] == 'rfc2307bis'
     assert app_data['read_only'] == 'True'
     assert 'user_filter' not in app_data
     assert 'user_search_bases' not in app_data

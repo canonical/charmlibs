@@ -81,7 +81,7 @@ def test_consume_ldap_relation_data(context: Context, provider_data: dict[str, s
     assert result.bind_password == password
     assert result.bind_password_secret == secret.id
     assert result.ldaps_enabled is True
-    assert result.schema == 'rfc2307bis'
+    assert result.ldap_schema == 'rfc2307bis'
     assert result.read_only is True
     assert result.user_filter is None
     assert result.user_search_bases is None
@@ -150,12 +150,12 @@ def test_ready(context: Context, provider_data: dict[str, str]) -> None:
         assert mgr.charm.ldap_requirer.ready()
 
 
-@pytest.mark.parametrize('schema', ['rfc2307', 'rfc2307bis', 'ad', 'ipa'])
+@pytest.mark.parametrize('ldap_schema', ['rfc2307', 'rfc2307bis', 'ad', 'ipa', 'custom'])
 @pytest.mark.parametrize('read_only_raw, expected_read_only', [('True', True), ('False', False)])
 def test_consume_ldap_relation_data_directory_schema_fields(
     context: Context,
     provider_data: dict[str, str],
-    schema: str,
+    ldap_schema: str,
     read_only_raw: str,
     expected_read_only: bool,
 ) -> None:
@@ -164,7 +164,7 @@ def test_consume_ldap_relation_data_directory_schema_fields(
     data = {
         **provider_data,
         'bind_password_secret': secret.id,
-        'schema': schema,
+        'ldap_schema': ldap_schema,
         'read_only': read_only_raw,
         'user_filter': '(ak-active=TRUE)',
         'user_search_bases': '["ou=users,dc=glauth,dc=com"]',
@@ -186,7 +186,7 @@ def test_consume_ldap_relation_data_directory_schema_fields(
         result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
 
     assert result is not None
-    assert result.schema == schema
+    assert result.ldap_schema == ldap_schema
     assert result.read_only is expected_read_only
     assert result.user_filter == '(ak-active=TRUE)'
     assert result.user_search_bases == ['ou=users,dc=glauth,dc=com']
@@ -201,13 +201,15 @@ def test_consume_ldap_relation_data_directory_schema_fields(
     assert result.group_member == 'member'
 
 
-def test_consume_ldap_relation_data_invalid_schema_returns_none(
+@pytest.mark.parametrize('blank_schema', ['', '   '])
+def test_consume_ldap_relation_data_blank_ldap_schema_returns_none(
     context: Context,
     provider_data: dict[str, str],
+    blank_schema: str,
 ) -> None:
     password = 'p4ssw0rd'
     secret = Secret(id='secret:bind-0005', tracked_content={'password': password})
-    data = {**provider_data, 'bind_password_secret': secret.id, 'schema': 'invalid'}
+    data = {**provider_data, 'bind_password_secret': secret.id, 'ldap_schema': blank_schema}
     relation = Relation('ldap', remote_app_data=data)
     state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
 
