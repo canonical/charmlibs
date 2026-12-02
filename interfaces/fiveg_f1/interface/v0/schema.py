@@ -49,7 +49,7 @@ class ProviderAppData(BaseModel):
     )
 
     f1_ip_address: IPvAnyAddress = Field(
-        description="The IPv4 address of the CU's network interface for F1 traffic.",
+        description="The IP address of the CU's network interface for F1 traffic.",
         examples=["192.168.70.132"],
     )
     f1_port: int = Field(
