@@ -10,7 +10,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - MUST require authentication for requests to the requirer's protected URLs, except for its allowed endpoints.
 - MUST set the requested headers on requests after a successful authentication, if it supports them.
 - If `authenticated_emails` or `authenticated_email_domains` is set and not empty, SHOULD only allow access to users with those email addresses or in those domains.
@@ -19,8 +19,8 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST have ingress, and MUST set `protected_urls` to its ingress URLs once it has them.
 - MUST only request headers that the provider supports.
-- SHOULD update the databag when its ingress URLs or configuration change.
-- SHOULD clear the application databag when the relation is removed.
+- SHOULD update its app data when its ingress URLs or configuration change.
+- SHOULD clear its app data when the relation is removed.

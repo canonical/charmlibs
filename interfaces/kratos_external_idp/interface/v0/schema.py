@@ -42,7 +42,7 @@ class ExternalIdpProvider(BaseModel):
         examples=["cl1ent-s3cRet"],
     )
     secret_backend: SecretBackend = Field(
-        description="Where the client secret and private key are stored. Only `relation`, which puts them in this databag, is implemented.",
+        description="Where the client secret and private key are stored. Only `relation`, which puts them in the relation data, is implemented.",
         examples=["relation"],
     )
     provider: Provider = Field(
