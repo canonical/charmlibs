@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -39,7 +39,7 @@ _REQUESTED_SECRETS = (
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -94,7 +94,7 @@ class ProviderAppData(_BareStringDatabag):
             " account, as a JSON object, and its `resource-manifest` key has the YAML"
             " manifest of the service account's Kubernetes resources. Not set if Juju"
             " secrets aren't supported, in which case `spark-properties` and"
-            " `resource-manifest` are in the databag instead."
+            " `resource-manifest` are in the app data instead."
         ),
         examples=["secret://59c8c4df-deca-4d79-83e1-18ff563042d1/d0q6mcvmp25c7650r87g"],
         title="Service account configuration secret ID",
@@ -129,7 +129,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, Any] | None = Field(
         default=None,
         description=(
-            "The requirer's application databag as the provider last saw it, used by the"
+            "The requirer's app data as the provider last saw it, used by the"
             " library to work out what changed. A JSON object on the wire."
         ),
         examples=[{"service-account": "spark:kyuubi", "skip-creation": "false"}],
@@ -147,7 +147,7 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -180,7 +180,7 @@ class RequirerAppData(_BareStringDatabag):
         alias="requested-secrets",
         description=(
             "The provider fields that the requirer wants in Juju secrets rather than in the"
-            " databag. A JSON array on the wire. The library always includes"
+            " app data. A JSON array on the wire. The library always includes"
             " `spark-properties` and `resource-manifest`, as well as the data_interfaces"
             " defaults, which this interface doesn't use. Not set if Juju secrets aren't"
             " supported."
@@ -194,7 +194,7 @@ class RequirerAppData(_BareStringDatabag):
         alias="provided-secrets",
         description=(
             "The requirer fields that the requirer puts in Juju secrets rather than in the"
-            " databag. A JSON array on the wire. The library writes the data_interfaces"
+            " app data. A JSON array on the wire. The library writes the data_interfaces"
             " default, which this interface doesn't use."
         ),
         examples=[["mtls-cert"]],
@@ -224,7 +224,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The requirer's unit databag, written by the library for its own bookkeeping."""
+    """The requirer's unit data, written by the library for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -248,9 +248,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         default=None,
         alias="requested-secrets",
-        description=(
-            "A copy of `requested-secrets` from the application databag. A JSON array on the wire."
-        ),
+        description="A copy of `requested-secrets` from the app data. A JSON array on the wire.",
         examples=[["spark-properties", "resource-manifest"]],
         title="Requested secrets",
     )
@@ -258,9 +256,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         default=None,
         alias="provided-secrets",
-        description=(
-            "A copy of `provided-secrets` from the application databag. A JSON array on the wire."
-        ),
+        description="A copy of `provided-secrets` from the app data. A JSON array on the wire.",
         examples=[["mtls-cert"]],
         title="Provided secrets",
     )
@@ -268,7 +264,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, Any] | None = Field(
         default=None,
         description=(
-            "The provider's application databag as the requirer last saw it, used by the"
+            "The provider's app data as the requirer last saw it, used by the"
             " library to work out what changed. A JSON object on the wire."
         ),
         examples=[
