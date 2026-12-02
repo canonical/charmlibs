@@ -38,7 +38,7 @@ class ProviderAppData(BaseModel):
     )
     version: int = Field(
         default=1,
-        description='The version of the interface used in this databag.',
+        description='The version of the interface that this data uses.',
         title='Interface version',
         examples=['1'],
     )

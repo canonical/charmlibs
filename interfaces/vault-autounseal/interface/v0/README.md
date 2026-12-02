@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST create a `transit` backend to use for auto-unseal, if one does not already exist, and write its mount path as `mount_path`.
 - MUST create an encryption key for the requirer in that backend, and write its name as `key_name`. The Vault charms name the key after the relation ID, so it is `charm-autounseal/keys/<relation ID>` in the `charm-autounseal` backend.
 - MUST create a policy for the requirer that gives `update` capabilities on the encryption key.
@@ -18,7 +18,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - MUST retrieve the AppRole credentials (role ID and secret ID) from the Juju secret that the provider identified, and create a new token from them.
 - MUST configure Vault with a `seal "transit"` stanza in which:
   - `address` is the provider's `address`.

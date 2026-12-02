@@ -254,8 +254,8 @@ class RequirerData(BaseModel):
     """Requirer data model.
 
     The same model is used for the unit and application data. Depending on its mode, a
-    requirer writes its certificate signing requests to its unit databags, its application
-    databag, or both, so either may be empty.
+    requirer writes its certificate signing requests to its unit data, its app data, or
+    both, so either may be empty.
     """
 
     model_config = ConfigDict(

@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST write the URL of the Vault server, and a CA certificate that can validate the server's certificate.
 - MUST create a KV mount for the requirer, named `charm-<requirer app>-<mount_suffix>`, and write its name as `mount`.
 - MUST create an AppRole for each requirer unit, restricted to that unit's egress subnets.
@@ -17,8 +17,8 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write a mount suffix to the application databag from the leader unit.
-- MUST write the unit's egress subnets to each unit's databag, as a comma-separated list in CIDR notation. The provider uses them to restrict access to the KV mount.
-- MUST write a nonce, a string that uniquely identifies the unit, to each unit's databag.
+- MUST write a mount suffix to its app data from the leader unit.
+- MUST write the unit's egress subnets to each unit's unit data, as a comma-separated list in CIDR notation. The provider uses them to restrict access to the KV mount.
+- MUST write a nonce, a string that uniquely identifies the unit, to each unit's unit data.
 - MUST write the new egress subnets when a unit's egress subnets change, so that the provider can generate new credentials.
 - MAY write a `wrap_ttl`, to get the `role-secret-id` as a response-wrapping token with that TTL.

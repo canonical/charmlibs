@@ -8,14 +8,14 @@ Keywords are as in RFC 2119.
 
 - MUST generate a private key, or use an existing one, and MUST NOT write it to the relation data.
 - MUST write a certificate signing request (CSR) for each certificate that it needs, and MUST say for each one whether it is for a certificate authority (CA).
-- MUST write the CSRs for certificates that a unit uses to that unit's databag, and the CSRs for certificates that the whole application uses to the application databag, from the leader unit.
+- MUST write the CSRs for certificates that a unit uses to that unit's unit data, and the CSRs for certificates that the whole application uses to its app data, from the leader unit.
 - MUST stop using a certificate that the provider has marked as revoked.
 - SHOULD request a new certificate before the current one expires.
 - MUST NOT treat a capability that the provider leaves out as having a default value, and MUST NOT assume that a provider has any capabilities if it doesn't advertise them.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - For each CSR that it processes successfully, MUST provide the certificate, the CA certificate, and the CA chain in `certificates`.
 - For each CSR that it can't process, SHOULD provide an error in `request_errors` that says why.
 - MUST NOT have a CSR in both `certificates` and `request_errors`.

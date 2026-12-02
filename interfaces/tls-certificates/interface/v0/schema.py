@@ -53,7 +53,7 @@ class CertificateAndKey(BaseModel):
 class ProviderUnitData(BaseModel):
     """Provider unit data model.
 
-    As well as `ca`, `chain`, and `unit_name`, the databag has a key for the common name of
+    As well as `ca`, `chain`, and `unit_name`, the unit data has a key for the common name of
     each certificate that the provider has issued. Its value is a JSON object with the
     certificate (`cert`) and its private key (`key`).
     """

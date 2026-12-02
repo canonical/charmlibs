@@ -58,7 +58,7 @@ class ProviderUnitData(BaseModel):
     )
     version: int | None = Field(
         default=None,
-        description='The version of the interface used in this databag.',
+        description='The version of the interface that this data uses.',
         title='Interface version',
         examples=['0'],
     )
