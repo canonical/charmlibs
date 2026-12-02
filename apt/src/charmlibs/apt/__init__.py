@@ -1053,7 +1053,8 @@ class DebianRepository:
         Combining ``gpg_key``, if set (and ``include_signed_by`` is ``True``), with any other
         provided options to form the options section of a one-line-style definition.
         """
-        options = self._options if self._options else {}
+        # Copy the options, so that adding signed-by doesn't change the repository's own.
+        options = dict(self._options) if self._options else {}
         if include_signed_by and self.gpg_key:
             options['signed-by'] = self.gpg_key
         if not options:
@@ -1078,7 +1079,9 @@ class DebianRepository:
             repo_line: a string representing a repository entry
             write_file: Boolean to enable writing the new repo to disk. True by default.
                 Expect it to result in an add-apt-repository call under the hood, like
-                ``add-apt-repository --no-update --sourceslist="$repo_line"``
+                ``add-apt-repository --no-update --sourceslist="$repo_line"``,
+                unless the line includes options (such as ``arch``), in which case the
+                source file is written directly, because add-apt-repository drops options.
         """
         repo = RepositoryMapping._parse(
             repo_line,
@@ -1486,7 +1489,12 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
     def add(  # noqa: D417  # undocumented-param: default_filename intentionally undocumented
         self, repo: DebianRepository, default_filename: bool | None = False
     ) -> None:
-        """Add a new repository to the system using add-apt-repository.
+        """Add a new repository to the system.
+
+        Repositories without options are added using add-apt-repository. One-line repositories
+        with options (such as ``arch``) are written directly to their source file, because
+        add-apt-repository silently drops repository options. Repositories loaded from a
+        ``deb822`` ``.sources`` file are always added using add-apt-repository.
 
         Args:
             repo: a :class:`DebianRepository` object
@@ -1494,8 +1502,10 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
         Raises:
             CalledProcessError: if there's an error running apt-add-repository
 
-        WARNING: Does not associate the repository with a signing key.
-        Use ``import_key`` to add a signing key globally.
+        WARNING: A repository added using add-apt-repository is not associated with its
+        signing key. Use ``import_key`` to add a signing key globally. A repository written
+        directly to its source file keeps its ``signed-by`` option, so apt uses only that key
+        for it.
 
         WARNING: if :attr:`DebianRepository.enabled` is false, will return without adding the repo
 
@@ -1531,6 +1541,65 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
         # ^ adding to map on disable seems like a bug, but this is the previous behaviour
 
 
+def _write_repository(repo: DebianRepository) -> None:
+    """Write a repository definition directly to its source file.
+
+    ``add-apt-repository`` silently drops repository options such as ``arch`` when adding a
+    source, so repositories with options are written to the file add-apt-repository would have
+    used, in the exact one-line format :meth:`DebianRepository.disable` searches for.
+    """
+    if not repo.filename:
+        # Use the same file that add-apt-repository would have written to.
+        repo.filename = repo._make_filename()
+    line = _repo_to_line(repo)
+    logger.info("writing apt source to %s: '%s'", repo.filename, line)
+    if os.path.isfile(repo.filename):
+        with open(repo.filename) as f:
+            if line in f.read().splitlines():  # Don't write the same line twice.
+                return
+    with open(repo.filename, 'a') as f:
+        f.write(f'{line}\n')
+
+
+def _writes_directly(repo: DebianRepository) -> bool:
+    """Report whether *repo* is added by writing its source file directly.
+
+    Only one-line repositories with options are. A repository loaded from a ``deb822``
+    ``.sources`` file has every field the parser doesn't use (such as ``Architectures``) as an
+    option, and a one-line entry appended to a ``.sources`` file can stop apt reading it.
+    """
+    return (
+        bool(repo.options)
+        and repo._deb822_stanza is None
+        and not repo.filename.endswith('.sources')
+    )
+
+
+def _remove_written_repository(repo: DebianRepository) -> None:
+    """Remove a repository definition that :func:`_write_repository` wrote.
+
+    ``add-apt-repository --remove`` doesn't match the line, because it never sees the
+    options, so the exact line written by :func:`_write_repository` is removed here.
+    """
+    filename = repo.filename or repo._make_filename()
+    if not os.path.isfile(filename):
+        return
+    line = _repo_to_line(repo)
+    with open(filename) as f:
+        lines = f.read().splitlines()
+    kept = [existing for existing in lines if existing != line]
+    if len(kept) == len(lines):
+        return
+    logger.info("removing apt source from %s: '%s'", filename, line)
+    if not any(existing.strip() for existing in kept):
+        # RepositoryMapping can't load a source file with no repositories in it, so remove
+        # the file, as add-apt-repository does.
+        os.remove(filename)
+        return
+    with open(filename, 'w') as f:
+        f.writelines(f'{existing}\n' for existing in kept)
+
+
 def _add_repository(
     repo: DebianRepository,
     remove: bool = False,
@@ -1540,11 +1609,21 @@ def _add_repository(
     key_file = repo.gpg_key
     if key_file and not remove and not os.path.exists(key_file):
         msg = (
-            "Adding repository '%s' with add-apt-repository."
+            "Adding repository '%s'."
             " Key file '%s' does not exist."
             ' Ensure it is imported correctly to use this repository.'
         )
         logger.warning(msg, line, key_file)
+    if _writes_directly(repo) and not remove:
+        # Write the file directly, because add-apt-repository drops options such as `arch`.
+        _write_repository(repo)
+        if update_cache:
+            update()
+        return
+    if _writes_directly(repo):
+        # Remove the line written directly above. add-apt-repository still runs afterwards,
+        # to remove a line it wrote itself, without the options, before they were kept.
+        _remove_written_repository(repo)
     cmd = [
         'add-apt-repository',
         '--yes',
