@@ -47,7 +47,7 @@ class DashboardItem(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         json_schema_extra={

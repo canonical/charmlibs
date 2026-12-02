@@ -15,13 +15,13 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the Service details to the application databag from the leader unit, in one of the two formats.
+- MUST write the Service details to its app data from the leader unit, in one of the two formats.
 - If it uses SDI, MUST write `_supported_versions`, and MUST NOT write `data` until the requirer's `_supported_versions` has a version in common with it.
 - SHOULD set the Service name to a name that the requirer can resolve, such as `<name>.<namespace>`, for example `kfp-api.kubeflow`.
-- MUST update the databag when the Service details change.
+- MUST update its app data when the Service details change.
 
 ### Requirer
 
-- If it uses SDI, MUST write `_supported_versions` to the application databag from the leader unit. Otherwise, MUST NOT write to either databag.
-- SHOULD treat the relation as not ready until the provider's Service details are in the databag.
+- If it uses SDI, MUST write `_supported_versions` to its app data from the leader unit. Otherwise, MUST NOT write any relation data.
+- SHOULD treat the relation as not ready until the Service details are in the provider's app data.
 - SHOULD use the latest Service details when the provider changes them.
