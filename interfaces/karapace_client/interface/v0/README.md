@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - SHOULD wait for the requirer to write `subject` before doing anything else.
 - MUST create a Karapace user for each relation once the requirer has written `subject`.
 - MUST give the user the access for its role. A `user` gets read access to the subjects whose names start with `subject`. An `admin` gets full access to every subject. A requirer that doesn't write `extra-user-roles` gets the `user` role.
@@ -15,11 +15,11 @@ Keywords are as in RFC 2119.
 - MUST delete the user from Karapace when the relation is removed.
 - If the requirer lists the credentials in `requested-secrets`, MUST put them in a Juju secret, under the `username` and `password` keys, write the secret's ID to `secret-user`, and grant the secret to the relation. Otherwise, MAY write them to `username` and `password` in plain text, for requirers that don't support secrets.
 - SHOULD write `tls` as `enabled` or `disabled`, in the `secret-tls` secret if the requirer lists it in `requested-secrets`.
-- MUST update the databag, or the secrets' content, when the endpoints or credentials change.
+- MUST update its app data, or the secrets' content, when the endpoints or credentials change.
 
 ### Requirer
 
-- MUST write `subject` to the application databag from the leader unit.
+- MUST write `subject` to its app data from the leader unit.
 - MAY write `extra-user-roles`, as either `admin` or `user`.
 - MAY write `extra-group-roles`, `entity-type`, and `entity-permissions`.
 - MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has responded.

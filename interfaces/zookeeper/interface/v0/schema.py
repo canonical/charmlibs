@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -33,7 +33,7 @@ def _dump_json(value: object) -> str | None:
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -89,7 +89,7 @@ class ProviderAppData(_BareStringDatabag):
     username: str | None = Field(
         default=None,
         description=(
-            "The username for connecting to ZooKeeper. Only in the databag when the requirer"
+            "The username for connecting to ZooKeeper. Only in the app data when the requirer"
             " doesn't list it in `requested-secrets`; otherwise it's in the `secret-user` secret."
         ),
         examples=["relation-5"],
@@ -99,7 +99,7 @@ class ProviderAppData(_BareStringDatabag):
     password: str | None = Field(
         default=None,
         description=(
-            "The password for connecting to ZooKeeper. Only in the databag when the requirer"
+            "The password for connecting to ZooKeeper. Only in the app data when the requirer"
             " doesn't list it in `requested-secrets`; otherwise it's in the `secret-user` secret."
         ),
         examples=["Dy0k2UTfyNt2B13cfe412K7YGs07S4U7"],
@@ -110,7 +110,7 @@ class ProviderAppData(_BareStringDatabag):
         default=None,
         description=(
             "The ZooKeeper connection string: the server addresses followed by the zNode. Only"
-            " in the databag when the requirer doesn't list it in `requested-secrets`;"
+            " in the app data when the requirer doesn't list it in `requested-secrets`;"
             " otherwise it's in the `secret-user` secret."
         ),
         examples=["10.141.78.133:2181,10.141.78.50:2181,10.141.78.45:2181/myappB"],
@@ -131,7 +131,7 @@ class ProviderAppData(_BareStringDatabag):
     tls: str | None = Field(
         default=None,
         description=(
-            "Whether ZooKeeper uses TLS: `enabled` or `disabled`. Only in the databag when the"
+            "Whether ZooKeeper uses TLS: `enabled` or `disabled`. Only in the app data when the"
             " requirer doesn't list it in `requested-secrets`; otherwise it's in the"
             " `secret-tls` secret."
         ),
@@ -171,7 +171,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, Any] | None = Field(
         default=None,
         description=(
-            "The requirer's application databag as the provider last saw it, used by the"
+            "The requirer's app data as the provider last saw it, used by the"
             " library to work out what changed. A JSON object on the wire."
         ),
         examples=[{"database": "/myappB"}],
@@ -189,7 +189,7 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -251,7 +251,7 @@ class RequirerAppData(_BareStringDatabag):
         alias="requested-secrets",
         description=(
             "The provider fields that the requirer wants in Juju secrets rather than in the"
-            " databag. A JSON array on the wire."
+            " app data. A JSON array on the wire."
         ),
         examples=[["username", "password", "tls", "tls-ca", "uris"]],
         title="Requested secrets",
@@ -262,7 +262,7 @@ class RequirerAppData(_BareStringDatabag):
         alias="provided-secrets",
         description=(
             "The requirer fields that the requirer puts in Juju secrets rather than in the"
-            " databag. A JSON array on the wire."
+            " app data. A JSON array on the wire."
         ),
         examples=[["mtls-cert"]],
         title="Provided secrets",
@@ -290,7 +290,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The requirer's unit databag, written by the library for its own bookkeeping."""
+    """The requirer's unit data, written by the library for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -315,7 +315,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         default=None,
         alias="requested-secrets",
-        description="A copy of `requested-secrets` from the application databag. A JSON array on the wire.",
+        description="A copy of `requested-secrets` from the app data. A JSON array on the wire.",
         examples=[["username", "password", "tls", "tls-ca", "uris"]],
         title="Requested secrets",
     )
@@ -323,7 +323,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         default=None,
         alias="provided-secrets",
-        description="A copy of `provided-secrets` from the application databag. A JSON array on the wire.",
+        description="A copy of `provided-secrets` from the app data. A JSON array on the wire.",
         examples=[["mtls-cert"]],
         title="Provided secrets",
     )
@@ -331,7 +331,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, Any] | None = Field(
         default=None,
         description=(
-            "The provider's application databag as the requirer last saw it, used by the"
+            "The provider's app data as the requirer last saw it, used by the"
             " library to work out what changed. A JSON object on the wire."
         ),
         examples=[{"database": "/myappB", "endpoints": "10.141.78.133:2181"}],

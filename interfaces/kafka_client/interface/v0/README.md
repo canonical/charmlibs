@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST create a SASL/SCRAM user for each relation once the requirer has written `topic`, and MUST NOT write the credentials until the user exists.
 - MUST grant the user ACLs for the roles in `extra-user-roles`. The `producer` role gets `WRITE`, `DESCRIBE`, and `CREATE` on the topic. The `consumer` role gets `READ` and `DESCRIBE` on the topic, and `READ` on the consumer groups that start with `consumer-group-prefix`. The `admin` role makes the user a super-user. The `manager` role gets every operation on every topic, group, and transactional ID.
 - SHOULD grant the user the permissions in `entity-permissions`, as well as those from its roles.
@@ -18,14 +18,14 @@ Keywords are as in RFC 2119.
 - If `extra-user-roles` includes `consumer`, MAY write `consumer-group-prefix`.
 - MAY write `zookeeper-uris`, for admin clients that need to reach ZooKeeper directly.
 - If the requirer provides `mtls-cert`, MAY also authenticate the requirer by that certificate, granting the same ACLs to the certificate's principal. This needs TLS on the provider.
-- MUST update the databag, or the secrets' content, when the endpoints, credentials, or TLS settings change.
+- MUST update its app data, or the secrets' content, when the endpoints, credentials, or TLS settings change.
 
 ### Requirer
 
-- MUST write `topic` to the application databag from the leader unit.
+- MUST write `topic` to its app data from the leader unit.
 - SHOULD write `extra-user-roles`, with the roles that it needs.
 - MAY write `consumer-group-prefix`, `extra-group-roles`, `entity-type`, and `entity-permissions`.
 - MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has responded.
 - SHOULD list `username`, `password`, `tls`, and `tls-ca` in `requested-secrets`.
-- MUST use the topic in the provider's databag, which might not be the one it asked for.
+- MUST use the topic in the provider's app data, which might not be the one it asked for.
 - SHOULD treat the relation as not ready until the endpoints and credentials are all available.
