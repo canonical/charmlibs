@@ -1,31 +1,8 @@
-"""This file defines the schemas for the provider and requirer sides of the `fiveg_f1` interface.
-
-Examples:
-    Provider:
-        unit: <empty>
-        app: {
-            "f1_ip_address": "192.168.70.132",
-            "f1_port": 2153,
-            "tac": 1,
-            "plmns": [
-                {
-                    "mcc": "001",
-                    "mnc": "01",
-                    "sst": 1,
-                    "sd": 1,
-                }
-            ],
-        }
-    Requirer:
-        unit: <empty>
-        app:  {
-            "f1_port": 2153
-        }
-"""
+"""This file defines the schemas for the provider and requirer sides of the `fiveg_f1` interface."""
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, Field, IPvAnyAddress, conlist
+from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, Json, conlist
 
 
 @dataclass
@@ -33,23 +10,23 @@ class PLMNConfig:
     """Dataclass representing the configuration for a PLMN."""
 
     mcc: str = Field(
-        description="Mobile Country Code",
+        description="The Mobile Country Code.",
         examples=["001", "208", "302"],
         pattern=r"^[0-9][0-9][0-9]$",
     )
     mnc: str = Field(
-        description="Mobile Network Code",
+        description="The Mobile Network Code.",
         examples=["01", "001", "999"],
         pattern=r"^[0-9][0-9][0-9]?$",
     )
     sst: int = Field(
-        description="Slice/Service Type",
+        description="The Slice/Service Type of the network slice.",
         examples=[1, 2, 3, 4],
         ge=0,
         le=255,
     )
     sd: int | None = Field(
-        description="Slice Differentiator",
+        description="The Slice Differentiator of the network slice. `null` if the slice has none.",
         default=None,
         examples=[1],
         ge=0,
@@ -58,22 +35,52 @@ class PLMNConfig:
 
 
 class ProviderAppData(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "f1_ip_address": "192.168.70.132",
+                    "f1_port": "2153",
+                    "tac": "1",
+                    "plmns": '[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]',
+                },
+            ]
+        }
+    )
+
     f1_ip_address: IPvAnyAddress = Field(
-        description="IPv4 address of the network interface used for F1 traffic",
+        description="The IP address of the CU's network interface for F1 traffic.",
         examples=["192.168.70.132"],
     )
-    f1_port: int = Field(description="Number of the port used for F1 traffic", examples=[2153])
+    f1_port: int = Field(
+        description="The port that the CU uses for F1 traffic.",
+        examples=[2153],
+    )
     tac: int = Field(
-        description="Tracking Area Code",
+        description="The Tracking Area Code that the CU is configured with.",
         examples=[1],
         ge=1,
         le=16777215,
     )
-    plmns: conlist(PLMNConfig, min_length=1)
+    plmns: Json[conlist(PLMNConfig, min_length=1)] = Field(
+        description="The PLMNs (Public Land Mobile Networks) that the CU serves, as a JSON list.",
+        examples=['[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]'],
+    )
 
 
 class RequirerAppData(BaseModel):
-    f1_port: int = Field(description="Number of the port used for F1 traffic", examples=[2153])
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"f1_port": "2152"},
+            ]
+        }
+    )
+
+    f1_port: int = Field(
+        description="The port that the DU uses for F1 traffic.",
+        examples=[2152],
+    )
 
 
 ProviderUnitData = None
