@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, Json
 
 
 class ProviderAppData(BaseModel):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -54,7 +54,7 @@ class ProviderAppData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         json_schema_extra={
