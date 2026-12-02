@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -21,7 +21,7 @@ class _BareStringDatabag(BaseModel):
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The databag for the provider side of this interface."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -164,7 +164,7 @@ class ProviderAppData(_BareStringDatabag):
     data: str | None = Field(
         None,
         description=(
-            "A JSON copy of the requirer's application databag, which the provider keeps to work"
+            "A JSON copy of the requirer's app data, which the provider keeps to work"
             ' out what has changed.'
         ),
         examples=['{"index": "myindex", "requested-secrets": "[\\"username\\", \\"password\\"]"}'],
@@ -185,7 +185,7 @@ _REQUESTED_SECRETS_EXAMPLE = (
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The databag for the requirer side of this interface."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -220,7 +220,7 @@ class RequirerAppData(_BareStringDatabag):
     requested_secrets: list[str] = Field(
         alias='requested-secrets',
         description=(
-            'The provider fields that should be sent in Juju secrets rather than in the databag.'
+            'The provider fields that should be sent in Juju secrets rather than in the app data.'
             ' A JSON array on the wire.'
         ),
         examples=[['username', 'password', 'tls', 'tls-ca', 'uris']],
@@ -310,7 +310,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The databag for each requirer unit. The library writes copies of the secret field lists."""
+    """The requirer's unit data. The library writes copies of the secret field lists."""
 
     model_config = ConfigDict(
         strict=True,
@@ -328,7 +328,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         None,
         alias='requested-secrets',
-        description='A copy of `requested-secrets` from the application databag.',
+        description='A copy of `requested-secrets` from the app data.',
         examples=[['username', 'password', 'tls', 'tls-ca', 'uris']],
         title='Requested secrets',
     )
@@ -336,7 +336,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         None,
         alias='provided-secrets',
-        description='A copy of `provided-secrets` from the application databag.',
+        description='A copy of `provided-secrets` from the app data.',
         examples=[['mtls-cert']],
         title='Provided secrets',
     )

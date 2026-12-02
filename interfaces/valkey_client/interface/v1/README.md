@@ -4,11 +4,11 @@
 
 Keywords are as in RFC 2119.
 
-Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets rather than in the databag, with related fields grouped together in one secret. The library raises an error when the relation is initialised if either side doesn't support them.
+Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets rather than in the app data, with related fields grouped together in one secret. The library raises an error when the relation is initialised if either side doesn't support them.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST write `version` (`v1`) and, in `requests`, a response for each request, with the request's `resource`, `request-id`, and `salt`.
 - MUST create a user and password for each request.
 - MUST give that user read and write permissions on the keys and Pub/Sub channels that match the request's `resource`.
@@ -31,4 +31,4 @@ Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets
 
 ## v0 requirers
 
-The provider also accepts a requirer that uses the v0 data_interfaces library, which writes the range of keys in `database`, along with `requested-secrets` and `provided-secrets`, and no `version`. The provider then writes a single response directly in the application databag: `database` (copied back), `endpoints`, `read-only-endpoints`, `sentinel_endpoints` (with an underscore), `mode`, `version`, `secret-user`, `secret-tls`, and `salt`.
+The provider also accepts a requirer that uses the v0 data_interfaces library, which writes the range of keys in `database`, along with `requested-secrets` and `provided-secrets`, and no `version`. The provider then writes a single response directly in its app data: `database` (copied back), `endpoints`, `read-only-endpoints`, `sentinel_endpoints` (with an underscore), `mode`, `version`, `secret-user`, `secret-tls`, and `salt`.

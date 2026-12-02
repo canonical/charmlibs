@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -25,7 +25,7 @@ _REQUESTED_SECRETS_EXAMPLE = (
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -128,7 +128,7 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -205,7 +205,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The databag for each requirer unit. The library writes copies of the secret field lists."""
+    """The requirer's unit data. The library writes copies of the secret field lists."""
 
     model_config = ConfigDict(
         strict=True,
@@ -223,7 +223,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: str | None = Field(
         None,
         alias='requested-secrets',
-        description='A copy of `requested-secrets` from the application databag.',
+        description='A copy of `requested-secrets` from the app data.',
         title='Requested secrets',
         examples=[_REQUESTED_SECRETS_EXAMPLE],
     )
@@ -231,7 +231,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: str | None = Field(
         None,
         alias='provided-secrets',
-        description='A copy of `provided-secrets` from the application databag.',
+        description='A copy of `provided-secrets` from the app data.',
         title='Provided secrets',
         examples=['["mtls-cert"]'],
     )

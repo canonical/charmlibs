@@ -4,11 +4,11 @@
 
 Keywords are as in RFC 2119.
 
-Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets rather than in the databag, with related fields grouped together in one secret. The library raises an error when the relation is initialised if either side doesn't support them.
+Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets rather than in the app data, with related fields grouped together in one secret. The library raises an error when the relation is initialised if either side doesn't support them.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST NOT create a user until the requirer has provided a valid client certificate.
 - MUST create a user with the common name from the client certificate (`mtls-cert`) that the requirer provides.
 - MUST create a role with read and write permissions on the keys under the requirer's `prefix`, and grant the role to that user.
@@ -21,7 +21,7 @@ Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets
 
 ### Requirer
 
-- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the databag. The names MUST be valid Juju secret keys (alphanumeric characters and dashes). It normally includes `username`, `uris`, `tls`, and `tls-ca`.
+- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes). It normally includes `username`, `uris`, `tls`, and `tls-ca`.
 - MUST write `provided-secrets`, a JSON array of the names of the fields that the requirer puts in Juju secrets, in the same format. It normally includes `mtls-cert`.
 - MUST write `prefix`, the range of keys that it wants to access.
 - MUST put its client certificate in `mtls-cert` in a Juju secret, and write the secret's ID to `secret-mtls`. In a cross-model relation, where it can't use a secret, MUST instead write the certificate to `mtls-cert`, encrypted with the key in the provider's `encryption-secret`.
