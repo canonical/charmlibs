@@ -4,11 +4,11 @@
 
 Keywords are as in RFC 2119.
 
-If both sides support Juju secrets, sensitive fields are sent in Juju secrets rather than in the databag, with related fields grouped together in one secret. If either side doesn't support Juju secrets, the provider writes those fields in the databag, under the same names as in the secret.
+If both sides support Juju secrets, sensitive fields are sent in Juju secrets rather than in the app data, with related fields grouped together in one secret. If either side doesn't support Juju secrets, the provider writes those fields in its app data, under the same names as in the secret.
 
 ### Provider
 
-- MUST write to the application databag from the leader unit.
+- MUST write to its app data from the leader unit.
 - MUST create a relation user in the database cluster when the requirer writes `database`.
 - Unless the requirer asks for the `charmed_router` role, MUST create the requested database and write `database` with the name of the database that was actually created.
 - Unless the requirer writes `entity-type`, MUST put the relation user's credentials (`username` and `password`) in a Juju secret, write the secret's ID to `secret-user`, and grant the secret to the relation.
@@ -27,7 +27,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 
 ### Requirer
 
-- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the databag. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
+- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
 - MUST write the name of the database it wants in `database`.
 - MUST use a different relation endpoint, with the same interface, for each database charm that it needs access to. Credentials belong to a relation, so different applications, even of the same charm, get different credentials.
 - MAY write `extra-user-roles`, roles that the provider adds to the relation user. MySQL Router asks for `charmed_router`.
