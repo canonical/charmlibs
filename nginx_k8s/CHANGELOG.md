@@ -1,3 +1,7 @@
+# Unreleased
+
+- Close the file handles returned by `Container.pull()`, rather than leaving them to the garbage collector.
+
 # 1.1.0 - 25 November 2026
 
 - Added the `client_max_body_size` argument to `NginxConfig` (default `'1m'`, matching the nginx default), rendering the `client_max_body_size` directive in the `http` block.
