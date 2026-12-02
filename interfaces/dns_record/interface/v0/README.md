@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the statuses to the application databag from the leader unit.
+- MUST write the statuses to its app data from the leader unit.
 - MUST ignore requested entries that don't have a `uuid`.
 - MUST report the status of each request under the `uuid` that the requirer gave it.
 - MUST update the statuses when the requested entries, or the outcome of processing them, change.
@@ -18,7 +18,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write the requested entries to the application databag from the leader unit.
+- MUST write the requested entries to its app data from the leader unit.
 - MUST give each entry a `uuid` that is unique within the relation, and SHOULD keep it the same for as long as the entry is unchanged.
 - MUST set `ttl` and `record_type` on each entry, as providers ignore entries without them.
 - MUST publish the complete list of entries it wants each time it updates `dns_entries`; leaving an entry out withdraws the request.

@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the application databag from the leader unit.
+- MUST write its app data from the leader unit.
 - MUST relate to at most one OpenCTI application.
 - If it sets `connector_id`, MUST generate it once and keep it for the life of the relation.
 - MUST read the API token from the `token` key of the secret in `opencti_token`, and SHOULD use the latest revision of that secret when it changes.
@@ -14,7 +14,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write the application databag from the leader unit.
+- MUST write its app data from the leader unit.
 - SHOULD NOT write anything until the provider has set both `connector_charm_name` and `connector_type`.
 - MUST create an OpenCTI user for each connector, with privileges that suit its `connector_type`, and put that user's API token in a Juju secret under the `token` key.
 - MUST grant that secret to the relation.

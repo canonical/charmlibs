@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress
 
 
 class ProviderAppData(BaseModel):
-    """Provider application databag schema for the cloudflared-route interface."""
+    """Provider app data schema for the cloudflared-route interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

@@ -6,7 +6,7 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the tunnel configuration to the application databag from the leader unit.
+- MUST write the tunnel configuration to its app data from the leader unit.
 - MUST put the cloudflared tunnel token in a Juju secret, under the `tunnel-token` key, and grant the secret to the relation.
 - When the tunnel token changes, MUST either update the content of the existing secret or create a new secret and replace `tunnel_token_secret_id`.
 - SHOULD remove the secret's revisions when the relation is removed.
@@ -15,7 +15,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - SHOULD treat the relation as not ready until `tunnel_token_secret_id` is set.
 - MUST run a cloudflared tunnel with the tunnel token from the secret.
 - MUST restart the tunnel with the new token when the token changes, and SHOULD use the latest revision of the secret.

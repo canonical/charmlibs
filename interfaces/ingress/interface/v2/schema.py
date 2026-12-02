@@ -2,7 +2,7 @@
 # See LICENSE file for licensing details.
 """This file defines the schemas for the provider and requirer sides of the ingress interface.
 
-Every value in both databags is JSON-encoded.
+Every value in the app data and unit data is JSON-encoded.
 """
 
 from typing import Literal

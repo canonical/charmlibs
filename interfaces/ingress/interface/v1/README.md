@@ -8,7 +8,7 @@ Version 1 is deprecated: new charms SHOULD use version 2, which load-balances ac
 
 ### Provider
 
-- MUST write the ingress URL to the application databag from the leader unit.
+- MUST write the ingress URL to its app data from the leader unit.
 - MUST route traffic for the URL to `host` and `port` (that is, to the requirer's leader unit).
 - MUST update the URL when it changes, for example when the ingress's external hostname changes.
 - MAY choose the form of the URL. The conventional form, used by `traefik-k8s` in its default path routing mode, is `<scheme>://<ingress-address>/<model>-<name>`.

@@ -6,16 +6,16 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write the Identity Provider (IdP) details to the application databag from the leader unit.
+- MUST write the Identity Provider (IdP) details to its app data from the leader unit.
 - SHOULD share every `SingleSignOnService` and `SingleLogoutService` endpoint that the IdP's metadata lists for the entity, using the key names described below.
 - SHOULD set `metadata_url` when the IdP's metadata is available at a URL.
-- MUST update the databag when the IdP's details change, and SHOULD re-read the IdP's metadata periodically so that changes such as certificate rotation are picked up.
+- MUST update its app data when the IdP's details change, and SHOULD re-read the IdP's metadata periodically so that changes such as certificate rotation are picked up.
 
 ### Requirer
 
-- MUST NOT write to either databag.
-- SHOULD treat the relation as not ready until the provider's application databag is populated.
-- SHOULD reconfigure itself when the provider's application databag changes.
+- MUST NOT write any relation data.
+- SHOULD treat the relation as not ready until the provider's app data is populated.
+- SHOULD reconfigure itself when the provider's app data changes.
 
 ## Endpoint keys
 

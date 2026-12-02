@@ -18,7 +18,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- Each unit that needs ingress MUST write its own data to its own unit databag.
+- Each unit that needs ingress MUST write its own data to its own unit data.
 - All units MUST give the same `model`.
 - SHOULD update its unit data when the host, port or scheme it serves on changes.
 - MUST treat its ingress as not ready until its unit name appears in `ingress`, and as revoked when its unit name disappears.
