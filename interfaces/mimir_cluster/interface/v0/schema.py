@@ -11,7 +11,7 @@ _SERVER_CERT = (
 
 
 class ProviderAppData(BaseModel):
-    """Application databag schema for the provider (coordinator) side of the mimir_cluster interface."""
+    """App data schema for the provider (coordinator) side of the mimir_cluster interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -117,7 +117,7 @@ class _Topology(BaseModel):
 
 
 class RequirerUnitData(BaseModel):
-    """Unit databag schema for the requirer (worker) side of the mimir_cluster interface."""
+    """Unit data schema for the requirer (worker) side of the mimir_cluster interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -151,7 +151,7 @@ Roles = Annotated[
 
 
 class RequirerAppData(BaseModel):
-    """Application databag schema for the requirer (worker) side of the mimir_cluster interface."""
+    """App data schema for the requirer (worker) side of the mimir_cluster interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

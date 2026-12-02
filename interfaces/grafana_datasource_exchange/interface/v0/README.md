@@ -10,9 +10,9 @@ A charm SHOULD implement both a provider and a requirer endpoint, so that it can
 ### Provider
 
 - MUST expose one or more datasources that Grafana can query, and register them with Grafana (for example, over the `grafana_datasource` interface) to get a UID for each one.
-- MUST write `datasources` to the application databag from the leader unit, with an entry for each datasource, typically one for each unit.
+- MUST write `datasources` to its app data from the leader unit, with an entry for each datasource, typically one for each unit.
 - MUST only include a datasource once Grafana has assigned its UID, so that every entry has a `type`, `uid`, and `grafana_uid`.
-- MUST sort `datasources` by `uid`, so that the databag doesn't keep changing and cause endless cascades of `relation-changed` events.
+- MUST sort `datasources` by `uid`, so that its app data doesn't keep changing and cause endless cascades of `relation-changed` events.
 - MUST eventually write the datasources. Because the UIDs come from another relation, it can't rely on a particular event, or on which relation is created first.
 
 ### Requirer

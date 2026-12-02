@@ -71,7 +71,7 @@ class Auth(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Application databag model for the provider side of the grafana_auth interface."""
+    """App data model for the provider side of the grafana_auth interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -99,7 +99,7 @@ class ProviderAppData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """Application databag model for the requirer side of the grafana_auth interface."""
+    """App data model for the requirer side of the grafana_auth interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

@@ -22,7 +22,7 @@ class GrafanaDatasource(BaseModel):
 
 
 class GrafanaSourceAppData(BaseModel):
-    """Application databag model for both sides of this interface."""
+    """App data model for both sides of this interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

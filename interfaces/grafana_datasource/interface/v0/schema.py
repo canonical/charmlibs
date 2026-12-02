@@ -37,7 +37,7 @@ class GrafanaSourceData(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Application databag model for the provider side of this interface."""
+    """App data model for the provider side of this interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -75,7 +75,7 @@ class ProviderAppData(BaseModel):
 
 
 class ProviderUnitData(BaseModel):
-    """Unit databag model for the provider side of this interface."""
+    """Unit data model for the provider side of this interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -99,7 +99,7 @@ class ProviderUnitData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """Application databag model for the requirer side of this interface."""
+    """App data model for the requirer side of this interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

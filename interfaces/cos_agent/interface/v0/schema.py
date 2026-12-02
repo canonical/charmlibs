@@ -91,7 +91,7 @@ class NestedDataModel(BaseModel):
 
 
 class ProviderUnitData(BaseModel):
-    """Unit databag model for the provider (principal) side of the cos_agent interface."""
+    """Unit data model for the provider (principal) side of the cos_agent interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -147,7 +147,7 @@ class Receiver(BaseModel):
 
 
 class RequirerUnitData(BaseModel):
-    """Unit databag model for the requirer (subordinate) side of the cos_agent interface."""
+    """Unit data model for the requirer (subordinate) side of the cos_agent interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
