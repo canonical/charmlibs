@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -21,7 +21,7 @@ class _BareStringDatabag(BaseModel):
 
 
 class S3StorageConfig(BaseModel):
-    """The S3 storage to use for a job, with the same fields as the s3 v0 provider databag."""
+    """The S3 storage to use for a job, with the same fields as the s3 v0 provider app data."""
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -287,7 +287,7 @@ _JOB_RESULTS_EXAMPLE = [
 
 
 class ProviderUnitData(_BareStringDatabag):
-    """The provider's unit databag: the jobs that this unit has run or is running."""
+    """The provider's unit data: the jobs that this unit has run or is running."""
 
     model_config = ConfigDict(
         strict=True,
@@ -313,7 +313,7 @@ class ProviderUnitData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The requirer's application databag: the jobs that it wants run."""
+    """The requirer's app data: the jobs that it wants run."""
 
     model_config = ConfigDict(
         strict=True,

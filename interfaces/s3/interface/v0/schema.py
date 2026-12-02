@@ -13,7 +13,7 @@ class S3APIVersion(IntEnum):
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -180,7 +180,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The requirer's application databag as last seen by the provider, used by the v0"
+            "The requirer's app data as last seen by the provider, used by the v0"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"bucket": "relation-68"}],
@@ -189,7 +189,7 @@ class ProviderAppData(_BareStringDatabag):
 
     @field_serializer("secret_key")
     def _reveal(self, value: SecretStr | None) -> str | None:
-        """Write the real secret to the databag rather than the masked repr."""
+        """Write the real secret to the relation data rather than the masked repr."""
         return None if value is None else value.get_secret_value()
 
     @field_serializer("s3_api_version")

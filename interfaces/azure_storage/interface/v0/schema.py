@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_serializer, 
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -22,7 +22,7 @@ class _BareStringDatabag(BaseModel):
 
 
 class ProviderAppData(_BareStringDatabag):
-    """The provider's application databag."""
+    """The provider's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -131,7 +131,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The requirer's application databag as last seen by the provider, used by the"
+            "The requirer's app data as last seen by the provider, used by the"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"container": "mycontainer", "requested-secrets": '["secret-key"]'}],
@@ -140,7 +140,7 @@ class ProviderAppData(_BareStringDatabag):
 
     @field_serializer("secret_key")
     def _reveal(self, value: SecretStr | None) -> str | None:
-        """Write the real secret to the databag rather than the masked repr."""
+        """Write the real secret to the relation data rather than the masked repr."""
         return None if value is None else value.get_secret_value()
 
     @field_validator("path")
@@ -166,7 +166,7 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class RequirerAppData(_BareStringDatabag):
-    """The requirer's application databag."""
+    """The requirer's app data."""
 
     model_config = ConfigDict(
         strict=True,
@@ -242,7 +242,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The requirer's unit databag, written by the library for its own bookkeeping."""
+    """The requirer's unit data, written by the library for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -265,7 +265,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         default=None,
         alias="requested-secrets",
-        description="A copy of requested-secrets from the application databag. A JSON array on the wire.",
+        description="A copy of requested-secrets from the app data. A JSON array on the wire.",
         examples=[["secret-key"]],
         title="Requested secrets",
     )
@@ -274,7 +274,7 @@ class RequirerUnitData(_BareStringDatabag):
         default=None,
         alias="provided-secrets",
         description=(
-            "A copy of provided-secrets from the application databag, written by requirers on"
+            "A copy of provided-secrets from the app data, written by requirers on"
             " the older data_interfaces v0 based library. A JSON array on the wire."
         ),
         examples=[["username", "password", "tls", "tls-ca", "uris"]],
@@ -284,7 +284,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The provider's application databag as last seen by the requirer, used by the"
+            "The provider's app data as last seen by the requirer, used by the"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"container": "mycontainer", "storage-account": "test-storage-account"}],

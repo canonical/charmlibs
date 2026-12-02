@@ -6,10 +6,10 @@ Keywords are as in RFC 2119.
 
 ### Provider
 
-- MUST write `subscription-id` and `tenant-id` to the application databag from the leader unit.
+- MUST write `subscription-id` and `tenant-id` to its app data from the leader unit.
 - MUST put the client ID and client secret in a Juju secret, under the `client-id` and `client-secret` keys, and write the secret's ID to `secret-extra`. This applies whether or not the requirer lists them in `requested-secrets`.
 - MUST grant the secret to the relation.
-- MUST update the databag, or the secret's content, when the credentials change.
+- MUST update its app data, or the secret's content, when the credentials change.
 
 ### Requirer
 

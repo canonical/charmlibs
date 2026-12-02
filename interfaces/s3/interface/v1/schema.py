@@ -18,7 +18,7 @@ class S3APIVersion(IntEnum):
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -207,7 +207,7 @@ class ProviderAppData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The requirer's application databag as last seen by the provider, used by the"
+            "The requirer's app data as last seen by the provider, used by the"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"bucket": "minio", "path": "my/path/"}],
@@ -221,7 +221,7 @@ class ProviderAppData(_BareStringDatabag):
 
     @field_serializer("secret_key")
     def _reveal(self, value: SecretStr | None) -> str | None:
-        """Write the real secret to the databag rather than the masked repr."""
+        """Write the real secret to the relation data rather than the masked repr."""
         return None if value is None else value.get_secret_value()
 
     @field_serializer("s3_api_version")
@@ -346,7 +346,7 @@ class RequirerAppData(_BareStringDatabag):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The requirer's unit databag, written by the library for its own bookkeeping."""
+    """The requirer's unit data, written by the library for its own bookkeeping."""
 
     model_config = ConfigDict(
         strict=True,
@@ -367,7 +367,7 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         default=None,
         alias="requested-secrets",
-        description="A copy of requested-secrets from the application databag. A JSON array on the wire.",
+        description="A copy of requested-secrets from the app data. A JSON array on the wire.",
         examples=[["access-key", "secret-key"]],
         title="Requested secrets",
     )
@@ -375,7 +375,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The provider's application databag as last seen by the requirer, used by the"
+            "The provider's app data as last seen by the requirer, used by the"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"bucket": "minio", "endpoint": "https://minio-endpoint/"}],
