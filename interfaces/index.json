@@ -17,12 +17,15 @@
     "name": "azure_service_principal",
     "version": "0",
     "lib": "charms.azure_auth_integrator.azure_service_principal",
-    "lib_url": "",
+    "lib_url": "https://charmhub.io/azure-auth-integrator/libraries/azure_service_principal",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/",
     "summary": "Get Microsoft Entra ID service principal credentials.",
     "description": "The `azure_service_principal` interface allows charms to get the service principal credentials that they need to access Microsoft Entra ID objects, such as Azure storage.\nThe provider charm supplies the subscription and tenant IDs, and a Juju secret that contains the client ID and client secret.",
-    "tags": [],
+    "tags": [
+      "data",
+      "identity-auth"
+    ],
     "status": "published"
   },
   {
