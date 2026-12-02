@@ -61,7 +61,7 @@ class Receiver(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Application databag schema for the provider side of the tracing interface."""
+    """App data schema for the provider side of the tracing interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -89,7 +89,7 @@ class ProviderAppData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """Application databag schema for the requirer side of the tracing interface."""
+    """App data schema for the requirer side of the tracing interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

@@ -28,7 +28,7 @@ class Ingester(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Application databag schema for the provider side of the tracing interface."""
+    """App data schema for the provider side of the tracing interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

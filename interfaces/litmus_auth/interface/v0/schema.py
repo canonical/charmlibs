@@ -1,13 +1,13 @@
 """This file defines the schemas for the provider and requirer sides of the litmus_auth interface.
 
-Both sides write the same fields to their application databag.
+Both sides write the same fields to their app data.
 """
 
 from pydantic import BaseModel, ConfigDict, Field, Json
 
 
 class AppSchema(BaseModel):
-    """Application databag schema for the provider and requirer sides of the litmus_auth interface."""
+    """App data schema for the provider and requirer sides of the litmus_auth interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

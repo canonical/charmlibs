@@ -15,14 +15,14 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write a list of one or more protocols that it wants to use to send traces to the application databag, from the leader unit.
+- MUST write a list of one or more protocols that it wants to use to send traces to its app data, from the leader unit.
 - MUST wait for the provider's list of receivers before sending traces.
 - MUST only push traces to receivers in the provider's list, using the protocol of that receiver.
 - MUST handle the provider supporting none of the requested protocols.
 
 ### Provider
 
-- MUST write the list of receivers to the application databag from the leader unit.
+- MUST write the list of receivers to its app data from the leader unit.
 - MUST write the list of receivers once it has read a request, even if it is empty, as an acknowledgement of the request.
 - MUST enable a receiver for each requested protocol that it supports, and MUST NOT list a receiver for a protocol that it doesn't support.
 - MUST accept traces on every receiver that it lists.

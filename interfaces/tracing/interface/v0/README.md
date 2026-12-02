@@ -13,12 +13,12 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - MUST push traces to one or more of the provider's ingesters.
 - MUST handle the provider supporting none of the protocols that the requirer can use.
 
 ### Provider
 
-- MUST write the host at which the server is reachable to the application databag, from the leader unit.
+- MUST write the host at which the server is reachable to its app data, from the leader unit.
 - MUST run a server supporting one or more tracing protocols, such as [OTLP](https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/protocol/otlp.md#opentelemetry-protocol-specification).
 - MUST write, for each protocol it accepts, the port at which the server is listening along with the name of the protocol.

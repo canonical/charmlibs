@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, Json
 
 
 class ProviderAppData(BaseModel):
-    """Application databag schema for the provider side of the profiling interface."""
+    """App data schema for the provider side of the profiling interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
