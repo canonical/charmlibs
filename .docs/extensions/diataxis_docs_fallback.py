@@ -44,10 +44,10 @@ def _fallback(app: sphinx.application.Sphinx) -> None:
         path = docs_dir / category / f'_lib-{category}.md'
         if not path.exists():
             path.write_text('')
-    # Change logs live under reference/ rather than in their own top-level
-    # section, with one include file per namespace.
+    # The Changelogs page lives under reference/ rather than in its own
+    # top-level section, with one include file per namespace.
     for namespace in 'charmlibs', 'interfaces':
-        path = docs_dir / 'reference' / 'changelogs' / f'_lib-changelog-{namespace}.md'
+        path = docs_dir / 'reference' / f'_lib-changelogs-{namespace}.md'
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('')

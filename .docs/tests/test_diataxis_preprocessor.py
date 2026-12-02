@@ -259,17 +259,6 @@ def test_include_path_for_diataxis(monkeypatch: pytest.MonkeyPatch, tmp_path: pa
     assert pp._include_path_for('how-to') == tmp_path / 'how-to' / '_lib-how-to.md'
 
 
-def test_include_path_for_changelog(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path):
-    monkeypatch.setattr(pp, '_DOCS_DIR', tmp_path)
-    changelogs = tmp_path / 'reference' / 'changelogs'
-    assert pp._include_path_for('changelog-charmlibs') == (
-        changelogs / '_lib-changelog-charmlibs.md'
-    )
-    assert pp._include_path_for('changelog-interfaces') == (
-        changelogs / '_lib-changelog-interfaces.md'
-    )
-
-
 # --- _copy_changelogs ---
 
 
@@ -281,17 +270,18 @@ def test_copy_changelogs_generates_page(tmp_path: pathlib.Path, monkeypatch: pyt
     )
     monkeypatch.setattr(pp, '_REPO_ROOT', tmp_path)
     monkeypatch.setattr(pp, '_DOCS_DIR', docs_dir)
-    entries = pp._copy_changelogs([{'path': 'mylib', 'docs': {}}], {})
+    lines = pp._copy_changelogs([{'path': 'mylib', 'docs': {}}], {})
     out = docs_dir / 'reference' / 'charmlibs' / 'mylib' / 'changelog.md'
     assert out.exists()
     text = out.read_text()
-    assert text.startswith('# mylib: Changelog\n\n')
+    # The page is an orphan, so Sphinx doesn't warn that it's in no toctree.
+    assert text.startswith('---\norphan: true\n---\n\n# mylib: Changelog\n\n')
     # Existing per-version H1s are demoted to H2 so the injected heading is
     # the only H1 on the page.
     assert '\n## 1.0.0 - 1 May 2026\n' in text
     assert '\n## 0.1.0 - 1 Apr 2026\n' in text
     assert '\n# 1.0.0' not in text
-    assert entries == {'changelog-charmlibs': ['mylib </reference/charmlibs/mylib/changelog>']}
+    assert lines == {'charmlibs': ['- {doc}`mylib </reference/charmlibs/mylib/changelog>`']}
 
 
 def test_copy_changelogs_drops_leading_prose_heading(
@@ -308,7 +298,7 @@ def test_copy_changelogs_drops_leading_prose_heading(
     monkeypatch.setattr(pp, '_DOCS_DIR', docs_dir)
     pp._copy_changelogs([{'path': 'mylib', 'docs': {}}], {})
     text = (docs_dir / 'reference' / 'charmlibs' / 'mylib' / 'changelog.md').read_text()
-    assert text.startswith('# mylib: Changelog\n\n')
+    assert text.startswith(pp._ORPHAN_FRONT_MATTER + '# mylib: Changelog\n\n')
     # The prose heading is dropped rather than demoted, so the page doesn't
     # carry a redundant 'Changelog' section under its own title.
     assert '## Changelog' not in text
@@ -336,10 +326,10 @@ def test_copy_changelogs_skips_missing(tmp_path: pathlib.Path, monkeypatch: pyte
     (tmp_path / 'no_log').mkdir()
     monkeypatch.setattr(pp, '_REPO_ROOT', tmp_path)
     monkeypatch.setattr(pp, '_DOCS_DIR', docs_dir)
-    entries = pp._copy_changelogs(
+    lines = pp._copy_changelogs(
         [{'path': 'has_log', 'docs': {}}, {'path': 'no_log', 'docs': {}}], {}
     )
-    assert entries == {'changelog-charmlibs': ['has_log </reference/charmlibs/has_log/changelog>']}
+    assert lines == {'charmlibs': ['- {doc}`has_log </reference/charmlibs/has_log/changelog>`']}
     assert (docs_dir / 'reference' / 'charmlibs' / 'has_log' / 'changelog.md').exists()
     assert not (docs_dir / 'reference' / 'charmlibs' / 'no_log').exists()
 
@@ -368,13 +358,13 @@ def test_copy_changelogs_splits_by_namespace(
         (tmp_path / lib / 'CHANGELOG.md').write_text('# 1.0.0\n\nRelease.\n')
     monkeypatch.setattr(pp, '_REPO_ROOT', tmp_path)
     monkeypatch.setattr(pp, '_DOCS_DIR', docs_dir)
-    entries = pp._copy_changelogs(
+    lines = pp._copy_changelogs(
         [{'path': 'general', 'docs': {}}, {'path': 'interfaces/my-iface', 'docs': {}}], {}
     )
     # The label is the import name; the docname keeps the directory name.
-    assert entries == {
-        'changelog-charmlibs': ['general </reference/charmlibs/general/changelog>'],
-        'changelog-interfaces': ['my_iface </reference/charmlibs/interfaces/my-iface/changelog>'],
+    assert lines == {
+        'charmlibs': ['- {doc}`general </reference/charmlibs/general/changelog>`'],
+        'interfaces': ['- {doc}`my_iface </reference/charmlibs/interfaces/my-iface/changelog>`'],
     }
     out = docs_dir / 'reference' / 'charmlibs' / 'interfaces' / 'my-iface' / 'changelog.md'
     assert out.exists()

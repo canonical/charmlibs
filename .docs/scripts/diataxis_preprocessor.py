@@ -25,8 +25,11 @@ directory, and copies tutorial, how-to, and explanation pages into the
 corresponding Sphinx source directories. Also copies each package's
 ``CHANGELOG.md`` into ``reference/charmlibs/{pkg}/`` so the change logs
 are discoverable from the docs site rather than only from the repo tree.
-Generates ``_lib-*.md`` include files containing toctree entries that
-the index pages pull in via ``{include}``.
+Generates ``_lib-*.md`` include files containing toctree entries for the
+diataxis pages, which the index pages pull in via ``{include}``. The
+changelogs are orphan pages, left out of the toctree, so for them it generates
+``reference/_lib-changelogs-{namespace}.md`` include files containing bullet
+lists of links, which the Changelogs page pulls in.
 
 Run from ``just docs``; see ``docs.just`` for the invocation.
 
@@ -60,6 +63,9 @@ _TOCTREE_HEADER = """\
 
 """
 _TOCTREE_FOOTER = '```\n'
+# The change logs are linked to rather than listed in the toctree, so mark
+# them as orphans to stop Sphinx warning that they aren't in any toctree.
+_ORPHAN_FRONT_MATTER = '---\norphan: true\n---\n\n'
 
 
 def _main() -> None:
@@ -84,10 +90,11 @@ def _main() -> None:
             sources = [_REPO_ROOT / lib_path / f for f in doc_files]
             entries = _copy_category(sources, lib_path, category, sphinx_map)
             all_entries.setdefault(category, []).extend(entries)
-    # Collect changelog entries, one category per namespace, alongside the
-    # diataxis categories.
-    for category, entries in _copy_changelogs(packages, sphinx_map).items():
-        all_entries.setdefault(category, []).extend(entries)
+    # Write include files with changelog link lists, one per namespace.
+    for namespace, lines in _copy_changelogs(packages, sphinx_map).items():
+        path = _DOCS_DIR / 'reference' / f'_lib-changelogs-{namespace}.md'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('\n'.join(sorted(lines)) + '\n')
     # Write include files with toctree entries for each category.
     for category, entries in all_entries.items():
         if not entries:
@@ -99,14 +106,7 @@ def _main() -> None:
 
 
 def _include_path_for(category: str) -> pathlib.Path:
-    """Return where the ``_lib-{category}.md`` include file lives.
-
-    Changelog includes (one per namespace) live under ``reference/changelogs/``
-    next to the namespace pages that pull them in. Diataxis categories keep
-    their own top-level directory.
-    """
-    if category.startswith('changelog-'):
-        return _DOCS_DIR / 'reference' / 'changelogs' / f'_lib-{category}.md'
+    """Return where the ``_lib-{category}.md`` include file lives."""
     return _DOCS_DIR / category / f'_lib-{category}.md'
 
 
@@ -144,15 +144,15 @@ def _copy_changelogs(
     (``# 1.2.3 - 4 May 2026``) are demoted to H2 so they appear as
     subsections. Relative links (e.g. to package sources) are rewritten
     with :func:`_rewrite_links` so they resolve on the published site.
-    Packages without a ``CHANGELOG.md`` are skipped.
+    Each page is marked as an orphan, because the change logs are linked to
+    rather than listed in the toctree. Packages without a ``CHANGELOG.md``
+    are skipped.
 
-    Returns toctree entries keyed by namespace category:
-    ``changelog-charmlibs`` for general libraries and
-    ``changelog-interfaces`` for interface libraries. Entries use absolute
-    docnames, because the namespace pages that include them live in
-    ``reference/changelogs/`` rather than next to the change logs.
+    Returns bullet-list lines linking to each change log, keyed by
+    namespace: ``charmlibs`` for general libraries and ``interfaces`` for
+    interface libraries.
     """
-    entries: dict[str, list[str]] = {}
+    lines: dict[str, list[str]] = {}
     for pkg in packages:
         lib_path = pathlib.PurePath(pkg['path'])
         source = _REPO_ROOT / lib_path / 'CHANGELOG.md'
@@ -172,7 +172,7 @@ def _copy_changelogs(
         # Demote any remaining H1s (per-version headings) to H2 so the injected
         # library heading is the sole H1 for the page.
         demoted = re.sub(r'^# ', '## ', body, flags=re.MULTILINE)
-        content = f'# {lib_path.name}: Changelog\n\n{demoted}'
+        content = f'{_ORPHAN_FRONT_MATTER}# {lib_path.name}: Changelog\n\n{demoted}'
         content = _rewrite_links(content, source, sphinx_map)
         out_dir = _DOCS_DIR / 'reference' / 'charmlibs' / lib_path
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -181,10 +181,10 @@ def _copy_changelogs(
         # Label with the import name (as the API reference does), not the
         # directory name, so `tls-certificates` reads as `tls_certificates`.
         label = lib_path.name.replace('-', '_')
-        entries.setdefault(f'changelog-{namespace}', []).append(
-            f'{label} </reference/charmlibs/{lib_path}/changelog>'
+        lines.setdefault(namespace, []).append(
+            f'- {{doc}}`{label} </reference/charmlibs/{lib_path}/changelog>`'
         )
-    return entries
+    return lines
 
 
 def _extract_h1(content: str, source: pathlib.Path) -> str:

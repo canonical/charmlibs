@@ -1,11 +1,14 @@
 (reference-changelogs)=
-# Change logs
+# Changelogs
 
-Every charmlibs package keeps a change log with an entry for each of its releases.
+Every charmlibs package keeps a changelog with an entry for each of its releases.
 
-```{toctree}
-:maxdepth: 2
+## charmlibs
 
-changelogs/charmlibs
-changelogs/charmlibs-interfaces
+```{include} _lib-changelogs-charmlibs.md
+```
+
+## charmlibs.interfaces
+
+```{include} _lib-changelogs-interfaces.md
 ```

@@ -37,15 +37,15 @@ def _app(confdir: pathlib.Path) -> sphinx.application.Sphinx:
 
 
 def _changelog_includes(confdir: pathlib.Path) -> list[pathlib.Path]:
-    changelogs = confdir / 'reference' / 'changelogs'
-    return [changelogs / f'_lib-changelog-{ns}.md' for ns in ('charmlibs', 'interfaces')]
+    reference = confdir / 'reference'
+    return [reference / f'_lib-changelogs-{ns}.md' for ns in ('charmlibs', 'interfaces')]
 
 
 def test_fallback_writes_empty_include_when_missing(tmp_path: pathlib.Path):
     """Fallback writes empty include files when preprocessor hasn't run."""
     for category in CATEGORIES:
         (tmp_path / category).mkdir()
-    (tmp_path / 'reference' / 'changelogs').mkdir(parents=True)
+    (tmp_path / 'reference').mkdir()
 
     fallback._fallback(_app(tmp_path))
 
@@ -63,7 +63,7 @@ def test_fallback_skips_when_include_exists(tmp_path: pathlib.Path):
     for category in CATEGORIES:
         (tmp_path / category).mkdir()
         (tmp_path / category / f'_lib-{category}.md').write_text('existing')
-    (tmp_path / 'reference' / 'changelogs').mkdir(parents=True)
+    (tmp_path / 'reference').mkdir()
     for path in _changelog_includes(tmp_path):
         path.write_text('existing-changelog')
 
