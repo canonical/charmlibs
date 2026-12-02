@@ -162,7 +162,7 @@ _LZMA_RULES = (
 
 
 class ProviderAppData(BaseModel):
-    """Application databag model for the provider side of the prometheus_remote_write interface."""
+    """App data model for the provider side of the prometheus_remote_write interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -189,7 +189,7 @@ class ProviderAppData(BaseModel):
 
 
 class ProviderUnitData(BaseModel):
-    """Unit databag model for the provider side of the prometheus_remote_write interface."""
+    """Unit data model for the provider side of the prometheus_remote_write interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -209,7 +209,7 @@ class ProviderUnitData(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """Application databag model for the requirer side of the prometheus_remote_write interface."""
+    """App data model for the requirer side of the prometheus_remote_write interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

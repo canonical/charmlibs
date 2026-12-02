@@ -99,7 +99,7 @@ class ScrapeStaticConfigModel(BaseModel):
     model_config = ConfigDict(extra='allow')
 
     targets: list[str] = Field(
-        description='The targets to scrape, each `host:port`. A host of `*` means each unit of the provider, at the address in its unit databag.',
+        description='The targets to scrape, each `host:port`. A host of `*` means each unit of the provider, at the address in its unit data.',
         examples=[['*:4080'], ['example.com:9100']],
     )
     labels: dict[str, str] | None = Field(
@@ -165,7 +165,7 @@ class ScrapeMetadataModel(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Application databag model for the provider side of the prometheus_scrape interface."""
+    """App data model for the provider side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -215,7 +215,7 @@ class ProviderAppData(BaseModel):
 
 
 class ProviderUnitData(BaseModel):
-    """Unit databag model for the provider side of the prometheus_scrape interface."""
+    """Unit data model for the provider side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
         extra='allow',
@@ -280,7 +280,7 @@ class RequirerEventModel(BaseModel):
 
 
 class RequirerAppData(BaseModel):
-    """Application databag model for the requirer side of the prometheus_scrape interface."""
+    """App data model for the requirer side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
         json_schema_extra={

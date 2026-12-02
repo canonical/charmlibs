@@ -11,7 +11,7 @@ Keywords are as in RFC 2119.
 ### Provider
 
 - MUST publish scrape jobs for its metrics endpoints in `scrape_jobs`, and its Juju topology in `scrape_metadata`. A provider that only forwards rules MAY leave out both.
-- Each unit that can be scraped MUST write its address and name to its unit databag, and MUST update the address when it changes (for example, when the unit's pod is rescheduled).
+- Each unit that can be scraped MUST write its address and name to its unit data, and MUST update the address when it changes (for example, when the unit's pod is rescheduled).
 - If the provider is behind an ingress or a proxy, each unit MUST write the address and path prefix of the ingress or proxy. Otherwise, each unit SHOULD write its fully qualified domain name.
 - MUST publish its alert and recording rules in `alert_rules`.
 - MUST add its Juju topology to every rule as labels, and MUST put any other label matchers it wants as labels on the rule, so that the requirer can add them to the expression.
