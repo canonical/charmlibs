@@ -77,7 +77,7 @@ class VeleroBackupSpec(BaseModel):
 
 
 class ProviderAppData(BaseModel):
-    """Pydantic model for the provider's application databag."""
+    """Pydantic model for the provider's app data."""
 
     model_config = ConfigDict(
         json_schema_extra={

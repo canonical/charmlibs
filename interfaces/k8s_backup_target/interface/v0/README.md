@@ -8,16 +8,16 @@ In this interface, the client charm is the provider and the backup charm is the 
 
 ### Provider
 
-- MUST write `backup_targets` to the application databag from the leader unit.
+- MUST write `backup_targets` to its app data from the leader unit.
 - In each entry in `backup_targets`, MUST set `app` to its application name, `relation_name` to the name of its endpoint for this relation, and `model` to the name of its model, because the requirer identifies the backup target by these.
 - SHOULD write `backup_targets` as soon as the relation is created, and SHOULD update it when what it needs backed up changes.
 - If it sets `ttl`, MUST use a duration in hours, minutes, and seconds (such as `72h`). Days (such as `30d`) aren't accepted.
 
 ### Requirer
 
-- MUST NOT write to either databag.
+- MUST NOT write any relation data.
 - MUST identify each backup target by its `app`, `relation_name`, and `model`.
-- SHOULD ignore a provider databag that it can't parse, rather than failing.
+- SHOULD ignore provider app data that it can't parse, rather than failing.
 - If it forwards backup specifications to a backup operator (as an integrator charm does), SHOULD forward each backup target it receives, and SHOULD update what it has forwarded when the relation data changes or the relation is removed.
 
 ## Backup specification
