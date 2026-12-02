@@ -1,0 +1,137 @@
+name: SBOM and secscan
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: PyPI distribution name (e.g. "charmlibs-pathops").
+        required: true
+        type: string
+      tag:
+        description: >
+          Git tag being published. Left empty for test.pypi.org runs, which
+          skip the scan (nothing to scan on the real store yet).
+        required: false
+        type: string
+        default: ''
+      version:
+        description: Version being published (e.g. "1.2.0").
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check ${{ inputs.name }} ${{ inputs.version }} is on PyPI
+    if: ${{ inputs.tag != '' && inputs.name != '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.wait.outputs.available }}
+    steps:
+      - name: Wait for PyPI to serve the release
+        id: wait
+        env:
+          PACKAGE_NAME: ${{ inputs.name }}
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          # The publish job for this package may have failed, and a release
+          # that did publish can take a few minutes to reach the index that
+          # pip reads. Check that index, rather than scanning something that
+          # isn't there.
+          url="https://pypi.org/simple/${PACKAGE_NAME}/"
+          for attempt in $(seq 1 20); do
+            if curl -fsSL -H 'Accept: application/vnd.pypi.simple.v1+json' "${url}" \
+                | jq -e --arg v "${PACKAGE_VERSION}" '.versions | index($v) != null' >/dev/null; then
+              echo "available=true" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: ${PACKAGE_NAME} ${PACKAGE_VERSION} is not on PyPI yet."
+            sleep 30
+          done
+          echo "::warning::${PACKAGE_NAME} ${PACKAGE_VERSION} is not on PyPI after 10 minutes, so it won't be scanned."
+          echo "available=false" >> "${GITHUB_OUTPUT}"
+
+  scan:
+    name: SBOM and secscan (${{ inputs.name }})
+    needs: check
+    if: ${{ needs.check.outputs.available == 'true' }}
+    # Self-hosted runner is required for access to the internal SBOM and
+    # secscan services.
+    runs-on: [self-hosted, self-hosted-linux-amd64-jammy-private-endpoint-medium]
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libapt-pkg-dev
+          sudo apt install -y python3-apt
+      - name: Checkout security scanner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: canonical/sbomber
+          # sbomber has no releases, so pin a commit rather than run whatever
+          # is on its default branch.
+          ref: 2b11503a3d840abadc50a9c14a7f0cc56e8b8096
+          path: scanner
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+      - name: Install secscan cli
+        run: |
+          sudo snap install canonical-secscan-client
+          sudo snap connect canonical-secscan-client:home system:home
+      - name: Generate sbomber manifest
+        env:
+          PACKAGE_NAME: ${{ inputs.name }}
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          # PyPI versions are normalised, so a pre-release or development
+          # release is spelt aN, bN, rcN, or .devN.
+          if [[ "${PACKAGE_VERSION}" =~ [0-9](a|b|rc)[0-9]+ || "${PACKAGE_VERSION}" =~ \.dev[0-9]+ ]]; then
+            channel=edge
+          else
+            channel=stable
+          fi
+          cat > .sbomber-manifest.yaml <<EOF
+          clients:
+            sbom:
+                service_url: https://sbom-request.canonical.com
+                department: charm_engineering
+                email: tony.meyer@canonical.com
+                team: charm_tech
+            secscan: {}
+
+          artifacts:
+            - name: '${PACKAGE_NAME}'
+              type: 'wheel'
+              version: '${PACKAGE_VERSION}'
+              ssdlc_params:
+                  name: '${PACKAGE_NAME}'
+                  version: '${PACKAGE_VERSION}'
+                  channel: '${channel}'
+          EOF
+      - name: Prepare the artifacts
+        run: |
+          cd scanner
+          ./sbomber prepare ../.sbomber-manifest.yaml
+      - name: Submit the artifacts
+        run: |
+          cd scanner
+          ./sbomber submit
+      - name: Wait for the scans to finish
+        run: |
+          cd scanner
+          ./sbomber poll --wait --timeout 30
+      - name: Download the reports
+        run: |
+          cd scanner
+          ./sbomber download
+      - name: Upload reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: secscan-report-${{ inputs.name }}
+          path: ./scanner/reports/
+          if-no-files-found: error

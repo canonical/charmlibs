@@ -40,7 +40,12 @@ def _main() -> None:
         ]
         items = json.loads(subprocess.check_output(cmd, text=True))
         include = [
-            {'package': item['path'], 'tag': _get_tag(item), 'version': item['version']}
+            {
+                'package': item['path'],
+                'name': item['name'],
+                'tag': _get_tag(item),
+                'version': item['version'],
+            }
             for item in items
         ]
         _output({
@@ -51,7 +56,7 @@ def _main() -> None:
     elif event_name == 'workflow_dispatch':
         _output({
             'include': json.dumps([
-                {'package': event['inputs']['package'], 'tag': '', 'version': ''}
+                {'package': event['inputs']['package'], 'name': '', 'tag': '', 'version': ''}
             ]),
             'skip-juju': event['inputs']['skip-juju'],
             'repository-url': 'https://test.pypi.org/legacy/',
