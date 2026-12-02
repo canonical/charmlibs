@@ -261,6 +261,44 @@ def test_remove_last_repository_with_options_removes_file(
     assert not (tmp_path / 'example.com-focal.list').exists()
 
 
+@pytest.mark.parametrize(
+    'contents',
+    [
+        # Nothing was written for this repository.
+        None,
+        # add-apt-repository wrote the line without its options, before the library wrote
+        # repositories with options directly.
+        'deb http://example.com focal main\n',
+    ],
+)
+def test_remove_repository_with_options_not_written_directly(
+    repo: apt.DebianRepository,
+    tmp_path: pathlib.Path,
+    contents: str | None,
+) -> None:
+    source = tmp_path / 'example.com-focal.list'
+    if contents is not None:
+        source.write_text(contents)
+    with patch.object(apt.subprocess, 'run') as mock_run:
+        apt._add_repository(repo, remove=True)
+
+    if contents is None:
+        assert not source.exists()
+    else:
+        assert source.read_text() == contents
+    mock_run.assert_called_once_with(
+        [
+            'add-apt-repository',
+            '--yes',
+            '--sourceslist=deb [arch=amd64] http://example.com focal main',
+            '--remove',
+            '--no-update',
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
 def test_add_deb822_repository_with_options_uses_add_apt_repository(
     repositories: apt.RepositoryMapping,
     tmp_path: pathlib.Path,
