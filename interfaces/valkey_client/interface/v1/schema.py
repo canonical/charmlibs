@@ -70,7 +70,7 @@ class Request(BaseModel):
             'An ID for the request: the first 16 characters of the SHA-256 hash of'
             ' `<resource>:<salt>`.'
         ),
-        examples=['836763deea236532'],
+        examples=['b9ddea20c1bef352'],
         title='Request ID',
     )
     salt: str = Field(
@@ -184,7 +184,7 @@ class Response(BaseModel):
     request_id: str = Field(
         alias='request-id',
         description='The `request-id` of the request that this responds to.',
-        examples=['836763deea236532'],
+        examples=['b9ddea20c1bef352'],
         title='Request ID',
     )
     salt: str = Field(
