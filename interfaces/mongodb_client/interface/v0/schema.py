@@ -27,27 +27,27 @@ class ProviderAppData(_BareStringDatabag):
         strict=True,
         populate_by_name=True,
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'database': 'myappB',
-                    'endpoints': (
-                        'mongodb-k8s-0.mongodb-k8s-endpoints,mongodb-k8s-1.mongodb-k8s-endpoints'
+                    "database": "myappB",
+                    "endpoints": (
+                        "mongodb-k8s-0.mongodb-k8s-endpoints,mongodb-k8s-1.mongodb-k8s-endpoints"
                     ),
-                    'replset': 'mongodb-k8s',
-                    'secret-user': (
-                        'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0'
+                    "replset": "mongodb-k8s",
+                    "secret-user": (
+                        "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0"
                     ),
-                    'secret-tls': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog',
+                    "secret-tls": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog",
                 },
                 {
-                    'database': 'myapp',
-                    'endpoints': '10.180.162.5:27017',
-                    'replset': 'mongodb',
-                    'username': 'relation-4',
-                    'password': 'Dy0k2UTfyNt2B13cfe412K7YGs07S4U7',
-                    'uris': (
-                        'mongodb://relation-4:Dy0k2UTfyNt2B13cfe412K7YGs07S4U7@10.180.162.5:27017'
-                        '/myapp?replicaSet=mongodb&authSource=admin'
+                    "database": "myapp",
+                    "endpoints": "10.180.162.5:27017",
+                    "replset": "mongodb",
+                    "username": "relation-4",
+                    "password": "Dy0k2UTfyNt2B13cfe412K7YGs07S4U7",
+                    "uris": (
+                        "mongodb://relation-4:Dy0k2UTfyNt2B13cfe412K7YGs07S4U7@10.180.162.5:27017"
+                        "/myapp?replicaSet=mongodb&authSource=admin"
                     ),
                 },
             ]
@@ -57,168 +57,168 @@ class ProviderAppData(_BareStringDatabag):
     database: str | None = Field(
         None,
         description=(
-            'The database name delivered by the provider. Might not be the same as requested by'
-            ' the requirer.'
+            "The database name delivered by the provider. Might not be the same as requested by"
+            " the requirer."
         ),
-        examples=['myapp'],
-        title='Database name',
+        examples=["myapp"],
+        title="Database name",
     )
 
     endpoints: str | None = Field(
         None,
         description=(
-            'A comma-separated list of hosts that can be used to connect to the database. A'
-            ' config server in a sharded cluster leaves it out.'
+            "A comma-separated list of hosts that can be used to connect to the database. A"
+            " config server in a sharded cluster leaves it out."
         ),
-        examples=['10.180.162.5:27017,10.180.162.6:27017'],
-        title='Database endpoints',
+        examples=["10.180.162.5:27017,10.180.162.6:27017"],
+        title="Database endpoints",
     )
 
     replset: str | None = Field(
         None,
         description=(
-            'The name of the replica set, which is needed to connect to MongoDB when sharding is'
-            ' disabled.'
+            "The name of the replica set, which is needed to connect to MongoDB when sharding is"
+            " disabled."
         ),
-        examples=['rs0'],
-        title='Replica set',
+        examples=["rs0"],
+        title="Replica set",
     )
 
     version: str | None = Field(
         None,
-        description='The version of the database engine.',
-        examples=['8.0.27-18'],
-        title='Version',
+        description="The version of the database engine.",
+        examples=["8.0.27-18"],
+        title="Version",
     )
 
     secret_user: str | None = Field(
         None,
-        alias='secret-user',
+        alias="secret-user",
         description=(
-            'The ID of a Juju secret with the relation user credentials, under the `username`,'
-            ' `password`, and `uris` keys.'
+            "The ID of a Juju secret with the relation user credentials, under the `username`,"
+            " `password`, and `uris` keys."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0'],
-        title='User secret ID',
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0"],
+        title="User secret ID",
     )
 
     secret_tls: str | None = Field(
         None,
-        alias='secret-tls',
+        alias="secret-tls",
         description=(
-            'The ID of a Juju secret with the TLS details, under the `tls` and `tls-ca` keys, when'
-            ' TLS is enabled.'
+            "The ID of a Juju secret with the TLS details, under the `tls` and `tls-ca` keys, when"
+            " TLS is enabled."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog'],
-        title='TLS secret ID',
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog"],
+        title="TLS secret ID",
     )
 
     secret_entity: str | None = Field(
         None,
-        alias='secret-entity',
+        alias="secret-entity",
         description=(
-            'The ID of a Juju secret with the custom entity credentials, under the `entity-name`'
-            ' and `entity-password` keys.'
+            "The ID of a Juju secret with the custom entity credentials, under the `entity-name`"
+            " and `entity-password` keys."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub8fubg2s77p3nip0'],
-        title='Entity secret ID',
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub8fubg2s77p3nip0"],
+        title="Entity secret ID",
     )
 
     secret_extra: str | None = Field(
         None,
-        alias='secret-extra',
+        alias="secret-extra",
         description=(
-            'The ID of a Juju secret with any other fields that the requirer listed in'
-            ' `requested-secrets`.'
+            "The ID of a Juju secret with any other fields that the requirer listed in"
+            " `requested-secrets`."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub9fubg2s77p3nipg'],
-        title='Extra secret ID',
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub9fubg2s77p3nipg"],
+        title="Extra secret ID",
     )
 
     username: str | None = Field(
         None,
         description=(
-            'The username for connecting to the requested database, when it is not in a secret.'
+            "The username for connecting to the requested database, when it is not in a secret."
         ),
-        examples=['relation-14'],
-        title='Database user name',
+        examples=["relation-14"],
+        title="Database user name",
     )
 
     password: str | None = Field(
         None,
         description=(
-            'The password for connecting to the requested database, when it is not in a secret.'
+            "The password for connecting to the requested database, when it is not in a secret."
         ),
-        examples=['Dy0k2UTfyNt2B13cfe412K7YGs07S4U7'],
-        title='Database user password',
+        examples=["Dy0k2UTfyNt2B13cfe412K7YGs07S4U7"],
+        title="Database user password",
     )
 
     uris: str | None = Field(
         None,
         description=(
-            'A connection string in URI format that can be passed to MongoDB client libraries as'
-            ' it is, when it is not in a secret.'
+            "A connection string in URI format that can be passed to MongoDB client libraries as"
+            " it is, when it is not in a secret."
         ),
         examples=[
-            'mongodb://user:pass@host1:27017,host2:27017/myapp?replicaSet=rs0&authSource=admin'
+            "mongodb://user:pass@host1:27017,host2:27017/myapp?replicaSet=rs0&authSource=admin"
         ],
-        title='Database URI',
+        title="Database URI",
     )
 
     tls: str | None = Field(
         None,
         description='Whether TLS is enabled ("True" or "False"), when it is not in a secret.',
-        examples=['True'],
-        title='TLS enabled',
+        examples=["True"],
+        title="TLS enabled",
     )
 
     tls_ca: str | None = Field(
         None,
-        alias='tls-ca',
-        description='The CA chain, in PEM format, when TLS is enabled and it is not in a secret.',
+        alias="tls-ca",
+        description="The CA chain, in PEM format, when TLS is enabled and it is not in a secret.",
         examples=[
-            '-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIUZ...\n-----END CERTIFICATE-----'
+            "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIUZ...\n-----END CERTIFICATE-----"
         ],
-        title='TLS CA chain',
+        title="TLS CA chain",
     )
 
     entity_name: str | None = Field(
         None,
-        alias='entity-name',
-        description='The name of the requested custom entity, when it is not in a secret.',
-        examples=['custom-role'],
-        title='Entity name',
+        alias="entity-name",
+        description="The name of the requested custom entity, when it is not in a secret.",
+        examples=["custom-role"],
+        title="Entity name",
     )
 
     entity_password: str | None = Field(
         None,
-        alias='entity-password',
-        description='The password of the requested custom entity, when it is not in a secret.',
-        examples=['Dy0k2UTfyNt2B13cfe412K7YGs07S4U7'],
-        title='Entity password',
+        alias="entity-password",
+        description="The password of the requested custom entity, when it is not in a secret.",
+        examples=["Dy0k2UTfyNt2B13cfe412K7YGs07S4U7"],
+        title="Entity password",
     )
 
     encryption_secret: str | None = Field(
         None,
-        alias='encryption-secret',
+        alias="encryption-secret",
         description=(
-            'The ID of a Juju secret with an `encryption-key` that the requirer uses to encrypt'
-            ' sensitive fields, in a cross-model relation.'
+            "The ID of a Juju secret with an `encryption-key` that the requirer uses to encrypt"
+            " sensitive fields, in a cross-model relation."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqubafubg2s77p3niq0'],
-        title='Encryption secret ID',
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqubafubg2s77p3niq0"],
+        title="Encryption secret ID",
     )
 
     data: str | None = Field(
         None,
         description=(
             "A JSON copy of the requirer's app data, which the provider keeps to work"
-            ' out what has changed.'
+            " out what has changed."
         ),
         examples=[
             '{"database": "myapp", "requested-secrets": "[\\"username\\", \\"password\\"]"}'
         ],
-        title='Requirer data copy',
+        title="Requirer data copy",
     )
 
 
@@ -241,18 +241,18 @@ class RequirerAppData(_BareStringDatabag):
         strict=True,
         populate_by_name=True,
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'database': 'myappA',
-                    'requested-secrets': _REQUESTED_SECRETS_EXAMPLE,
-                    'provided-secrets': '["mtls-cert"]',
+                    "database": "myappA",
+                    "requested-secrets": _REQUESTED_SECRETS_EXAMPLE,
+                    "provided-secrets": '["mtls-cert"]',
                 },
                 {
-                    'database': 'myapp',
-                    'requested-secrets': _REQUESTED_SECRETS_EXAMPLE,
-                    'provided-secrets': '["mtls-cert"]',
-                    'extra-user-roles': 'admin',
-                    'external-node-connectivity': 'true',
+                    "database": "myapp",
+                    "requested-secrets": _REQUESTED_SECRETS_EXAMPLE,
+                    "provided-secrets": '["mtls-cert"]',
+                    "extra-user-roles": "admin",
+                    "external-node-connectivity": "true",
                 },
             ]
         },
@@ -260,92 +260,92 @@ class RequirerAppData(_BareStringDatabag):
 
     database: str | None = Field(
         None,
-        description='The database name requested by the requirer.',
-        examples=['myapp'],
-        title='Database name',
+        description="The database name requested by the requirer.",
+        examples=["myapp"],
+        title="Database name",
     )
 
     requested_secrets: list[str] | None = Field(
         None,
-        alias='requested-secrets',
+        alias="requested-secrets",
         description=(
-            'The provider fields that should be sent in Juju secrets rather than in the app data.'
-            ' A JSON array on the wire.'
+            "The provider fields that should be sent in Juju secrets rather than in the app data."
+            " A JSON array on the wire."
         ),
-        examples=[['username', 'password', 'tls', 'tls-ca', 'uris']],
-        title='Requested secrets',
+        examples=[["username", "password", "tls", "tls-ca", "uris"]],
+        title="Requested secrets",
     )
 
     provided_secrets: list[str] | None = Field(
         None,
-        alias='provided-secrets',
+        alias="provided-secrets",
         description=(
-            'The requirer fields that the requirer sends in Juju secrets. A JSON array on the'
-            ' wire.'
+            "The requirer fields that the requirer sends in Juju secrets. A JSON array on the"
+            " wire."
         ),
-        examples=[['mtls-cert']],
-        title='Provided secrets',
+        examples=[["mtls-cert"]],
+        title="Provided secrets",
     )
 
     extra_user_roles: str | None = Field(
         None,
-        alias='extra-user-roles',
-        description='A comma-separated list of extra roles for the relation user.',
-        examples=['admin', 'default,admin'],
-        title='Extra user roles',
+        alias="extra-user-roles",
+        description="A comma-separated list of extra roles for the relation user.",
+        examples=["admin", "default,admin"],
+        title="Extra user roles",
     )
 
     extra_group_roles: str | None = Field(
         None,
-        alias='extra-group-roles',
-        description='A comma-separated list of extra roles for the requested group.',
-        examples=['charmed_read'],
-        title='Extra group roles',
+        alias="extra-group-roles",
+        description="A comma-separated list of extra roles for the requested group.",
+        examples=["charmed_read"],
+        title="Extra group roles",
     )
 
     entity_type: str | None = Field(
         None,
-        alias='entity-type',
-        description='The type of custom entity to create instead of a relation user.',
-        examples=['USER', 'GROUP'],
-        title='Entity type',
+        alias="entity-type",
+        description="The type of custom entity to create instead of a relation user.",
+        examples=["USER", "GROUP"],
+        title="Entity type",
     )
 
     entity_permissions: str | None = Field(
         None,
-        alias='entity-permissions',
-        description='A JSON list of permissions to assign to the custom entity.',
+        alias="entity-permissions",
+        description="A JSON list of permissions to assign to the custom entity.",
         examples=[
             '[{"resource_name": "posts", "resource_type": "COLLECTION", "privileges": ["READ"]}]'
         ],
-        title='Entity permissions',
+        title="Entity permissions",
     )
 
     external_node_connectivity: str | None = Field(
         None,
-        alias='external-node-connectivity',
+        alias="external-node-connectivity",
         description=(
             'Whether the requirer connects from outside the provider\'s network ("true" or'
             ' "false"). The provider only restricts where the relation user can connect from'
             ' when this is not "true".'
         ),
-        examples=['true'],
-        title='External node connectivity',
+        examples=["true"],
+        title="External node connectivity",
     )
 
     alias: str | None = Field(
         None,
-        description='The alias that the requirer gave this relation.',
-        examples=['cluster1'],
-        title='Relation alias',
+        description="The alias that the requirer gave this relation.",
+        examples=["cluster1"],
+        title="Relation alias",
     )
 
-    @field_validator('requested_secrets', 'provided_secrets', mode='before')
+    @field_validator("requested_secrets", "provided_secrets", mode="before")
     @classmethod
     def _load_json(cls, value: Any) -> Any:
         return _load_json_list(value)
 
-    @field_serializer('requested_secrets', 'provided_secrets')
+    @field_serializer("requested_secrets", "provided_secrets")
     def _dump_json(self, value: object) -> str | None:
         return None if value is None else json.dumps(value)
 
@@ -357,10 +357,10 @@ class RequirerUnitData(_BareStringDatabag):
         strict=True,
         populate_by_name=True,
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'requested-secrets': _REQUESTED_SECRETS_EXAMPLE,
-                    'provided-secrets': '["mtls-cert"]',
+                    "requested-secrets": _REQUESTED_SECRETS_EXAMPLE,
+                    "provided-secrets": '["mtls-cert"]',
                 },
             ]
         },
@@ -368,33 +368,33 @@ class RequirerUnitData(_BareStringDatabag):
 
     requested_secrets: list[str] | None = Field(
         None,
-        alias='requested-secrets',
-        description='A copy of `requested-secrets` from the app data.',
-        examples=[['username', 'password', 'tls', 'tls-ca', 'uris']],
-        title='Requested secrets',
+        alias="requested-secrets",
+        description="A copy of `requested-secrets` from the app data.",
+        examples=[["username", "password", "tls", "tls-ca", "uris"]],
+        title="Requested secrets",
     )
 
     provided_secrets: list[str] | None = Field(
         None,
-        alias='provided-secrets',
-        description='A copy of `provided-secrets` from the app data.',
-        examples=[['mtls-cert']],
-        title='Provided secrets',
+        alias="provided-secrets",
+        description="A copy of `provided-secrets` from the app data.",
+        examples=[["mtls-cert"]],
+        title="Provided secrets",
     )
 
     alias: str | None = Field(
         None,
-        description='The alias that the requirer gave this relation.',
-        examples=['cluster1'],
-        title='Relation alias',
+        description="The alias that the requirer gave this relation.",
+        examples=["cluster1"],
+        title="Relation alias",
     )
 
-    @field_validator('requested_secrets', 'provided_secrets', mode='before')
+    @field_validator("requested_secrets", "provided_secrets", mode="before")
     @classmethod
     def _load_json(cls, value: Any) -> Any:
         return _load_json_list(value)
 
-    @field_serializer('requested_secrets', 'provided_secrets')
+    @field_serializer("requested_secrets", "provided_secrets")
     def _dump_json(self, value: object) -> str | None:
         return None if value is None else json.dumps(value)
 
