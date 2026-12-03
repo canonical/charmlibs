@@ -164,7 +164,7 @@ Without it, that call doesn't raise an error. Pydantic ignores the unrecognised 
 
 ## Depend on Pydantic and the standard library only
 
-A schema is imported with Pydantic and the standard library available, and nothing else. Keeping it that way is what lets the schema be read on its own, by tooling and by people, and lets a library adopt it as its own databag models without dragging in test dependencies.
+A schema may import only the standard library and Pydantic, along with `pydantic_core` and `typing_extensions`, which Pydantic always installs. CI fails a schema that imports anything else. Keeping it that way is what lets the schema be read on its own, by tooling and by people, and lets a library adopt it as its own databag models without dragging in test dependencies.
 
 (interface-schema-in-library)=
 ## Share the schema with the library

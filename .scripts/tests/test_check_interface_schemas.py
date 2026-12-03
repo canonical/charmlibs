@@ -102,6 +102,25 @@ def check(
             """),
             id='bare-string-codec',
         ),
+        pytest.param(
+            _schema("""
+                import json
+                from collections import abc
+
+                import pydantic
+                import pydantic_core
+                from typing_extensions import TypedDict
+
+                class Receiver(TypedDict):
+                    url: str
+
+                class ProviderAppData(pydantic.BaseModel):
+                    receivers: list[Receiver] = pydantic.Field(
+                        examples=[[{'url': 'http://tempo:4318'}]],
+                    )
+            """),
+            id='allowed-imports',
+        ),
         pytest.param(_schema('ProviderAppData = None'), id='all-empty'),
     ],
 )
@@ -203,8 +222,13 @@ def test_complies(check: Callable[[str], list[str]], source: str):
         ),
         pytest.param(
             _schema('import ops\nProviderAppData = None'),
-            'failed to import: ModuleNotFoundError: import of ops halted',
+            'failed to import: ImportError: imports `ops`, but a schema may only import',
             id='imports-ops',
+        ),
+        pytest.param(
+            _schema('import yaml.representer\nProviderAppData = None'),
+            'failed to import: ImportError: imports `yaml`, but a schema may only import',
+            id='imports-yaml',
         ),
         pytest.param(
             _schema('import interface_tester\nProviderAppData = None'),

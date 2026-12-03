@@ -51,15 +51,17 @@ default. They are needed for interfaces whose databags hold bare strings rather 
 is most of the data-platform family. `ops` does not read these names yet, so callers pass them
 explicitly: `relation.load(ProviderAppData, app, decoder=ProviderAppData.__juju_decoder__)`.
 
-The schema modules are imported with Pydantic and the standard library available, and nothing
-else -- `ops` and the other dependencies of this script are blocked while a schema is imported.
-That is deliberate: a schema is a dependency-light description of a wire format, so that
-anything can read it, and so that a library can adopt it as its own databag model.
+A schema may import only the standard library, Pydantic, and the packages Pydantic always brings
+along (`ALLOWED_IMPORTS`); any other import fails, even of a module this script has already
+loaded, like `ops`. That is deliberate: a schema is a dependency-light description of a wire
+format, so that anything can read it, and so that a library can adopt it as its own databag
+model.
 """
 
 from __future__ import annotations
 
 import argparse
+import builtins
 import dataclasses
 import importlib.util
 import json
@@ -76,6 +78,7 @@ from polyfactory.factories.pydantic_factory import ModelFactory
 
 if typing.TYPE_CHECKING:
     import types
+    from collections.abc import Mapping, Sequence
 
 _REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 _LS = _REPO_ROOT / '.scripts' / 'ls.py'
@@ -86,8 +89,9 @@ MODEL_NAMES = ('ProviderAppData', 'ProviderUnitData', 'RequirerAppData', 'Requir
 LEGACY_NAMES = ('ProviderSchema', 'RequirerSchema')
 #: The optional codec a model may carry, describing how its databag values are encoded.
 CODEC_NAMES = ('__juju_decoder__', '__juju_encoder__')
-#: Top-level packages this script needs but schemas must not, blocked while a schema is imported.
-BLOCKED_IMPORTS = ('ops', 'polyfactory', 'faker')
+#: Top-level packages a schema may import besides the standard library: Pydantic, and the
+#: dependencies it always installs, which a schema may need (`typing_extensions.TypedDict`, say).
+ALLOWED_IMPORTS = frozenset({'pydantic', 'pydantic_core', 'typing_extensions'})
 
 
 def _main() -> int:
@@ -142,7 +146,7 @@ def _check(path: pathlib.Path) -> list[str]:
         module = _import(path)
     except Exception as e:  # Report any import failure rather than crashing.
         hint = ''
-        if isinstance(e, ModuleNotFoundError) and e.name == 'interface_tester':
+        if isinstance(e, ImportError) and e.name == 'interface_tester':
             hint = ' -- schemas must not depend on `pytest-interface-tester`'
         return [f'failed to import: {type(e).__name__}: {e}{hint}']
     problems: list[str] = [
@@ -301,18 +305,31 @@ def _import(path: pathlib.Path) -> types.ModuleType:
     module = importlib.util.module_from_spec(spec)
     # Register before executing, so that dataclasses and Pydantic can resolve the module.
     sys.modules[module_name] = module
-    # A `None` entry in `sys.modules` makes importing that name raise `ImportError`.
-    modules = typing.cast('dict[str, types.ModuleType | None]', sys.modules)
-    blocked = {name: modules.get(name) for name in BLOCKED_IMPORTS}
-    modules.update(dict.fromkeys(BLOCKED_IMPORTS))
+    original_import = builtins.__import__
+
+    def guarded_import(
+        name: str,
+        globals: Mapping[str, object] | None = None,  # noqa: A002 (match `__import__`)
+        locals: Mapping[str, object] | None = None,  # noqa: A002
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> types.ModuleType:
+        # Only check the schema's own imports, not those Pydantic makes on its behalf.
+        if globals is module.__dict__ and level == 0:
+            top_level = name.partition('.')[0]
+            if top_level not in sys.stdlib_module_names and top_level not in ALLOWED_IMPORTS:
+                raise ImportError(
+                    f'imports `{top_level}`, but a schema may only import the standard library '
+                    f'and Pydantic',
+                    name=top_level,
+                )
+        return original_import(name, globals, locals, fromlist, level)
+
+    builtins.__import__ = guarded_import
     try:
         spec.loader.exec_module(module)
     finally:
-        for name, original in blocked.items():
-            if original is None:
-                del modules[name]
-            else:
-                modules[name] = original
+        builtins.__import__ = original_import
     return module
 
 
