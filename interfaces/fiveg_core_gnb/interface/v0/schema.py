@@ -21,14 +21,11 @@ Examples:
         }
 """
 
-from dataclasses import dataclass
-
 from pydantic import BaseModel, Field
 
 
-@dataclass
-class PLMNConfig:
-    """Dataclass representing the configuration for a PLMN."""
+class PLMNConfig(BaseModel):
+    """Model representing the configuration for a PLMN."""
 
     mcc: str = Field(
         description="Mobile Country Code",
@@ -62,9 +59,7 @@ class ProviderAppData(BaseModel):
         ge=1,
         le=16777215,
     )
-    plmns: list[PLMNConfig] = Field(
-        examples=[[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]],
-    )
+    plmns: list[PLMNConfig]
 
 
 class RequirerAppData(BaseModel):
