@@ -495,7 +495,11 @@ class DebianPackage:
                     vals[items[0]] = items[1].strip()
                 else:
                     continue
-
+            # Skip output like:
+            # N: Can't select versions from package 'amavis' as it is purely virtual
+            # N: No packages found
+            if not all(key in vals and vals[key] for key in keys):
+                continue
             epoch, split_version = DebianPackage._get_epoch_from_version(vals['Version'])
             pkg = DebianPackage(
                 name=vals['Package'],
