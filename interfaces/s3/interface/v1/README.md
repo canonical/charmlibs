@@ -18,7 +18,7 @@ Keywords are as in RFC 2119.
 
 ### Requirer
 
-- MUST write `version` (currently `1`) and `requested-secrets` (`["access-key", "secret-key"]`) to its app data from the leader unit when the relation is joined.
+- MUST write `requested-secrets` (`["access-key", "secret-key"]`) to its app data from the leader unit when the relation is created, and `version` (currently `1`) when the relation is joined.
 - MAY write `bucket` and `path` to ask for a specific bucket and path. If the provider has written data without `version` (a provider using `v0`), MUST write `bucket`, using `relation-<relation ID>` if it has no name to ask for.
 - MUST read `access-key` and `secret-key` from the secret in `secret-extra`, or from the provider's app data if it wrote them there.
 - MUST use the bucket and path in the provider's app data, which might not be the ones it asked for.
