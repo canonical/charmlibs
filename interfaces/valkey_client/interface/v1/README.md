@@ -14,11 +14,7 @@ Both charms MUST support Juju secrets: sensitive fields are sent in Juju secrets
 - MUST give that user read and write permissions on the keys and Pub/Sub channels that match the request's `resource`.
 - MUST delete the user and its permissions when the relation is removed.
 - MUST put the user's `username` and `password` in a Juju secret, and write the secret's ID to the response's `secret-user`.
-- MUST write `endpoints`, a comma-separated list of all the read-write endpoints.
-- MUST write `read-only-endpoints`, a comma-separated list of all the read-only endpoints.
-- MUST write `sentinel-endpoints`, a comma-separated list of all the Valkey Sentinel endpoints, if Sentinel is available.
-- MUST write `version`, the installed version of Valkey, in each response.
-- MUST write `mode`, the high availability mode of Valkey (currently always `sentinel`).
+- In each response, MUST write `endpoints` and `read-only-endpoints`, comma-separated lists of all the read-write and read-only endpoints, `sentinel-endpoints`, all the Valkey Sentinel endpoints, if Sentinel is available, `mode`, the high availability mode of Valkey (currently always `sentinel`), and `version`, the installed version of Valkey (not the top-level `version`, which is `v1`).
 - MUST put whether TLS is enabled (`true` or `false`) in `tls`, and the CA certificate of the server in `tls-ca` when it is, in a Juju secret, and write the secret's ID to the response's `secret-tls`.
 - MUST update the responses when the endpoints, TLS details, or version change.
 
