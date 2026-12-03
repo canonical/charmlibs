@@ -361,6 +361,7 @@ class ProviderAppData(_BareStringDatabag):
     )
     requests: list[Response] = Field(
         description="A response for each request that the provider has handled. JSON on the wire.",
+        examples=[json.loads(_PROVIDER_REQUESTS)],
         title="Responses",
     )
     encryption_secret: str | None = Field(
@@ -412,6 +413,7 @@ class RequirerAppData(_BareStringDatabag):
     )
     requests: list[Request] = Field(
         description="The requests, one for each range of keys. JSON on the wire.",
+        examples=[json.loads(_REQUIRER_REQUESTS)],
         title="Requests",
     )
     encryption_secret: str | None = Field(
