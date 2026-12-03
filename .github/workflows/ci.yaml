@@ -43,7 +43,7 @@ jobs:
         id: packages
         env:
           REF_RESULT: ${{ steps.ref.outputs.result }}
-        run: .github/get-changed.py packages $REF_RESULT
+        run: .github/get-changed.py $REF_RESULT
       - name: Collect packages that would be published on merge
         id: publish
         env:
