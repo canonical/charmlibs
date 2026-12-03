@@ -88,8 +88,6 @@ LEGACY_NAMES = ('ProviderSchema', 'RequirerSchema')
 CODEC_NAMES = ('__juju_decoder__', '__juju_encoder__')
 #: Top-level packages this script needs but schemas must not, blocked while a schema is imported.
 BLOCKED_IMPORTS = ('ops', 'polyfactory', 'faker')
-#: Interfaces not checked yet, each waiting on a pending PR. Remove an entry when its PR lands.
-SKIP: dict[str, str] = {}
 
 
 def _main() -> int:
@@ -106,12 +104,8 @@ def _main() -> int:
     if not schemas:
         print('No interfaces with a schema matched.', file=sys.stderr)
         return 1
-    failures = skipped = 0
+    failures = 0
     for name, path in schemas:
-        if name in SKIP:
-            skipped += 1
-            print(f'skip {name} ({SKIP[name]})')
-            continue
         problems = _check(path)
         if problems:
             failures += 1
@@ -120,10 +114,7 @@ def _main() -> int:
                 print(f'       {problem}')
         else:
             print(f'ok   {name}')
-    checked = len(schemas) - skipped
-    print(f'\n{checked - failures}/{checked} interface schemas comply with the format.')
-    if skipped:
-        print(f'{skipped} skipped, see `SKIP` in {pathlib.Path(__file__).name}.')
+    print(f'\n{len(schemas) - failures}/{len(schemas)} interface schemas comply with the format.')
     if failures:
         print('See `.docs/how-to/write-an-interface-schema.md` for the format.')
     return 1 if failures else 0
