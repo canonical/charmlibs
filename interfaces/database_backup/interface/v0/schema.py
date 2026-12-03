@@ -21,7 +21,7 @@ class _BareStringDatabag(BaseModel):
 
 
 class S3StorageConfig(BaseModel):
-    """The S3 storage to use for a job, with the same fields as the s3 v0 provider app data."""
+    """The S3 storage to use for a job, with the connection fields from the s3 v0 provider app data."""
 
     model_config = ConfigDict(populate_by_name=True)
 
