@@ -481,7 +481,7 @@ def interface_schemas(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     return _run(
-        ['.scripts/check-interface-schemas.py', *args.interface],
+        ['.scripts/check_interface_schemas.py', *args.interface],
         check=False,
     )
 
@@ -499,6 +499,8 @@ def _scripts_unit(argv: list[str]) -> int:
     _parser(_scripts_unit).parse_args(argv)
     _run([
         *('uv', 'run', '--with-requirements', TEST_REQUIREMENTS, '--python', '3.12'),
+        # For check_interface_schemas.py.
+        *('--with', 'pydantic', '--with', 'ops[testing]', '--with', 'polyfactory'),
         *('pytest', '--tb=native', '-vv', '.scripts/tests', *(argv or ['-rA'])),
     ])
     return 0
@@ -514,9 +516,9 @@ def _scripts_static(argv: list[str]) -> int:
         '--no-project',
         f'--with-requirements={TEST_REQUIREMENTS}',
         '--with=pyyaml',  # for ls.py
-        '--with=pydantic',  # for check-interface-schemas.py
-        '--with=ops[testing]',  # for check-interface-schemas.py
-        '--with=polyfactory',  # for check-interface-schemas.py
+        '--with=pydantic',  # for check_interface_schemas.py
+        '--with=ops[testing]',  # for check_interface_schemas.py
+        '--with=polyfactory',  # for check_interface_schemas.py
         '--python=3.12',
         'pyright',
     ]
