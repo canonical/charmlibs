@@ -110,7 +110,7 @@ def _main() -> int:
         return 1
     failures = 0
     for name, path in schemas:
-        problems = _check(path)
+        problems = _check(name, path)
         if problems:
             failures += 1
             print(f'FAIL {name} ({path})')
@@ -140,10 +140,10 @@ def _schemas(interfaces: list[str]) -> list[tuple[str, pathlib.Path]]:
     ]
 
 
-def _check(path: pathlib.Path) -> list[str]:
+def _check(interface: str, path: pathlib.Path) -> list[str]:
     """Return a list of format problems with the schema at `path`, empty if it complies."""
     try:
-        module = _import(path)
+        module = _import(interface, path)
     except Exception as e:  # Report any import failure rather than crashing.
         hint = ''
         if isinstance(e, ImportError) and e.name == 'interface_tester':
@@ -294,11 +294,13 @@ def _has_json_marker(annotation: object) -> bool:
     return any(_has_json_marker(arg) for arg in typing.get_args(annotation))
 
 
-def _import(path: pathlib.Path) -> types.ModuleType:
-    """Import the schema at `path` under a unique module name."""
-    # For example, interfaces/tracing/interface/v2/schema.py -> schema_tracing_v2
-    parts = path.relative_to(_REPO_ROOT).parts
-    module_name = f'schema_{parts[1]}_{parts[3]}'.replace('-', '_')
+def _import(interface: str, path: pathlib.Path) -> types.ModuleType:
+    """Import the schema at `path` under a module name unique to `interface`.
+
+    Only the latest version of each interface is checked, so the interface name is enough, and
+    the module name doesn't depend on where the schema lives in the repository.
+    """
+    module_name = f'schema_{interface}'.replace('-', '_')  # For example, schema_vault_kv.
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
         raise ImportError(f'could not load {path} as a Python module')

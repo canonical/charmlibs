@@ -42,18 +42,14 @@ def _schema(models: str) -> str:
 
 
 @pytest.fixture
-def check(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[Callable[[str], list[str]]]:
-    """Return a function that writes a schema in a fake repo and returns its problems."""
-    monkeypatch.setattr(cis, '_REPO_ROOT', tmp_path)
+def check(tmp_path: pathlib.Path) -> Iterator[Callable[[str], list[str]]]:
+    """Return a function that writes a schema to a file and returns its problems."""
     modules_before = set(sys.modules)
 
     def check(source: str) -> list[str]:
-        path = tmp_path / 'interfaces' / 'fake' / 'interface' / 'v0' / 'schema.py'
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path = tmp_path / 'schema.py'
         path.write_text(source)
-        return cis._check(path)
+        return cis._check('fake-interface', path)
 
     yield check
     for name in set(sys.modules) - modules_before:
