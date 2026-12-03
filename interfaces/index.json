@@ -393,7 +393,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/jwt/",
     "summary": "Provide and consume JSON Web Token configuration.",
-    "description": "The `jwt` interface allows charms to provide or require the configuration for validating self-contained JSON Web Tokens (JWTs).\nSelf-contained JWTs include everything needed to validate them, so an API can verify them without making external calls: it takes the key information from the JWT header and passes it to a JWT validation library.\nThe provider charm supplies a Juju secret with the signing keys and the validation settings, and the requirer charm applies them to validate incoming JWTs in its workload.",
+    "description": "The `jwt` interface allows charms to provide or require the configuration for validating self-contained JSON Web Tokens (JWTs).\nSelf-contained JWTs include everything needed to validate them, so an API can verify them without making external calls: it takes the key information from the JWT header and passes it to a JWT validation library.\nThe provider charm supplies the validation settings, and a Juju secret that contains the signing keys, and the requirer charm applies them to validate incoming JWTs in its workload.",
     "tags": [],
     "status": "published"
   },
