@@ -7,7 +7,7 @@ myst:
 (how-to-write-an-interface-schema)=
 # How to write an interface schema
 
-Every interface definition should be accompanied by a `schema.py`, which describes how the serialized relation data on the wire is transformed into meaningful objects.
+Every interface definition should be accompanied by a `schema.py`, which describes how the serialised relation data on the wire is transformed into meaningful objects.
 This document explains how to format the schema.
 To learn how to design the relation data format, read {ref}`design-relation-interfaces`.
 
@@ -17,10 +17,10 @@ A relation has four databags, and a schema must account for every one of them, u
 
 | Name | Databag |
 |------|---------|
-| `ProviderAppData` | The provider's application databag. |
-| `ProviderUnitData` | The provider's unit databag. |
-| `RequirerAppData` | The requirer's application databag. |
-| `RequirerUnitData` | The requirer's unit databag. |
+| `ProviderAppData` | Provider's application |
+| `ProviderUnitData` | Provider's unit |
+| `RequirerAppData` | Requirer's application |
+| `RequirerUnitData` | Requirer's unit |
 
 Any that aren't used by a specific interface must be explicitly set to `None`, like this:
 
@@ -33,7 +33,7 @@ RequirerAppData = None
 RequirerUnitData = None
 ```
 
-Each model that isn't `None` must be a class that can be passed to [`ops.Relation.load`](https://canonical.com/juju/docs/ops/latest/reference/ops-module/#ops.Relation.load) and successfully load all permitted relation data for this interface.
+Each model that isn't `None` must be a class that can be passed to {py:meth}`ops.Relation.load` and successfully load all permitted relation data for this interface.
 `Relation.load` requires Ops 2.23 or later.
 It's common to use a [Pydantic](https://docs.pydantic.dev/) `BaseModel` subclass, but a standard library dataclass works if you want to avoid the dependency.
 
@@ -58,14 +58,15 @@ class ProviderAppData(pydantic.BaseModel):
     )
 ```
 
-The `ProviderAppData` class can then be used to deserialize the relation data:
+The `ProviderAppData` class can then be used to deserialise the relation data:
 
 ```py
 data = event.relation.load(ProviderAppData, event.app)
 ```
 
-Fill in `description` and `examples` on each field.
+If you use Pydantic, fill in `description` and `examples` on each field.
 An example is a value of the field as the model holds it, so `6379` rather than the `'6379'` on the wire, and CI uses it to test the schema.
+Dataclasses have no standard place for descriptions or examples, so CI generates values for their fields from the field types instead.
 
 ## Say how the values are encoded, if it isn't JSON
 
@@ -84,7 +85,7 @@ relation.save(data, self.app, encoder=ProviderAppData.__juju_encoder__)
 
 If all four databags use the same encoder and decoder, you can reduce repetition by defining them on a common base class.
 This base class defines a decoder that passes the databag value through unmodified.
-It does this because its values are string which it 'encodes' by passing them through unmodified as well, other than setting `''` for `None` (which erases the value from the databag).
+The encoder also passes values through unmodified, except that `None` becomes `''`, which erases the value from the databag.
 
 ```py
 class _BareStringDatabag:
@@ -109,7 +110,7 @@ class _BareStringDatabag:
 
 Some databags have mixed encodings, for example using JSON encoding for lists and objects, but writing strings without encoding.
 This can be handled using Pydantic's `field_validator` and `field_serializer` decorators to determine per-field behaviour.
-Decorated methods are called automatically for the appropriate fields when Ops creates or serializes a Pydantic model.
+Decorated methods are called automatically for the appropriate fields when Ops creates or serialises a Pydantic model.
 
 ```py
 import json
@@ -142,7 +143,7 @@ class ProviderAppData(_BareStringDatabag, pydantic.BaseModel):
     @classmethod
     def _load_json(cls, value: Any) -> Any:
         if not isinstance(value, str):
-            return value  # __init__ argument was already deserialized.
+            return value  # __init__ argument was already deserialised.
         return json.loads(value)
 
     @pydantic.field_serializer('requested_secrets')
@@ -155,10 +156,10 @@ class ProviderAppData(_BareStringDatabag, pydantic.BaseModel):
 ```
 
 Pydantic converts a bare string to the field's type when the model is loaded, so a bare-string field can still be an `int`, `bool`, or enum, like `port`.
-Ops only saves strings, so give each such field a serializer that converts it back.
+Ops only saves strings, so give each such field a serialiser that converts it back.
 
 Set `validate_by_name=True` in any model with aliased fields, so that charm code can write `ProviderAppData(requested_secrets=[...])`.
-Without it, that call doesn't raise an error -- Pydantic ignores the unrecognized argument, and the field keeps its default.
+Without it, that call doesn't raise an error. Pydantic ignores the unrecognised argument, and the field keeps its default.
 `validate_by_name` requires Pydantic 2.11 or later, and earlier versions ignore it just as quietly, so declare `pydantic>=2.11` wherever the model is used.
 
 ## Depend on Pydantic and the standard library only

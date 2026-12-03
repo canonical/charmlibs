@@ -40,10 +40,10 @@ rather than a silently empty databag.
 Each model must be a Pydantic `BaseModel` subclass or a dataclass -- the two shapes `ops`
 documents as supported. Each is then exercised with `ops` itself: an instance is saved to a
 databag with `Relation.save`, loaded back with `Relation.load` and saved again, and both saves
-must write the same databag. The
-instance is generated from the field types with `polyfactory`, using a field's `examples` instead
-wherever it has them, including on the fields of nested models. Generated values can't satisfy
-every validator (a pattern on a nested dataclass, say), so a field like that needs examples.
+must write the same databag. The instance is generated from the field types with `polyfactory`,
+using a field's `examples` instead wherever it has them, including on the fields of nested
+models. Generated values can't satisfy every validator (a pattern on a nested dataclass, say), so
+a field like that needs examples.
 
 A model may also carry a `__juju_decoder__`/`__juju_encoder__` pair, describing how this
 interface's databag values are encoded. Omitting them means JSON, which is what `ops` does by
@@ -99,7 +99,7 @@ def _main() -> int:
     parser.add_argument(
         'interface',
         nargs='*',
-        help='Interface names to check, e.g. `tracing`. Defaults to every interface.',
+        help='Interface names to check, for example `tracing`. Defaults to every interface.',
     )
     args = parser.parse_args()
     schemas = _schemas(args.interface)
@@ -299,7 +299,7 @@ def _has_json_marker(annotation: object) -> bool:
 
 def _import(path: pathlib.Path) -> types.ModuleType:
     """Import the schema at `path` under a unique module name."""
-    # e.g. interfaces/tracing/interface/v2/schema.py -> schema_tracing_v2
+    # For example, interfaces/tracing/interface/v2/schema.py -> schema_tracing_v2
     parts = path.relative_to(_REPO_ROOT).parts
     module_name = f'schema_{parts[1]}_{parts[3]}'.replace('-', '_')
     spec = importlib.util.spec_from_file_location(module_name, path)

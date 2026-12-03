@@ -26,6 +26,7 @@ databags
 dataclass
 dataclasses
 DCO
+deserialise
 deserialised
 dev
 Diátaxis
@@ -118,8 +119,7 @@ RSA
 RTD
 rw
 scaffolded
-serializer
-serializers
+serialiser
 stateful
 subclasses
 subdirectories
