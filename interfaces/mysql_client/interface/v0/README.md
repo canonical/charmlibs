@@ -32,6 +32,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - MUST use a different relation endpoint, with the same interface, for each database charm that it needs access to, unless it gives each relation on the endpoint an `alias`. Credentials belong to a relation, so different applications, even of the same charm, get different credentials.
 - MAY write `extra-user-roles`, roles that the provider adds to the relation user. MySQL Router asks for `charmed_router`.
 - MAY write `extra-group-roles`, roles that the provider adds to the requested group.
-- MAY write `entity-type` to ask for a custom entity instead of a relation user, and `entity-permissions` to set that entity's permissions.
+- MAY write `entity-type` to ask for a custom entity instead of a relation user, and `entity-permissions` to set that entity's permissions. None of the MySQL charms create custom entities yet.
+- MAY write `requested-entity-secret`, the ID of a Juju secret, granted to the relation, with the name (under `entity-name`) and optionally the password (under `password`) that it wants for its user. MUST handle the provider not using them.
 - MAY set `external-node-connectivity` to `true` if it connects from outside the provider's network.
 - MUST tolerate the provider ignoring the requested `database` in some cases, and MUST use the database name that the provider writes.
