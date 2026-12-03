@@ -60,4 +60,4 @@ The `filesystem-client` charm's library writes and reads these filesystem types:
 
 - `nfs`: one host, with an optional port, and the exported path. The optional `version` option is the NFS version to mount with, which the `filesystem-client` charm passes as the `vers` mount option.
 - `cephfs`: the Ceph user in `userinfo`, the monitor hosts, and the path within the filesystem. The `fsid` option is the cluster identifier, `name` is the filesystem name, and `auth` is either the ID of a Juju secret (`secret://<model-uuid>/<ID>`, percent-encoded) that has the Cephx key in its `key` field, or `plain:<key>` for providers that cannot create secrets. The `auth-rev` option is the revision of the secret, so that the `endpoint` changes when the key changes.
-- `lustre`: the MGS NIDs as the hosts, and the `fs-name` option for the filesystem name. There's no path.
+- `lustre`: the MGS NIDs as the hosts, and the `fs-name` option for the filesystem name. The path is always `/`.
