@@ -24,7 +24,7 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 
 ### Requirer
 
-- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
+- When Juju secrets are available, MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
 - MUST write the name of the index it wants in `index`.
 - MUST manage its own index, including creating and removing it. The `index` field is there so that the provider can give the relation user the right permissions on it.
 - MUST use a different relation, with the same interface, for each index that it needs access to.

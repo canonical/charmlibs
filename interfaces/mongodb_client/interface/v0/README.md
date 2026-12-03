@@ -26,9 +26,9 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 
 ### Requirer
 
-- MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
+- When Juju secrets are available, MUST write `requested-secrets`, a JSON array of the names of the fields that the provider should put in Juju secrets rather than in the app data. The names MUST be valid Juju secret keys (alphanumeric characters and dashes), and MUST include `username` and `password` (and `tls-ca` when TLS is enabled).
 - MUST write the name of the database it wants in `database`.
-- MUST use a different relation endpoint, with the same interface, for each database charm that it needs access to. Credentials belong to a relation, so different applications, even of the same charm, get different credentials.
+- MUST use a different relation endpoint, with the same interface, for each database charm that it needs access to, unless it gives each relation on the endpoint an `alias`. Credentials belong to a relation, so different applications, even of the same charm, get different credentials.
 - MAY write `extra-user-roles` (for example, `admin`), roles that the provider adds to the relation user.
 - MAY write `extra-group-roles`, roles that the provider adds to the requested group.
 - MAY write `entity-type` to ask for a custom entity instead of a relation user, and `entity-permissions` to set that entity's permissions.
