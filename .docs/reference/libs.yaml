@@ -1718,7 +1718,7 @@ interfaces:
   tags:
   - networking
 - name: charms.smtp_integrator.smtp
-  status: ''
+  status: legacy
   url: https://charmhub.io/smtp-integrator/libraries/smtp
   docs: ''
   src: https://github.com/canonical/smtp-integrator-operator
@@ -1726,7 +1726,19 @@ interfaces:
   rel_name: smtp
   rel_url_charmhub: https://charmhub.io/integrations/smtp
   rel_url_schema: https://github.com/canonical/charm-relation-interfaces/tree/main/interfaces/smtp/v0
-  description: ''
+  description: Deprecated in favour of ``charmlibs.interfaces.smtp``.
+  tags:
+  - operations
+- name: charmlibs.interfaces.smtp
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-smtp
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/smtp
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/smtp
+  kind: PyPI
+  rel_name: smtp
+  rel_url_charmhub: https://charmhub.io/integrations/smtp
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/smtp/interface/v0
+  description: Library to manage the integration with the SMTP Integrator charm.
   tags:
   - operations
 - name: charms.tempo_coordinator_k8s.tempo_api
@@ -1828,16 +1840,29 @@ interfaces:
   tags:
   - ingress
   - networking
+- name: charmlibs.interfaces.vault_kv
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-vault-kv
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/vault-kv
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/vault-kv
+  kind: PyPI
+  rel_name: vault-kv
+  rel_url_charmhub: https://charmhub.io/integrations/vault-kv
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/vault-kv/interface/v0
+  description: Manage the Vault Key-Value integration and credentials.
+  tags:
+  - security
 - name: charms.vault_k8s.vault_kv
-  status: ''
+  status: legacy
   url: https://charmhub.io/vault-k8s/libraries/vault_kv
   docs: ''
   src: https://github.com/canonical/vault-k8s-operator
   kind: Charmhub
   rel_name: vault-kv
   rel_url_charmhub: https://charmhub.io/integrations/vault-kv
-  rel_url_schema: https://github.com/canonical/charm-relation-interfaces/tree/main/interfaces/vault_kv/v0
-  description: ''
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/vault-kv/interface/v0
+  description: Manage the Vault Key-Value integration and credentials. Deprecated in favor of
+    ``charmlibs.interfaces.vault_kv``.
   tags:
   - security
 - name: litmus-libs

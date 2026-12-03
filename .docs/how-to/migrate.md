@@ -5,10 +5,7 @@ This guide will walk you through migrating an existing Charmhub-hosted library t
 
 ```{tip}
 This guide is for library authors.
-If you're a library user trying to figure out how to switch to the `charmlibs` version of a library, all you need to do is:
-1. Delete your vendored copy of the Charmhub-hosted library, remove any references to it in your `charmcraft.yaml`, and remove any transitive dependencies you added.
-2. Add the library to your charm as a regular Python dependency (with the appropriate version constraints).
-3. Update any imports to refer to the new library -- the library's reference docs should explain this.
+If you're a charm author looking to switch your charm from a Charmhub-hosted library to its `charmlibs` replacement, see {ref}`how-to-migrate-charm` instead.
 ```
 
 ## Get started
@@ -200,7 +197,8 @@ Check how you're doing by running:
 just lint <library path>
 ```
 
-Consider running `just format` to handle any automatically fixable errors.
+Consider running `just format --format-only` to fix the formatting first.
+Then run `just format` to also fix any `ruff check` errors that can be fixed automatically.
 
 You can also check if your docstrings are compatible with the format that Sphinx expects when building the reference docs.
 From anywhere in the repo, run `just docs`.
@@ -214,7 +212,9 @@ just docs html <library path>
 ```{admonition} Commit as you go
 :class: tip
 
-Linting and formatting touch a lot of lines but rarely need careful review, so they're worth keeping in a commit of their own.
+Linting and formatting touch a lot of lines but rarely need careful review, so they're worth keeping in commits of their own.
+Commit the `just format --format-only` changes first, because they only change formatting and are quick to review.
+Then commit the `just format` changes separately, because `ruff check --fix` can occasionally change behaviour.
 Include any `pyproject.toml` config changes or lint ignores.
 ```
 
