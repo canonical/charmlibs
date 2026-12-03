@@ -57,6 +57,14 @@ class ProviderAppData(_BareStringDatabag):
                     "password": "Dy0k2UTfyNt2B13cfe412K7YGs07S4U7",
                     "data": '{"plugin-url": "NOT-REQUIRED"}',
                 },
+                {
+                    "endpoints": "https://10.1.1.100:8083",
+                    "username": "relation-4",
+                    "password": "Dy0k2UTfyNt2B13cfe412K7YGs07S4U7",
+                    "tls": "enabled",
+                    "tls-ca": "-----BEGIN CERTIFICATE-----\nMIIC...\n-----END CERTIFICATE-----",
+                    "data": '{"plugin-url": "http://10.1.1.200:8080/route/to/plugin"}',
+                },
             ]
         },
     )
@@ -103,12 +111,35 @@ class ProviderAppData(_BareStringDatabag):
         title="Credentials secret ID",
     )
 
+    tls: str | None = Field(
+        default=None,
+        description=(
+            "Whether the REST endpoints use TLS: `enabled` or `disabled`. Kafka Connect only"
+            " writes it after its REST endpoints change. In the `secret-tls` secret instead"
+            " when the requirer lists it in `requested-secrets`."
+        ),
+        examples=["enabled", "disabled"],
+        title="TLS",
+    )
+
+    tls_ca: str | None = Field(
+        default=None,
+        alias="tls-ca",
+        description=(
+            "The CA certificate chain for the REST endpoints, as PEM, or `disabled` when TLS"
+            " is disabled. Kafka Connect only writes it after its REST endpoints change. In the"
+            " `secret-tls` secret instead when the requirer lists it in `requested-secrets`."
+        ),
+        examples=["-----BEGIN CERTIFICATE-----\nMIIC...\n-----END CERTIFICATE-----"],
+        title="TLS CA",
+    )
+
     secret_tls: str | None = Field(
         default=None,
         alias="secret-tls",
         description=(
-            "The ID of a Juju secret with the `tls-ca` key, holding the CA chain for the REST"
-            " endpoints, when they use HTTPS. Absent when TLS is disabled."
+            "The ID of a Juju secret with the `tls` and `tls-ca` keys, when the requirer lists"
+            " them in `requested-secrets`."
         ),
         examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog"],
         title="TLS secret ID",
