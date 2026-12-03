@@ -17,5 +17,5 @@ Keywords are as in RFC 2119.
 ### Requirer
 
 - MUST write `plugin-url` to its app data from the leader unit: either the URL of a single tarball with all the plugin files, which MUST be reachable from the provider, or `NOT-REQUIRED` if it doesn't need a plugin.
-- SHOULD list `username`, `password`, and `tls-ca` in `requested-secrets`.
+- SHOULD list `username`, `password`, `tls`, and `tls-ca` in `requested-secrets`.
 - MUST manage the lifecycle of its own connectors and tasks through the Kafka Connect REST endpoints, using the credentials from the provider.
