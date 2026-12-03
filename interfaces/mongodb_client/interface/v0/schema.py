@@ -54,7 +54,8 @@ class ProviderAppData(_BareStringDatabag):
         },
     )
 
-    database: str = Field(
+    database: str | None = Field(
+        None,
         description=(
             'The database name delivered by the provider. Might not be the same as requested by'
             ' the requirer.'
@@ -257,13 +258,15 @@ class RequirerAppData(_BareStringDatabag):
         },
     )
 
-    database: str = Field(
+    database: str | None = Field(
+        None,
         description='The database name requested by the requirer.',
         examples=['myapp'],
         title='Database name',
     )
 
-    requested_secrets: list[str] = Field(
+    requested_secrets: list[str] | None = Field(
+        None,
         alias='requested-secrets',
         description=(
             'The provider fields that should be sent in Juju secrets rather than in the app data.'

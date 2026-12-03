@@ -46,7 +46,8 @@ class ProviderAppData(_BareStringDatabag):
         },
     )
 
-    index: str = Field(
+    index: str | None = Field(
+        None,
         description=(
             'The index that has been made available to the relation user. Usually the index that'
             ' the requirer asked for in its `index` field.'
@@ -211,13 +212,15 @@ class RequirerAppData(_BareStringDatabag):
         },
     )
 
-    index: str = Field(
+    index: str | None = Field(
+        None,
         description='The index name requested by the requirer.',
         examples=['myindex'],
         title='Index name',
     )
 
-    requested_secrets: list[str] = Field(
+    requested_secrets: list[str] | None = Field(
+        None,
         alias='requested-secrets',
         description=(
             'The provider fields that should be sent in Juju secrets rather than in the app data.'
