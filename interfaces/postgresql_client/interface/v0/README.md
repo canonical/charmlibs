@@ -39,5 +39,5 @@ If both sides support Juju secrets, sensitive fields are sent in Juju secrets ra
 - MAY write `requested-entity-secret`, the ID of a Juju secret, granted to the relation, with the name (under `entity-name`) and optionally the password (under `password`) that it wants for its user. MUST handle the provider not using them.
 - MAY write `prefix-matching` when it asks for a prefix. The PostgreSQL charms only support `all`.
 - MAY set `external-node-connectivity` to `true` if it connects from outside its own host.
-- MUST tolerate the provider ignoring the requested `database` in some cases, and MUST use the database name that the provider writes.
+- MUST tolerate the provider ignoring the requested `database` in some cases, and MUST use the database name that the provider writes (or, for a prefix, the names in `prefix-databases`).
 - When the provider sets `subordinated` to `true`, MUST NOT use the relation until the provider unit's `state` is `ready`.
