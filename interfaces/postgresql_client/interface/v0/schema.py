@@ -106,12 +106,14 @@ class ProviderAppData(_BareStringDatabag):
         None,
         description=(
             "The address of the primary, as `host:port`, which can be used for read/write"
-            " queries. PgBouncer on machines writes the path of its Unix socket directory as the"
-            " host unless the requirer sets `external-node-connectivity`."
+            " queries. PgBouncer on machines writes `localhost` as the host unless the requirer"
+            " sets `external-node-connectivity`, or the path of its Unix socket directory if its"
+            " `local_connection_type` is `uds`."
         ),
         examples=[
             "postgresql-k8s-primary.dev.svc.cluster.local:5432",
             "10.180.162.5:5432",
+            "localhost:6432",
             "/var/snap/charmed-pgbouncer/current/run/pgbouncer/pgbouncer/instance_0:6432",
         ],
         title="Database endpoints",
