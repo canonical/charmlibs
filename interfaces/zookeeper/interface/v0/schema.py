@@ -118,7 +118,8 @@ class ProviderAppData(_BareStringDatabag):
         description=(
             "The ZooKeeper connection string: the server addresses followed by the zNode. Only"
             " in the app data when the requirer doesn't list it in `requested-secrets`;"
-            " otherwise it's in the `secret-user` secret."
+            " otherwise it's in the `secret-user` secret. Kept for older requirers. Newer"
+            " requirers use `endpoints` and `database`."
         ),
         examples=["10.141.78.133:2181,10.141.78.50:2181,10.141.78.45:2181/myappB"],
         title="URIs",
@@ -251,8 +252,9 @@ class RequirerAppData(_BareStringDatabag):
         alias="extra-user-roles",
         description=(
             "The ZooKeeper ACL permissions that the requirer wants on its zNode, as a string of"
-            " `c` (create), `d` (delete), `r` (read), `w` (write), and `a` (admin). The"
-            " provider grants `cdrwa` if this isn't set."
+            " `c` (create), `d` (delete), `r` (read), `w` (write), and `a` (admin). If this"
+            " isn't set, the provider reads the older `chroot-acl`, and grants `cdrwa` if"
+            " neither is set."
         ),
         examples=["cdrwa"],
         title="User roles",
