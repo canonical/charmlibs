@@ -257,7 +257,8 @@ class ProviderAppData(_BareStringDatabag):
         None,
         description=(
             "A JSON copy of the requirer's app data, which the library keeps to work"
-            " out what has changed. A JSON object on the wire."
+            " out what has changed. The requirer library also reads it, to check whether it"
+            " asked for a custom entity (`entity-type`). A JSON object on the wire."
         ),
         examples=[{"database": "myapp", "requested-secrets": '["username", "password"]'}],
         title="Requirer data copy",
