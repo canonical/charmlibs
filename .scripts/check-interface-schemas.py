@@ -89,16 +89,7 @@ CODEC_NAMES = ('__juju_decoder__', '__juju_encoder__')
 #: Top-level packages this script needs but schemas must not, blocked while a schema is imported.
 BLOCKED_IMPORTS = ('ops', 'polyfactory', 'faker')
 #: Interfaces not checked yet, each waiting on a pending PR. Remove an entry when its PR lands.
-SKIP = {
-    'azure_service_principal': 'pending #661',
-    'azure_storage': 'pending #661',
-    's3': 'pending #661',
-    'postgresql_client': 'pending #671',
-    'cos_agent': 'pending #746',
-    'dns_record': 'pending #745',
-    'openfga': 'pending #744',
-    'kratos_external_idp': 'pending #742',
-}
+SKIP: dict[str, str] = {}
 
 
 def _main() -> int:
