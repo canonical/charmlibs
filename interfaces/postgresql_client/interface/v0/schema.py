@@ -253,6 +253,18 @@ class ProviderAppData(_BareStringDatabag):
         title="TLS CA chain",
     )
 
+    encryption_secret: str | None = Field(
+        None,
+        alias="encryption-secret",
+        description=(
+            "The ID of a Juju secret with an `encryption-key` that the requirer uses to encrypt"
+            " sensitive fields, in a cross-model relation. Newer versions of the library write"
+            " it. The PostgreSQL and PgBouncer charms don't use one of those yet."
+        ),
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqubcfubg2s77p3nir0"],
+        title="Encryption secret ID",
+    )
+
     data: dict[str, str] | None = Field(
         None,
         description=(
