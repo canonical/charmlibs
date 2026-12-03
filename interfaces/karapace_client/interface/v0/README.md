@@ -22,6 +22,6 @@ Keywords are as in RFC 2119.
 - MUST write `subject` to its app data from the leader unit.
 - MAY write `extra-user-roles`, as either `admin` or `user`.
 - MAY write `extra-group-roles`, `entity-type`, and `entity-permissions`.
-- MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has responded.
+- MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has seen them.
 - SHOULD list `username`, `password`, and `tls` in `requested-secrets`.
 - SHOULD treat the relation as not ready until the endpoints and credentials are all available, and then use them to configure its Karapace clients.

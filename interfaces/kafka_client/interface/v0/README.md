@@ -25,7 +25,7 @@ Keywords are as in RFC 2119.
 - MUST write `topic` to its app data from the leader unit.
 - SHOULD write `extra-user-roles`, with the roles that it needs.
 - MAY write `consumer-group-prefix`, `extra-group-roles`, `entity-type`, and `entity-permissions`.
-- MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has responded.
+- MUST NOT change `entity-type`, `extra-user-roles`, or `extra-group-roles` once the provider has seen them.
 - SHOULD list `username`, `password`, `tls`, and `tls-ca` in `requested-secrets`.
 - MUST use the topic in the provider's app data, which might not be the one it asked for.
 - SHOULD treat the relation as not ready until the endpoints and credentials are all available.
