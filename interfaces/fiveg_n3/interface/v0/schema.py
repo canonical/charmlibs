@@ -11,14 +11,11 @@ Examples:
         app:  <empty>
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class ProviderAppData(BaseModel):
-    upf_ip_address: str = Field(
-        description="IP address of the UPF's N3 interface",
-        examples=["192.168.252.3"],
-    )
+    upf_ip_address: str
 
 
 ProviderUnitData = None

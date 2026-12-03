@@ -63,7 +63,6 @@ class ProviderAppData(BaseModel):
         le=16777215,
     )
     plmns: list[PLMNConfig] = Field(
-        description="PLMNs served by the core network",
         examples=[[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]],
     )
 
