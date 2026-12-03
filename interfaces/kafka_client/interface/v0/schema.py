@@ -421,7 +421,7 @@ class RequirerAppData(_BareStringDatabag):
             valid = {role.value for role in ExtraUserRole}
             for role in value.split(","):
                 if role.strip() not in valid:
-                    raise ValueError(f"Role {role} is not valid.")
+                    raise ValueError(f"Role {role.strip()!r} is not valid.")
         return value
 
     @field_validator("requested_secrets", "provided_secrets", mode="before")
