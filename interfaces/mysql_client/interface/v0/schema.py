@@ -20,6 +20,16 @@ class _BareStringDatabag(BaseModel):
         return "" if value is None else value
 
 
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
+
+
+def _dump_json(value: object) -> str | None:
+    return None if value is None else json.dumps(value)
+
+
 class ProviderAppData(_BareStringDatabag):
     """The provider's app data."""
 
@@ -243,23 +253,24 @@ class ProviderAppData(_BareStringDatabag):
         title="Encryption secret ID",
     )
 
-    data: str | None = Field(
+    data: dict[str, str] | None = Field(
         None,
         description=(
-            "A JSON copy of the requirer's app data, which the provider keeps to work"
-            " out what has changed."
+            "A copy of the requirer's app data, which the provider keeps to work out what has"
+            " changed. A JSON object on the wire."
         ),
-        examples=[
-            '{"database": "myapp", "requested-secrets": "[\\"username\\", \\"password\\"]"}'
-        ],
+        examples=[{"database": "myapp", "requested-secrets": '["username", "password"]'}],
         title="Requirer data copy",
     )
 
+    @field_validator("data", mode="before")
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
 
-def _load_json_list(value: Any) -> Any:
-    if not isinstance(value, str):
-        return value  # __init__ argument was already deserialized.
-    return json.loads(value)
+    @field_serializer("data")
+    def _dump_json(self, value: object) -> str | None:
+        return _dump_json(value)
 
 
 _REQUESTED_SECRETS_EXAMPLE = (
@@ -393,11 +404,11 @@ class RequirerAppData(_BareStringDatabag):
     @field_validator("requested_secrets", "provided_secrets", mode="before")
     @classmethod
     def _load_json(cls, value: Any) -> Any:
-        return _load_json_list(value)
+        return _load_json(value)
 
     @field_serializer("requested_secrets", "provided_secrets")
     def _dump_json(self, value: object) -> str | None:
-        return None if value is None else json.dumps(value)
+        return _dump_json(value)
 
 
 class RequirerUnitData(_BareStringDatabag):
@@ -443,24 +454,24 @@ class RequirerUnitData(_BareStringDatabag):
         title="Relation alias",
     )
 
-    data: str | None = Field(
+    data: dict[str, str] | None = Field(
         None,
         description=(
-            "A JSON copy of the provider's app data, which the library keeps to work"
-            " out what has changed."
+            "A copy of the provider's app data, which the library keeps to work out what has"
+            " changed. A JSON object on the wire."
         ),
-        examples=['{"database": "myapp", "endpoints": "10.180.162.5:3306"}'],
+        examples=[{"database": "myapp", "endpoints": "10.180.162.5:3306"}],
         title="Provider data copy",
     )
 
-    @field_validator("requested_secrets", "provided_secrets", mode="before")
+    @field_validator("requested_secrets", "provided_secrets", "data", mode="before")
     @classmethod
     def _load_json(cls, value: Any) -> Any:
-        return _load_json_list(value)
+        return _load_json(value)
 
-    @field_serializer("requested_secrets", "provided_secrets")
+    @field_serializer("requested_secrets", "provided_secrets", "data")
     def _dump_json(self, value: object) -> str | None:
-        return None if value is None else json.dumps(value)
+        return _dump_json(value)
 
 
 ProviderUnitData = None
