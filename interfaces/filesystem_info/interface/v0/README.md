@@ -32,8 +32,8 @@ value = 1*( unreserved / ":" / "/" / "?" / "#" / "[" / "]" / "@" / "!" / "$"
       / "'" / "(" / ")" / "*" / "+" / "," / ";" )
 options = key "=" value ["&" options]
 
-host-port = host [":" port]
-hosts = host-port ["," hosts]
+host-port = host ["%3A" port]
+hosts = host-port [("%2C" / ",") hosts]
 authority = [userinfo "@"] "(" hosts ")"
 
 endpoint = scheme "://" authority path-absolute ["?" options]
@@ -45,14 +45,14 @@ Additionally, the `endpoint` MUST meet these requirements:
 
 - The `scheme` component MUST identify the type of filesystem that needs to be mounted by the client, for example `nfs`, `cephfs`, or `lustre`.
 - The `userinfo` component MAY contain a user for authentication purposes, but it MUST NOT contain any password required to authenticate against the filesystem. In other words, the `user:password` syntax is not allowed.
-- The `hosts` component MUST contain the host or list of hosts encompassing the server. The characters `(` and `)` MUST encompass the list, and the character `,` MUST delimit each host IP address or domain name. If only a single host is required, the host MUST still be encompassed by `(` and `)`.
+- The `hosts` component MUST contain the host or list of hosts encompassing the server. The characters `(` and `)` MUST encompass the list, and `%2C` or `,` MUST delimit each host IP address or domain name. If only a single host is required, the host MUST still be encompassed by `(` and `)`.
 - The `path-absolute` component MAY be the exported path of the filesystem.
 - The `options` component MAY contain any other data required for the specific filesystem type, including but not limited to:
   - A password to authenticate a user (as a Juju secret).
   - A cluster identifier.
   - A filesystem identifier.
 - Since each filesystem type will require different data for its `options` component, and it is unknown if more data will be required in the future, the `scheme` component MAY be used to version different data formats for the same filesystem type, which will not introduce any breaking changes.
-- Any reserved character in the URI according to RFC 3986 MUST be percent-encoded, for example `!` becomes `%21` and `#` becomes `%23`. Inside `hosts`, this includes the `:` before a port, which is written as `%3A`. The `filesystem-client` charm's library also writes the `,` between hosts as `%2C`, and reads it either way.
+- Any reserved character in the URI according to RFC 3986 MUST be percent-encoded, for example `!` becomes `%21` and `#` becomes `%23`. Inside `hosts`, the grammar shows how the `:` before a port and the `,` between hosts are written. The `filesystem-client` charm's library writes `%2C` between hosts, and reads either form.
 
 ## Filesystem types
 
