@@ -1,7 +1,7 @@
 name: s3
 version: 0
 status: published
-lib: charms.data_platform_libs.s3
+lib: object-storage-charmlib
 summary: Access S3-compatible object storage providers.
 description: |
   The `s3` interface allows charms to access S3-compatible object storage, such as AWS S3, MinIO, Ceph, or Rook, with bucket-specific credentials and connection details.
