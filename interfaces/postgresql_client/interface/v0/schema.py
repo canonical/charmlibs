@@ -468,7 +468,10 @@ class RequirerUnitData(_BareStringDatabag):
     requested_secrets: list[str] | None = Field(
         None,
         alias="requested-secrets",
-        description="A copy of `requested-secrets` from the app data. A JSON array on the wire.",
+        description=(
+            "A copy of `requested-secrets` from the app data. Only the leader unit writes it. A"
+            " JSON array on the wire."
+        ),
         examples=[_ALL_REQUESTED_SECRETS],
         title="Requested secrets",
     )
@@ -476,14 +479,17 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         None,
         alias="provided-secrets",
-        description="A copy of `provided-secrets` from the app data. A JSON array on the wire.",
+        description=(
+            "A copy of `provided-secrets` from the app data. Only the leader unit writes it. A"
+            " JSON array on the wire."
+        ),
         examples=[["mtls-cert"]],
         title="Provided secrets",
     )
 
     alias: str | None = Field(
         None,
-        description="The alias that the requirer gave this relation.",
+        description="The alias that the requirer gave this relation. Each unit writes its own.",
         examples=["cluster1"],
         title="Relation alias",
     )
@@ -492,7 +498,7 @@ class RequirerUnitData(_BareStringDatabag):
         None,
         description=(
             "A JSON copy of the provider's app data, which the library keeps to work"
-            " out what has changed. A JSON object on the wire."
+            " out what has changed. Each unit writes its own. A JSON object on the wire."
         ),
         examples=[{"database": "myapp", "endpoints": "10.180.162.5:5432"}],
         title="Provider data copy",
