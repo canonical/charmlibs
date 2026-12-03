@@ -77,7 +77,8 @@ class ProviderAppData(_BareStringDatabag):
         title='Database name',
     )
 
-    endpoints: str = Field(
+    endpoints: str | None = Field(
+        None,
         description=(
             'The address of the primary, which can be used for read/write queries. This is'
             ' `host:port`, except that MySQL Router on machines writes a `file://` URL for a Unix'
@@ -294,13 +295,15 @@ class RequirerAppData(_BareStringDatabag):
         },
     )
 
-    database: str = Field(
+    database: str | None = Field(
+        None,
         description='The database name requested by the requirer.',
         examples=['myapp'],
         title='Database name',
     )
 
-    requested_secrets: list[str] = Field(
+    requested_secrets: list[str] | None = Field(
+        None,
         alias='requested-secrets',
         description=(
             'The provider fields that should be sent in Juju secrets rather than in the app data.'
