@@ -282,6 +282,8 @@ def _has_json_marker(annotation: object) -> bool:
     receives an already-decoded value and rejects it, and it cannot be constructed from a real
     value in order to be saved. Annotate the decoded type instead.
     """
+    if annotation is pydantic.Json:  # Bare, rather than subscripted like `Json[list[int]]`.
+        return True
     cls = type(annotation)
     if cls.__module__.startswith('pydantic') and cls.__name__ == 'Json':
         return True

@@ -171,6 +171,27 @@ def test_complies(check: Callable[[str], list[str]], source: str):
             id='json-optional',
         ),
         pytest.param(
+            _schema("""
+                import pydantic
+
+                class ProviderAppData(pydantic.BaseModel):
+                    data: pydantic.Json
+            """),
+            '`ProviderAppData.data` is annotated with `pydantic.Json`',
+            id='json-bare',
+        ),
+        pytest.param(
+            _schema("""
+                import typing
+                import pydantic
+
+                class ProviderAppData(pydantic.BaseModel):
+                    data: typing.Annotated[dict[str, int], pydantic.Json]
+            """),
+            '`ProviderAppData.data` is annotated with `pydantic.Json`',
+            id='json-bare-annotated',
+        ),
+        pytest.param(
             _schema('ProviderAppData = 42'),
             '`ProviderAppData` is int, not a class',
             id='not-a-class',
