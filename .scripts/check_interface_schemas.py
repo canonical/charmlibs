@@ -104,7 +104,11 @@ def _main() -> int:
         help='Interface names to check, for example `tracing`. Defaults to every interface.',
     )
     args = parser.parse_args()
-    schemas = _schemas(args.interface)
+    try:
+        schemas = _schemas(args.interface)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
     if not schemas:
         print('No interfaces with a schema matched.', file=sys.stderr)
         return 1
@@ -129,15 +133,21 @@ def _schemas(interfaces: list[str]) -> list[tuple[str, pathlib.Path]]:
 
     Interfaces without a schema are skipped. `ls.py` resolves the latest version for us, so this
     keeps working when the versioned interface directories are flattened.
+
+    Raises:
+        ValueError: if any of `interfaces` isn't the name of an interface with a schema.
     """
     cmd = [str(_LS), 'interfaces', '--output', 'name', '--output', 'schema_path']
     entries = json.loads(subprocess.check_output(cmd, text=True, cwd=_REPO_ROOT))
-    wanted = set(interfaces)
-    return [
-        (entry['name'], _REPO_ROOT / entry['schema_path'])
+    schemas = {
+        entry['name']: _REPO_ROOT / entry['schema_path']
         for entry in entries
-        if entry['schema_path'] and (not wanted or entry['name'] in wanted)
-    ]
+        if entry['schema_path']
+    }
+    if unknown := [name for name in interfaces if name not in schemas]:
+        joined = ', '.join(f'`{name}`' for name in unknown)
+        raise ValueError(f'No interface with a schema is named {joined}.')
+    return [(name, path) for name, path in schemas.items() if not interfaces or name in interfaces]
 
 
 def _check(interface: str, path: pathlib.Path) -> list[str]:

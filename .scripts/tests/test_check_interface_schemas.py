@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import textwrap
 import typing
@@ -277,3 +278,33 @@ def test_complies(check: Callable[[str], list[str]], source: str):
 def test_problem(check: Callable[[str], list[str]], source: str, expected: str):
     problems = check(source)
     assert any(expected in problem for problem in problems), problems
+
+
+@pytest.fixture
+def fake_ls(monkeypatch: pytest.MonkeyPatch):
+    """Make `ls.py` list `tracing` and `vault-kv` with schemas, and `no-schema` without."""
+    entries = [
+        {'name': 'no-schema', 'schema_path': ''},
+        {'name': 'tracing', 'schema_path': 'tracing.py'},
+        {'name': 'vault-kv', 'schema_path': 'vault-kv.py'},
+    ]
+
+    def check_output(*args: object, **kwargs: object) -> str:
+        return json.dumps(entries)
+
+    monkeypatch.setattr(cis.subprocess, 'check_output', check_output)
+
+
+@pytest.mark.usefixtures('fake_ls')
+@pytest.mark.parametrize(
+    ('interfaces', 'expected'),
+    [([], ['tracing', 'vault-kv']), (['vault-kv'], ['vault-kv'])],
+)
+def test_schemas(interfaces: list[str], expected: list[str]):
+    assert [name for name, _ in cis._schemas(interfaces)] == expected
+
+
+@pytest.mark.usefixtures('fake_ls')
+def test_schemas_unknown():
+    with pytest.raises(ValueError, match=r'named `tracng`, `no-schema`\.'):
+        cis._schemas(['tracing', 'tracng', 'no-schema'])
