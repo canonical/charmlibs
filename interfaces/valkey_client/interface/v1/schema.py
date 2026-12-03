@@ -150,8 +150,10 @@ class Request(BaseModel):
     entity_password: str | None = Field(
         None,
         alias='entity-password',
-        description='The encrypted password of the requested entity, in a cross-model relation.',
-        examples=['gAAAAABpZW50aXR5LXBhc3N3b3Jk'],
+        description=(
+            "Always `null`. The library adds the key, but sends the requested entity's password"
+            ' in `password`.'
+        ),
         title='Entity password',
     )
     password: str | None = Field(
