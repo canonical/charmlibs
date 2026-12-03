@@ -3,7 +3,14 @@
 import json
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 
 class _BareStringDatabag(BaseModel):
@@ -215,12 +222,17 @@ class RequirerAppData(_BareStringDatabag):
                     ),
                     "provided-secrets": '["mtls-cert"]',
                 },
+                {"chroot": "/kafka"},
             ]
         },
     )
 
-    database: str = Field(
-        description="The zNode that the requirer wants, which is the parent chroot for its data.",
+    database: str | None = Field(
+        default=None,
+        description=(
+            "The zNode that the requirer wants, which is the parent chroot for its data."
+            " Older requirers write `chroot` instead."
+        ),
         examples=["/myappA"],
         title="zNode",
     )
@@ -287,6 +299,13 @@ class RequirerAppData(_BareStringDatabag):
     @field_serializer("requested_secrets", "provided_secrets")
     def _dump_json(self, value: object) -> str | None:
         return _dump_json(value)
+
+    @model_validator(mode="after")
+    def _check_znode(self) -> "RequirerAppData":
+        # The provider falls back to `chroot` when `database` isn't set, so one is enough.
+        if self.database is None and self.chroot is None:
+            raise ValueError("One of `database` or `chroot` is required.")
+        return self
 
 
 class RequirerUnitData(_BareStringDatabag):
