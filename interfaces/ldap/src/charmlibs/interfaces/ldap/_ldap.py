@@ -136,9 +136,10 @@ class LdapProviderBaseData(BaseModel):
     @field_validator('ldap_schema')
     @classmethod
     def validate_ldap_schema(cls, v: str) -> str:
-        if not v.strip():
+        stripped = v.strip()
+        if not stripped:
             raise ValueError('ldap_schema must not be empty.')
-        return v
+        return stripped
 
     @field_validator('urls', mode='before')
     @classmethod
@@ -174,13 +175,21 @@ class LdapProviderBaseData(BaseModel):
 
     @field_validator('user_search_bases', 'group_search_bases', mode='before')
     @classmethod
-    def deserialize_optional_list(cls, vs: list[str] | str | None) -> list[str] | None:
+    def deserialize_optional_list(cls, vs: Any) -> Any:
         if vs is None or (isinstance(vs, str) and not vs.strip()):
             return None
         if isinstance(vs, str):
             vs = json.loads(vs)
+            if vs is None:
+                return None
             if isinstance(vs, str):
                 vs = [vs]
+        if isinstance(vs, list):
+            if not vs:
+                return None
+            for item in vs:
+                if isinstance(item, str) and not item.strip():
+                    raise ValueError('Search base entries must not be empty.')
         return vs
 
     @field_serializer('user_search_bases', 'group_search_bases')

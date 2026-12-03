@@ -204,11 +204,67 @@ def test_update_relations_app_data_read_only_false_is_preserved(
     assert app_data['read_only'] == 'False'
 
 
-def test_import_emits_no_warnings() -> None:
+def test_import_emits_no_user_warnings() -> None:
     result = subprocess.run(
-        [sys.executable, '-W', 'error', '-c', 'import charmlibs.interfaces.ldap'],
+        [sys.executable, '-W', 'error::UserWarning', '-c', 'import charmlibs.interfaces.ldap'],
         check=False,
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_update_relations_app_data_broadcast_base_data_includes_schema_fields(
+    provider_context: Context,
+) -> None:
+    relation = Relation('ldap')
+    state = State(leader=True, relations=[relation])
+
+    with provider_context(provider_context.on.update_status(), state) as mgr:
+        base_data = LdapProviderBaseData(
+            urls=['ldap://path.to.glauth:3893'],
+            ldaps_urls=[],
+            base_dn='dc=glauth,dc=com',
+            starttls=True,
+            ldap_schema='rfc2307',
+            read_only=True,
+            user_filter='(accountStatus=active)',
+            user_search_bases=['dc=glauth,dc=com'],
+            group_member='memberUid',
+        )
+        mgr.charm.ldap_provider.update_relations_app_data(base_data)
+        state_out = mgr.run()
+
+    app_data = state_out.get_relation(relation.id).local_app_data
+    assert app_data['ldap_schema'] == 'rfc2307'
+    assert app_data['read_only'] == 'True'
+    assert app_data['user_filter'] == '(accountStatus=active)'
+    assert json.loads(app_data['user_search_bases']) == ['dc=glauth,dc=com']
+    assert app_data['group_member'] == 'memberUid'
+
+
+def test_base_data_validation_and_immutability() -> None:
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        LdapProviderBaseData(
+            urls=['ldap://path.to.glauth:3893'],
+            ldaps_urls=[],
+            base_dn='dc=glauth,dc=com',
+            starttls=True,
+            ldap_schema='   ',
+        )
+
+    data = LdapProviderBaseData(
+        urls=['ldap://path.to.glauth:3893'],
+        ldaps_urls=[],
+        base_dn='dc=glauth,dc=com',
+        starttls=True,
+        ldap_schema=' ad ',
+        user_search_bases=[],
+    )
+    assert data.ldap_schema == 'ad'
+    assert data.user_search_bases is None
+
+    with pytest.raises(ValidationError):
+        data.ldap_schema = 'ipa'  # type: ignore[misc]

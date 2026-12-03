@@ -57,9 +57,16 @@ through the relation databag(s).
 
 ### Provider
 
-The `provider` provides LDAP URL, base DN, and bind DN, and LDAP
-authentication method for the `requirer` to connect and perform LDAP operations.
-It should be placed in the **application** databag.
+The `provider` provides LDAP URLs, base DN, bind DN, and LDAP authentication
+method for the `requirer` to connect and perform LDAP operations, along with
+optional directory schema, read-only capability, active-user filter, JSON-encoded
+user/group search bases, and user/group attribute mappings. It should be placed
+in the **application** databag.
+
+When a provider omits `ldap_schema` or `read_only` (for example, an older
+provider revision), the library defaults them to `rfc2307bis` and `true`;
+omitted optional fields default to `None` (meaning the requirer should fall back
+to its schema defaults).
 
 #### Example
 

@@ -48,6 +48,7 @@ class ProviderAppData(BaseModel):
     )
     ldap_schema: Literal['rfc2307', 'rfc2307bis', 'ad', 'ipa'] | str = Field(
         default='rfc2307bis',
+        min_length=1,
         description='The LDAP schema used by the directory server',
         title='LDAP Schema',
         example='rfc2307bis',

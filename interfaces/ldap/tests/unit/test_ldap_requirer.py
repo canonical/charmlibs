@@ -151,7 +151,10 @@ def test_ready(context: Context, provider_data: dict[str, str]) -> None:
 
 
 @pytest.mark.parametrize('ldap_schema', ['rfc2307', 'rfc2307bis', 'ad', 'ipa', 'custom'])
-@pytest.mark.parametrize('read_only_raw, expected_read_only', [('True', True), ('False', False)])
+@pytest.mark.parametrize(
+    'read_only_raw, expected_read_only',
+    [('True', True), ('true', True), ('False', False), ('false', False)],
+)
 def test_consume_ldap_relation_data_directory_schema_fields(
     context: Context,
     provider_data: dict[str, str],
@@ -281,6 +284,56 @@ def test_consume_ldap_relation_data_malformed_search_bases_returns_none(
         **provider_data,
         'bind_password_secret': secret.id,
         'user_search_bases': 'ou=users,dc=glauth,dc=com',
+    }
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is None
+    assert not any(isinstance(e, LdapReadyEvent) for e in context.emitted_events)
+
+
+@pytest.mark.parametrize('raw_bases', ['null', '[]'])
+def test_consume_ldap_relation_data_empty_or_null_search_bases_become_none(
+    context: Context,
+    provider_data: dict[str, str],
+    raw_bases: str,
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0009', tracked_content={'password': password})
+    data = {
+        **provider_data,
+        'bind_password_secret': secret.id,
+        'user_search_bases': raw_bases,
+        'group_search_bases': raw_bases,
+    }
+    relation = Relation('ldap', remote_app_data=data)
+    state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
+
+    with context(context.on.relation_changed(relation), state) as mgr:
+        mgr.run()
+        result = mgr.charm.ldap_requirer.consume_ldap_relation_data()
+
+    assert result is not None
+    assert result.user_search_bases is None
+    assert result.group_search_bases is None
+
+
+@pytest.mark.parametrize('invalid_bases', ['["", " "]', '[1, 2]', '{"a": 1}'])
+def test_consume_ldap_relation_data_invalid_search_base_entries_return_none(
+    context: Context,
+    provider_data: dict[str, str],
+    invalid_bases: str,
+) -> None:
+    password = 'p4ssw0rd'
+    secret = Secret(id='secret:bind-0010', tracked_content={'password': password})
+    data = {
+        **provider_data,
+        'bind_password_secret': secret.id,
+        'user_search_bases': invalid_bases,
     }
     relation = Relation('ldap', remote_app_data=data)
     state = create_state(leader=True, relations=[relation], secrets=[secret], containers=[])
