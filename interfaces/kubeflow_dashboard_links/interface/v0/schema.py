@@ -2,7 +2,7 @@
 # See LICENSE file for licensing details.
 """This file defines the schemas for the provider and requirer sides of the kubeflow_dashboard_links interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DashboardItem(BaseModel):
@@ -67,10 +67,19 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    dashboard_links: Json[list[DashboardItem]] = Field(
+    dashboard_links: list[DashboardItem] = Field(
         description='The links to show on the dashboard, as a JSON-encoded list.',
         examples=[
-            '[{"text": "MLflow", "link": "/mlflow/", "location": "menu", "icon": "icons:link", "type": "item", "desc": ""}]',
+            [
+                {
+                    'text': 'MLflow',
+                    'link': '/mlflow/',
+                    'location': 'menu',
+                    'icon': 'icons:link',
+                    'type': 'item',
+                    'desc': '',
+                }
+            ],
         ],
     )
 

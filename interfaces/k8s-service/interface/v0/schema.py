@@ -5,43 +5,31 @@ There are two formats in use. Charms that use `serialized-data-interface`
 use the `k8s_service_info` library write `name` and `port`.
 """
 
-from typing import Annotated, Any
-
-import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _SUPPORTED_VERSIONS_DESCRIPTION = (
-    'The SDI schema versions that this side supports. Only `v1` exists.'
-    ' Only written by charms that use SDI. A YAML list on the wire.'
+    'The SDI schema versions that this side supports, as a YAML list. Only `v1` exists.'
+    ' Only written by charms that use SDI.'
 )
 
 
-def _load_yaml(value: Any) -> Any:
-    return yaml.safe_load(value) if isinstance(value, str) else value
+class _BareStringDatabag:
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; return other values unmodified."""
+        return '' if value is None else value
 
 
-_SupportedVersions = Annotated[list[str] | None, BeforeValidator(_load_yaml)]
+class ProviderAppData(_BareStringDatabag, BaseModel):
+    """The provider's app data."""
 
-
-class ServiceData(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    service_name: str = Field(
-        alias='service-name',
-        description='The name of the Kubernetes Service, with its namespace.',
-        title='Service name',
-        examples=['kfp-api.kubeflow'],
-    )
-    service_port: str = Field(
-        alias='service-port',
-        description='The port of the Kubernetes Service.',
-        title='Service port',
-        examples=['8888'],
-    )
-
-
-class ProviderAppData(BaseModel):
     model_config = ConfigDict(
+        validate_by_name=True,
         json_schema_extra={
             'examples': [
                 {
@@ -53,24 +41,26 @@ class ProviderAppData(BaseModel):
                     'port': '8080',
                 },
             ]
-        }
+        },
     )
 
-    supported_versions: _SupportedVersions = Field(
+    supported_versions: str | None = Field(
         default=None,
         alias='_supported_versions',
         description=_SUPPORTED_VERSIONS_DESCRIPTION,
         title='Supported versions',
-        examples=[['v1']],
+        examples=['- v1\n'],
     )
-    data: Annotated[ServiceData | None, BeforeValidator(_load_yaml)] = Field(
+    data: str | None = Field(
         default=None,
         description=(
-            'The Kubernetes Service. Only written by charms that use SDI.'
-            ' A YAML mapping on the wire.'
+            'The Kubernetes Service, as a YAML mapping with two strings:'
+            ' `service-name`, the name of the Service with its namespace,'
+            ' and `service-port`, its port.'
+            ' Only written by charms that use SDI.'
         ),
         title='Service data',
-        examples=[{'service-name': 'kfp-api.kubeflow', 'service-port': '8888'}],
+        examples=["service-name: kfp-api.kubeflow\nservice-port: '8888'\n"],
     )
     name: str | None = Field(
         default=None,
@@ -92,23 +82,26 @@ class ProviderAppData(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag, BaseModel):
+    """The requirer's app data."""
+
     model_config = ConfigDict(
+        validate_by_name=True,
         json_schema_extra={
             'examples': [
                 {
                     '_supported_versions': '- v1\n',
                 },
             ]
-        }
+        },
     )
 
-    supported_versions: _SupportedVersions = Field(
+    supported_versions: str | None = Field(
         default=None,
         alias='_supported_versions',
         description=_SUPPORTED_VERSIONS_DESCRIPTION,
         title='Supported versions',
-        examples=[['v1']],
+        examples=['- v1\n'],
     )
 
 
