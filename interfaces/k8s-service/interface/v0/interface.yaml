@@ -10,10 +10,6 @@ description: |
   The provider charm shares the name and port of the Service, and the requirer charm connects to it.
   Most charms that use the interface do so with the deprecated `serialized-data-interface` (SDI), which has its own format; new charms use the library.
 
-
-# TODO: the kfp charms are in a multi-charm repo. Some setup will be required to configure the tester
-#       to use the charm-specific subpath
-
 providers:
   - name: kfp-api
     url: https://github.com/canonical/kfp-operators
