@@ -24,6 +24,7 @@ Keywords are as in RFC 2119.
 
 - MUST run the provider's scrape jobs, replacing the `*` host in each target with the address of each of the provider's units, and adding the unit's path prefix to the metrics path.
 - MUST label the scraped metrics with the provider's Juju topology from `scrape_metadata`, and with `juju_unit` for targets that are one of the provider's units.
+- MAY ignore scrape job fields that it doesn't support.
 - SHOULD give each job a name that is unique across all providers, for example by prefixing it with the provider's Juju topology.
 - MUST load the provider's alert and recording rules, and evaluate them.
 - MUST accept rules without Juju topology labels, and identify them by `scrape_metadata` or, if that's absent, by the group name.

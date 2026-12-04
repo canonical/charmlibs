@@ -144,7 +144,8 @@ class ScrapeJobModel(BaseModel):
     """A scrape job, as in Prometheus's `scrape_config`.
 
     Jobs can have other fields of `scrape_config`, such as `scrape_interval`, `scheme`, or
-    `tls_config`.
+    `tls_config`, but the requirer MAY ignore fields it doesn't support. `prometheus-k8s`
+    ignores any field other than the 17 that its library allows, such as `honor_labels`.
     """
 
     model_config = ConfigDict(extra='allow')
