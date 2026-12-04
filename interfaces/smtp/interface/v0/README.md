@@ -19,4 +19,5 @@ Keywords are as in RFC 2119.
 - MUST NOT write any relation data.
 - SHOULD treat the relation as not ready until the provider's app data is populated.
 - If `password_id` is set, MUST read the password from the `password` key of that secret.
+- If both `password` and `password_id` are set, SHOULD use `password`, as the library does.
 - SHOULD use the latest revision of the secret when it changes.
