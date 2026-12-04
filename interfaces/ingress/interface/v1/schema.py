@@ -5,7 +5,7 @@
 Every value is a plain string, and the provider's `ingress` value is a YAML mapping.
 """
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class _BareStringDatabag(BaseModel):
@@ -74,9 +74,9 @@ class RequirerAppData(_BareStringDatabag):
         description="The hostname at which the ingress can reach the requirer's leader unit. Defaults to the leader's FQDN.",
         examples=["app-0.app-endpoints.model_name.svc.cluster.local"],
     )
-    port: str = Field(
+    port: int = Field(
         description="The port on the requirer's leader unit that the ingress routes traffic to, as a decimal integer.",
-        examples=["4242"],
+        examples=[4242],
     )
     strip_prefix: str | None = Field(
         default=None,
@@ -90,6 +90,10 @@ class RequirerAppData(_BareStringDatabag):
         description="`true` if the ingress should redirect HTTP requests to HTTPS. Any other value, or no value, means false.",
         examples=["true"],
     )
+
+    @field_serializer("port")
+    def _dump_port(self, value: int) -> str:
+        return str(value)
 
 
 ProviderUnitData = None
