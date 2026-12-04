@@ -9,7 +9,7 @@ Each side communicates only through its unit data.
 
 ### Provider
 
-- Each unit MUST write its telemetry configuration to the `config` field of its unit data, with every field present, even if empty.
+- Each unit MUST write its telemetry configuration to the `config` field of its unit data, with `metrics_alert_rules`, `log_alert_rules`, `dashboards`, `metrics_scrape_jobs`, and `log_slots` present, even if empty.
 - MUST include the Juju topology of the principal in the alert rules.
 - MUST encode each dashboard as JSON, then compress it with LZMA, then base64-encode it.
 - SHOULD use scrape targets on `localhost` for endpoints on its own machine.
