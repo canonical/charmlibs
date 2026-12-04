@@ -112,7 +112,7 @@ class RequirerUnitData(_BareStringDatabag):
         description=(
             "Whether the provider should strip the path prefix from requests before forwarding "
             "them to the unit. The ingress URL still includes the prefix. Written as `true` only "
-            "when set; the provider treats any other value as false."
+            "when set."
         ),
         title="Strip prefix",
         examples=[True],
@@ -122,7 +122,7 @@ class RequirerUnitData(_BareStringDatabag):
         alias="redirect-https",
         description=(
             "Whether the provider should redirect HTTP requests to HTTPS. Written as `true` only "
-            "when set; the provider treats any other value as false."
+            "when set."
         ),
         title="Redirect HTTPS",
         examples=[True],
