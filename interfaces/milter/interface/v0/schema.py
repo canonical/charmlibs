@@ -11,9 +11,9 @@ from pydantic import BaseModel, ConfigDict, Field
 class ProviderUnitData(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'port': '8892',
+                    "port": "8892",
                 },
             ]
         }
@@ -23,7 +23,7 @@ class ProviderUnitData(BaseModel):
         ge=1,
         le=65536,
         description="The TCP port that the milter listens on, on this unit's ingress address.",
-        title='Port',
+        title="Port",
         examples=[8892, 8893],
     )
 
