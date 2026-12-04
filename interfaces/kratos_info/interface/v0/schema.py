@@ -1,10 +1,25 @@
 """This file defines the schemas for the provider and requirer sides of the `kratos_info` interface."""
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_serializer
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             "examples": [
                 {
@@ -34,7 +49,7 @@ class ProviderAppData(BaseModel):
                     "privileged_session_max_age": "15m",
                 },
             ]
-        }
+        },
     )
 
     admin_endpoint: AnyHttpUrl = Field(
@@ -67,16 +82,19 @@ class ProviderAppData(BaseModel):
     )
     mfa_enabled: bool = Field(
         description="Whether users must set up and use multi-factor authentication. Written as `True` or `False`.",
-        examples=["False", "True"],
+        examples=[False, True],
+        strict=False,
     )
     oidc_webauthn_sequencing_enabled: bool = Field(
         description="Whether users must set up a WebAuthn key after logging in with an external identity provider. Written as `True` or `False`.",
-        examples=["False", "True"],
+        examples=[False, True],
+        strict=False,
     )
     verification_enabled: bool | None = Field(
         default=None,
         description="Whether users must verify their accounts. Written as `True` or `False`.",
-        examples=["False", "True"],
+        examples=[False, True],
+        strict=False,
     )
     feature_flags: str | None = Field(
         default=None,
@@ -88,6 +106,10 @@ class ProviderAppData(BaseModel):
         description="The maximum age of a privileged Kratos session, as a duration.",
         examples=["15m"],
     )
+
+    @field_serializer("mfa_enabled", "oidc_webauthn_sequencing_enabled", "verification_enabled")
+    def _dump_bool(self, value: bool | None) -> str | None:
+        return None if value is None else str(value)
 
 
 ProviderUnitData = None

@@ -3,13 +3,44 @@
 
 """LDAP relation schema definitions."""
 
-from pydantic import AnyUrl, BaseModel, ConfigDict, Field, Json
+import json
+from typing import Any
+
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
+
+
+def _dump_json(value: object) -> str | None:
+    if value is None:
+        return None
+    # The URLs are Pydantic URL objects, which JSON can't encode directly.
+    return json.dumps(value, default=str)
+
+
+class ProviderAppData(_BareStringDatabag):
     """LDAP provider relation data schema."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {
@@ -28,19 +59,19 @@ class ProviderAppData(BaseModel):
                     'starttls': 'False',
                 },
             ]
-        }
+        },
     )
 
-    urls: Json[list[AnyUrl]] = Field(
+    urls: list[AnyUrl] = Field(
         description='The LDAP URLs of the server, as a JSON list.',
         title='LDAP URLs',
-        examples=['["ldap://ldap.canonical.com:3893", "ldap://ldap.ubuntu.com:3893"]'],
+        examples=[['ldap://ldap.canonical.com:3893', 'ldap://ldap.ubuntu.com:3893']],
     )
-    ldaps_urls: Json[list[AnyUrl]] | None = Field(
+    ldaps_urls: list[AnyUrl] | None = Field(
         default=None,
         description='The LDAPS URLs of the server, as a JSON list, which is empty without LDAPS.',
         title='LDAPS URLs',
-        examples=['["ldaps://ldap.canonical.com:3894", "ldaps://ldap.ubuntu.com:3894"]', '[]'],
+        examples=[['ldaps://ldap.canonical.com:3894', 'ldaps://ldap.ubuntu.com:3894'], []],
     )
     base_dn: str = Field(
         description='The base entry, as the starting point for LDAP search operations.',
@@ -71,20 +102,35 @@ class ProviderAppData(BaseModel):
     starttls: bool = Field(
         description='Whether the server supports StartTLS. Written as `True` or `False`.',
         title='StartTLS',
-        examples=['True', 'False'],
+        examples=[True, False],
+        strict=False,
     )
 
+    @field_validator('urls', 'ldaps_urls', mode='before')
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
 
-class RequirerAppData(BaseModel):
+    @field_serializer('urls', 'ldaps_urls')
+    def _dump_json(self, value: object) -> str | None:
+        return _dump_json(value)
+
+    @field_serializer('starttls')
+    def _dump_bool(self, value: bool) -> str:
+        return str(value)
+
+
+class RequirerAppData(_BareStringDatabag):
     """LDAP requirer relation data schema."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {'user': 'sssd', 'group': 'machine-localhost'},
                 {'user': 'postgresql', 'group': 'mymodel'},
             ]
-        }
+        },
     )
 
     user: str | None = Field(

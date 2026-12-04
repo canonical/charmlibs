@@ -3,9 +3,11 @@
 
 """This file defines the schemas for the provider and requirer sides of the `oauth` interface."""
 
+import json
 from enum import Enum
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field, Strict, field_serializer, field_validator
 
 
 class GrantType(str, Enum):
@@ -24,10 +26,37 @@ class TokenEndpointAuthMethod(str, Enum):
     CLIENT_SECRET_POST = 'client_secret_post'  # noqa: S105
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
+
+
+def _dump_json(value: object) -> str | None:
+    if value is None:
+        return None
+    return json.dumps(value)
+
+
+class ProviderAppData(_BareStringDatabag):
     """The provider's app data."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {
@@ -59,7 +88,7 @@ class ProviderAppData(BaseModel):
                     ),
                 },
             ]
-        }
+        },
     )
 
     issuer_url: str = Field(
@@ -109,13 +138,13 @@ class ProviderAppData(BaseModel):
         description="The name of the claim that has the user's groups.",
         examples=['groups'],
     )
-    ca_chain: Json[list[str]] | None = Field(
+    ca_chain: list[str] | None = Field(
         default=None,
         description=(
             "The CA certificates that the provider's certificates are signed with, "
             'as a JSON list of PEM strings.'
         ),
-        examples=['["-----BEGIN CERTIFICATE-----\\nMIIB...\\n-----END CERTIFICATE-----"]'],
+        examples=[['-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----']],
     )
     jwt_access_token: bool | None = Field(
         default=None,
@@ -123,14 +152,29 @@ class ProviderAppData(BaseModel):
             'Whether the access tokens that the provider issues are JWTs. Written '
             'as `True` or `False`.'
         ),
-        examples=['True', 'False'],
+        examples=[True, False],
+        strict=False,
     )
 
+    @field_validator('ca_chain', mode='before')
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
 
-class RequirerAppData(BaseModel):
+    @field_serializer('ca_chain')
+    def _dump_json(self, value: object) -> str | None:
+        return _dump_json(value)
+
+    @field_serializer('jwt_access_token')
+    def _dump_bool(self, value: bool | None) -> str | None:
+        return None if value is None else str(value)
+
+
+class RequirerAppData(_BareStringDatabag):
     """The requirer's app data."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {
@@ -156,10 +200,10 @@ class RequirerAppData(BaseModel):
                     'token_endpoint_auth_method': 'client_secret_basic',
                 },
             ]
-        }
+        },
     )
 
-    redirect_uri: str | Json[list[str]] | None = Field(
+    redirect_uri: str | list[str] | None = Field(
         default=None,
         description=(
             "The client's redirect URI, or a JSON list of them. "
@@ -167,12 +211,12 @@ class RequirerAppData(BaseModel):
         ),
         examples=[
             'https://example.com/mymodel-myapp/callback',
-            '["https://example.com/callback", "https://other.example.com/callback"]',
+            ['https://example.com/callback', 'https://other.example.com/callback'],
         ],
     )
-    audience: Json[list[str]] = Field(
+    audience: list[str] = Field(
         description='The audiences that the client can request for its tokens, as a JSON list.',
-        examples=['[]', '["myapp"]'],
+        examples=[[], ['myapp']],
     )
     scope: str = Field(
         description=(
@@ -181,17 +225,22 @@ class RequirerAppData(BaseModel):
         ),
         examples=['openid email', 'openid profile email phone'],
     )
-    grant_types: Json[list[GrantType]] = Field(
+    # The JSON list holds each grant type as a string, which needs converting to the enum.
+    grant_types: list[Annotated[GrantType, Strict(False)]] = Field(
         description='The grant types that the client wants to use, as a JSON list.',
         examples=[
-            '["authorization_code"]',
-            '["authorization_code", "refresh_token"]',
-            '["client_credentials"]',
+            [GrantType.AUTHORIZATION_CODE],
+            [GrantType.AUTHORIZATION_CODE, GrantType.REFRESH_TOKEN],
+            [GrantType.CLIENT_CREDENTIALS],
         ],
     )
     token_endpoint_auth_method: TokenEndpointAuthMethod = Field(
         description='How the client authenticates with the token endpoint.',
-        examples=['client_secret_basic', 'client_secret_post'],
+        examples=[
+            TokenEndpointAuthMethod.CLIENT_SECRET_BASIC,
+            TokenEndpointAuthMethod.CLIENT_SECRET_POST,
+        ],
+        strict=False,
     )
     client_id: str | None = Field(
         default=None,
@@ -201,6 +250,27 @@ class RequirerAppData(BaseModel):
         ),
         examples=['myapp-client'],
     )
+
+    @field_validator('redirect_uri', mode='before')
+    @classmethod
+    def _load_redirect_uri(cls, value: Any) -> Any:
+        # A single URI is written as a bare string, and several as a JSON list.
+        if isinstance(value, str) and value.startswith('['):
+            return json.loads(value)
+        return value
+
+    @field_validator('audience', 'grant_types', mode='before')
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
+
+    @field_serializer('redirect_uri')
+    def _dump_redirect_uri(self, value: str | list[str] | None) -> str | None:
+        return _dump_json(value) if isinstance(value, list) else value
+
+    @field_serializer('audience', 'grant_types')
+    def _dump_json(self, value: object) -> str | None:
+        return _dump_json(value)
 
 
 ProviderUnitData = None
