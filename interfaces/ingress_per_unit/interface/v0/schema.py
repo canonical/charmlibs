@@ -7,10 +7,24 @@ It defines two models, `ProviderAppData` and `RequirerUnitData`.
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
+
+
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             'examples': [
@@ -41,8 +55,9 @@ class ProviderAppData(BaseModel):
     )
 
 
-class RequirerUnitData(BaseModel):
+class RequirerUnitData(_BareStringDatabag):
     model_config = ConfigDict(
+        validate_by_name=True,
         json_schema_extra={
             'examples': [
                 {
@@ -56,7 +71,7 @@ class RequirerUnitData(BaseModel):
                     'redirect-https': 'true',
                 },
             ]
-        }
+        },
     )
 
     model: str = Field(
@@ -77,7 +92,7 @@ class RequirerUnitData(BaseModel):
     port: int = Field(
         description='The port on the unit to expose.',
         title='Port',
-        examples=['9090'],
+        examples=[9090],
     )
     mode: Literal['http', 'tcp'] = Field(
         default='http',
@@ -100,7 +115,7 @@ class RequirerUnitData(BaseModel):
             'when set; the provider treats any other value as false.'
         ),
         title='Strip prefix',
-        examples=['true'],
+        examples=[True],
     )
     redirect_https: bool = Field(
         default=False,
@@ -110,8 +125,17 @@ class RequirerUnitData(BaseModel):
             'when set; the provider treats any other value as false.'
         ),
         title='Redirect HTTPS',
-        examples=['true'],
+        examples=[True],
     )
+
+    @field_serializer('port')
+    def _dump_port(self, value: int) -> str:
+        return str(value)
+
+    @field_serializer('strip_prefix', 'redirect_https')
+    def _dump_flag(self, value: bool) -> str | None:
+        # The library only writes `true`, and leaves the field out otherwise.
+        return 'true' if value else None
 
 
 ProviderUnitData = None

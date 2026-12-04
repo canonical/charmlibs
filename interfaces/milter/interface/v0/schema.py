@@ -24,7 +24,7 @@ class ProviderUnitData(BaseModel):
         le=65536,
         description="The TCP port that the milter listens on, on this unit's ingress address.",
         title='Port',
-        examples=['8892', '8893'],
+        examples=[8892, 8893],
     )
 
 

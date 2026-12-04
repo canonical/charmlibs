@@ -5,10 +5,24 @@
 It defines two models, `ProviderAppData` and `RequirerAppData`.
 """
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             'examples': [
@@ -49,7 +63,7 @@ class ProviderAppData(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             'examples': [
@@ -61,7 +75,7 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    opencti_url: AnyHttpUrl = Field(
+    opencti_url: str = Field(
         description='The URL that OpenCTI is reachable at, without a trailing slash.',
         title='OpenCTI URL',
         examples=['http://opencti-endpoints.stg-opencti.svc:8080', 'https://opencti.example.com'],

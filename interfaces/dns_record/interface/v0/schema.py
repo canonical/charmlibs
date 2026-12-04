@@ -6,10 +6,39 @@ It defines two models, `ProviderAppData` and `RequirerAppData`.
 """
 
 import ipaddress
+import json
 from enum import Enum
+from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, Json, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
 
 
 class Status(str, Enum):
@@ -79,11 +108,11 @@ class DnsProviderData(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_BareStringDatabag):
     """The statuses of the DNS records requested by the requirer."""
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -92,7 +121,7 @@ class ProviderAppData(BaseModel):
                         '"status": "permission_denied", '
                         '"description": "Denied by the DNS policy"}, '
                         '{"uuid": "550e8400-e29b-41d4-a716-446655440003", '
-                        '"status": "approved"}]'
+                        '"status": "approved", "description": null}]'
                     ),
                     "ddns-domain": "1403f42c.example.com",
                 },
@@ -100,12 +129,10 @@ class ProviderAppData(BaseModel):
         },
     )
 
-    dns_entries: Json[list[DnsProviderData]] = Field(
+    dns_entries: list[DnsProviderData] = Field(
         title="DNS entries",
-        description=(
-            "A JSON-encoded list of the statuses of the DNS records requested by the requirer."
-        ),
-        examples=['[{"uuid": "550e8400-e29b-41d4-a716-446655440003", "status": "approved"}]'],
+        description=("The statuses of the DNS records requested by the requirer, as a JSON list."),
+        examples=[[{"uuid": "550e8400-e29b-41d4-a716-446655440003", "status": "approved"}]],
     )
     ddns_domain: str | None = Field(
         default=None,
@@ -117,6 +144,12 @@ class ProviderAppData(BaseModel):
         ),
         examples=["1403f42c.example.com"],
     )
+
+    _load_dns_entries = field_validator("dns_entries", mode="before")(_load_json)
+
+    @field_serializer("dns_entries")
+    def _dump_dns_entries(self, value: list[DnsProviderData]) -> str:
+        return json.dumps([entry.model_dump(mode="json") for entry in value])
 
 
 class RequirerEntries(BaseModel):
@@ -138,7 +171,7 @@ class RequirerEntries(BaseModel):
         default=None,
         title="TTL",
         description="The DNS time to live, in seconds.",
-        examples=["600", "1200"],
+        examples=[600, 1200],
     )
     record_class: RecordClass | None = Field(
         default=None,
@@ -169,6 +202,11 @@ class RequirerEntries(BaseModel):
         examples=["550e8400-e29b-41d4-a716-446655440000"],
     )
 
+    @field_serializer("ttl")
+    def _dump_ttl(self, value: int | None) -> str | None:
+        # The libraries write the TTL as a string.
+        return None if value is None else str(value)
+
     @model_validator(mode="after")
     def _check_address_record_data(self) -> "RequirerEntries":
         if self.record_type in (RecordType.A, RecordType.AAAA):
@@ -176,11 +214,11 @@ class RequirerEntries(BaseModel):
         return self
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     """The DNS records for the provider to manage."""
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -200,13 +238,21 @@ class RequirerAppData(BaseModel):
         },
     )
 
-    dns_entries: Json[list[RequirerEntries]] = Field(
+    dns_entries: list[RequirerEntries] = Field(
         title="DNS entries",
-        description="A JSON-encoded list of the DNS records for the provider to manage.",
+        description="The DNS records for the provider to manage, as a JSON list.",
         examples=[
-            '[{"uuid": "550e8400-e29b-41d4-a716-446655440003", "domain": "staging.canonical.com", '
-            '"host_label": "www", "ttl": "600", "record_class": "IN", "record_type": "A", '
-            '"record_data": "91.189.91.47"}]'
+            [
+                {
+                    "uuid": "550e8400-e29b-41d4-a716-446655440003",
+                    "domain": "staging.canonical.com",
+                    "host_label": "www",
+                    "ttl": 600,
+                    "record_class": "IN",
+                    "record_type": "A",
+                    "record_data": "91.189.91.47",
+                }
+            ]
         ],
     )
     ddns_addresses: str | None = Field(
@@ -220,6 +266,12 @@ class RequirerAppData(BaseModel):
         ),
         examples=["91.189.91.48", "91.189.91.48,2620:2d:4000:1::27"],
     )
+
+    _load_dns_entries = field_validator("dns_entries", mode="before")(_load_json)
+
+    @field_serializer("dns_entries")
+    def _dump_dns_entries(self, value: list[RequirerEntries]) -> str:
+        return json.dumps([entry.model_dump(mode="json") for entry in value])
 
     @field_validator("ddns_addresses")
     @classmethod

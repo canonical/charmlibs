@@ -5,9 +5,37 @@
 Every value in the app data and unit data is JSON-encoded.
 """
 
-from typing import Literal
+import json
+from typing import Any, Literal
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, Json
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_serializer
+
+
+class _LeaveOutDefaults(BaseModel):
+    """Base class for models that leave out fields that have their default value, as the library does."""
+
+    @model_serializer(mode="wrap")
+    def _leave_out_defaults(self, handler: Any) -> dict[str, Any]:
+        data = handler(self)
+        for name, field in type(self).model_fields.items():
+            key = field.alias if field.alias in data else name
+            if key in data and getattr(self, name) == field.default:
+                del data[key]
+        return data
+
+
+class _JsonDatabag(_LeaveOutDefaults):
+    """Base class for relation data models that JSON encode every entry, as the library does."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> Any:
+        """Decode Juju's string as JSON, as Ops does by default."""
+        return json.loads(value)
+
+    @staticmethod
+    def __juju_encoder__(value: Any) -> str:
+        """Convert `None` to "", erasing the value, rather than writing `null`."""
+        return "" if value is None else json.dumps(value)
 
 
 class Url(BaseModel):
@@ -17,7 +45,7 @@ class Url(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_JsonDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -28,13 +56,13 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    ingress: Json[Url] = Field(
-        description="A JSON object with a single `url` key, holding the URL at which the requirer application is reachable.",
-        examples=['{"url": "http://foo.bar/model_name-app_name"}'],
+    ingress: Url = Field(
+        description="An object with a single `url` key, holding the URL at which the requirer application is reachable.",
+        examples=[{"url": "http://foo.bar/model_name-app_name"}],
     )
 
 
-class HealthCheck(BaseModel):
+class HealthCheck(_LeaveOutDefaults):
     path: str = Field(description="The health check endpoint path.", examples=["/health"])
     scheme: str | None = Field(
         default=None,
@@ -59,8 +87,9 @@ class HealthCheck(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_JsonDatabag):
     model_config = ConfigDict(
+        validate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -79,51 +108,51 @@ class RequirerAppData(BaseModel):
                     "scheme": '"https"',
                 },
             ]
-        }
+        },
     )
 
-    model: Json[str] = Field(
+    model: str = Field(
         description="The name of the model the requirer application is in.",
-        examples=['"model_name"'],
+        examples=["model_name"],
     )
-    name: Json[str] = Field(
+    name: str = Field(
         description="The name of the application requesting ingress.",
-        examples=['"app_name"'],
+        examples=["app_name"],
     )
-    port: Json[int] = Field(
+    port: int = Field(
         description="The port on the requirer's units that the ingress routes traffic to. The library only writes ports from 1 to 65534.",
-        examples=["4242"],
+        examples=[4242],
     )
-    is_port_open: Json[bool] = Field(
+    is_port_open: bool = Field(
         default=False,
         description="Whether the requirer's leader unit has opened `port`. Omitted when false.",
-        examples=["true"],
+        examples=[True],
     )
-    healthcheck_params: Json[HealthCheck] | None = Field(
+    healthcheck_params: HealthCheck | None = Field(
         default=None,
-        description="Health check configuration for the requirer's units, as a JSON object.",
-        examples=['{"path": "/health"}', '{"path": "/ready", "interval": "10s", "timeout": "2s"}'],
+        description="Health check configuration for the requirer's units.",
+        examples=[{"path": "/health"}, {"path": "/ready", "interval": "10s", "timeout": "2s"}],
     )
-    strip_prefix: Json[bool | None] = Field(
+    strip_prefix: bool = Field(
         default=False,
         alias="strip-prefix",
         description="Whether the ingress should strip the URL's path prefix before forwarding a request to the requirer. Omitted when false.",
-        examples=["true"],
+        examples=[True],
     )
-    redirect_https: Json[bool | None] = Field(
+    redirect_https: bool = Field(
         default=False,
         alias="redirect-https",
         description="Whether the ingress should redirect HTTP requests to HTTPS. Omitted when false.",
-        examples=["true"],
+        examples=[True],
     )
-    scheme: Json[Literal["http", "https", "h2c"]] = Field(
+    scheme: Literal["http", "https", "h2c"] = Field(
         default="http",
         description="The scheme that the ingress uses to reach the requirer's units. Omitted when `http`.",
-        examples=['"https"', '"h2c"'],
+        examples=["https", "h2c"],
     )
 
 
-class RequirerUnitData(BaseModel):
+class RequirerUnitData(_JsonDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -138,14 +167,14 @@ class RequirerUnitData(BaseModel):
         }
     )
 
-    host: Json[str] = Field(
+    host: str = Field(
         description="The hostname at which the ingress can reach this unit. Defaults to the unit's FQDN.",
-        examples=['"app-0.app-endpoints.model_name.svc.cluster.local"'],
+        examples=["app-0.app-endpoints.model_name.svc.cluster.local"],
     )
-    ip: Json[str | None] = Field(
+    ip: str | None = Field(
         default=None,
         description="The IP address (IPv4 or IPv6) at which the ingress can reach this unit. Defaults to the unit's bind address for the relation, and is omitted if Juju doesn't provide one.",
-        examples=['"10.1.2.3"'],
+        examples=["10.1.2.3"],
     )
 
 

@@ -2,21 +2,27 @@
 # See LICENSE file for licensing details.
 """This file defines the schemas for the provider and requirer sides of the ingress interface.
 
-Requirer values are plain strings; the provider's `ingress` value is a YAML mapping.
+Every value is a plain string, and the provider's `ingress` value is a YAML mapping.
 """
 
-import yaml
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Url(BaseModel):
-    url: AnyHttpUrl = Field(
-        description="The URL at which the requirer application is reachable through the ingress.",
-        examples=["http://foo.bar/model_name-app_name"],
-    )
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -27,19 +33,15 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    ingress: Url = Field(
+    ingress: str = Field(
         description="A YAML mapping with a single `url` key, holding the URL at which the requirer application is reachable.",
         examples=["url: http://foo.bar/model_name-app_name\n"],
     )
 
-    @field_validator("ingress", mode="before")
-    @classmethod
-    def decode_ingress(cls, value: object) -> object:
-        return yaml.safe_load(value) if isinstance(value, str) else value
 
-
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     model_config = ConfigDict(
+        validate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -57,7 +59,7 @@ class RequirerAppData(BaseModel):
                     "redirect-https": "true",
                 },
             ]
-        }
+        },
     )
 
     model: str = Field(
