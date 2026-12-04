@@ -108,7 +108,7 @@ class AlertRule(BaseModel):
     expr: str = Field(
         description='The PromQL expression to evaluate.',
         examples=[
-            'up{juju_model="some-model",juju_model_uuid="00000000-0000-0000-0000-000000000000",juju_application="consumer-charm"} < 1'
+            'up{juju_model="some-model",juju_model_uuid="58b48ff0-608b-435f-83b9-ea643e0b98db",juju_application="consumer-charm"} < 1'
         ],
     )
     for_: str | None = Field(
@@ -123,7 +123,7 @@ class AlertRule(BaseModel):
             {
                 'severity': 'critical',
                 'juju_model': 'some-model',
-                'juju_model_uuid': '00000000-0000-0000-0000-000000000000',
+                'juju_model_uuid': '58b48ff0-608b-435f-83b9-ea643e0b98db',
                 'juju_application': 'consumer-charm',
             }
         ],
@@ -149,7 +149,7 @@ class AlertRuleGroup(BaseModel):
 
     name: str = Field(
         description='The name of the group.',
-        examples=['some-model_00000000-0000-0000-0000-000000000000_consumer-charm_alerts'],
+        examples=['some-model_58b48ff0-608b-435f-83b9-ea643e0b98db_consumer-charm_alerts'],
     )
     rules: list[AlertRule] = Field(
         description='The rules in the group.',
@@ -175,7 +175,7 @@ class AlertRules(BaseModel):
         examples=[
             [
                 {
-                    'name': 'some-model_00000000-0000-0000-0000-000000000000_consumer-charm_alerts',
+                    'name': 'some-model_58b48ff0-608b-435f-83b9-ea643e0b98db_consumer-charm_alerts',
                     'rules': [
                         {
                             'alert': 'ConsumerCharmUnavailable',
@@ -195,7 +195,7 @@ class ScrapeMetadata(BaseModel):
 
     model: str = Field(description='The name of the model.', examples=['some-model'])
     model_uuid: str = Field(
-        description='The UUID of the model.', examples=['00000000-0000-0000-0000-000000000000']
+        description='The UUID of the model.', examples=['58b48ff0-608b-435f-83b9-ea643e0b98db']
     )
     application: str = Field(
         description='The name of the application.', examples=['consumer-charm']
@@ -209,21 +209,22 @@ class ScrapeMetadata(BaseModel):
 
 
 _JSON_RULES = (
-    '{"groups": [{"name": "some-model_00000000-0000-0000-0000-000000000000_consumer-charm_alerts", '
+    '{"groups": [{"name": "some-model_58b48ff0-608b-435f-83b9-ea643e0b98db_consumer-charm_alerts", '
     '"rules": [{"alert": "ConsumerCharmUnavailable", "annotations": {"description": "The Consumer Charm '
     '{{ $labels.juju_model }} {{ $labels.juju_unit }} is unavailable LABELS = {{ $labels }}\\n", '
     '"summary": "Consumer Charm {{ $labels.juju_model}}/{{ $labels.juju_unit }} unavailable"}, '
-    '"expr": "up{juju_model=\\"some-model\\",juju_model_uuid=\\"00000000-0000-0000-0000-000000000000\\", '
+    '"expr": "up{juju_model=\\"some-model\\",juju_model_uuid=\\"58b48ff0-608b-435f-83b9-ea643e0b98db\\", '
     'juju_application=\\"consumer-charm\\"} < 1", "for": "0m", "labels": {"juju_application": '
-    '"consumer-charm", "juju_model": "some-model", "juju_model_uuid": "00000000-0000-0000-0000-000000000000", '
+    '"consumer-charm", "juju_model": "some-model", "juju_model_uuid": "58b48ff0-608b-435f-83b9-ea643e0b98db", '
     '"severity": "critical"}}]}]}'
 )
 _LZMA_RULES = (
-    '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AKxASldAD2IiOdj/FO+er8ludNiIOGP157QqGtpLb+UcZYVMe8lCM1Ta6HUpl865IX7aJo4'
-    'VJ+Avb3YcvBbwcBoXxSLw798TKy6thm5WVNHjMVwSB+htM6lCDuzSsxHLK8WB7V5it9M6QFrbfqAb9SW1qDLQbkUHaERDlnrEJ4Z+Q/f'
-    'Ce51dVSmtFQ4MAfYQtE44YLH3DDrrGGEnrL1x+HCpOkmScSu61MUPFj5glrgvVeU3dEWpD9GitXYokMbsmGPHWP6FWRO3cE/FOjOyVae'
-    'NKas8/pnvOrQw0QY6VBIlGIgUv4YPgU9zA7ZFZ7A6QFpnqTtChBmZCvKzeWfMIimODLKg5Cw3e90Ntxb9nELE+Ji2nnHD4Zszp0Rslfb'
-    'nSffnxxenat+yDaS1SgUKgAAAADfB7I9BeI/0gABxQKyBQAAQEwASbHEZ/sCAAAAAARZWg=='
+    '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AKxAUldAD2IiOdj/FO+er8ludNiIOGP157QqGtpLb+UcZYVMe8lCNDoBA+YOz9UYq7lr1d1'
+    '+AWVxCe8cSf6Hhn+leOSKiV6jv6TPiLKHweFX1j6LfsZq5toQovN1Fj8s9ghlMN+hvLbGbG3K+M8ikn6d/xEkuTokWrLLiekm06sHk+q'
+    'aJ12GJJJ5aUPRUKRPZh1szVPTykg4v1f59WoeYVk7o2whShTf08tuy+dC041cT3Cuxc22PgOd7aMKSxHIXruRVQAo5KJXvpFylMFmfLw'
+    'Ll9jlpFjhSyCnxNz9OUCaOo7akJpeCkx3MgBWVlxTXjXx3hHj4pxpaWCElG72kHOzCJVwV+swH6zww/LCca0WddmioS3bLKvksx81LYZ'
+    'v4ryCrPTVfwcbVWuHvHiRVlR4NSnDFMKRaUCaNtdJXfvNIF04DQHwGyzu9EKp7+AAAAAAI7v55fSsMp8AAHlArIFAAB2SaxOscRn+wIA'
+    'AAAABFla'
 )
 
 
@@ -298,7 +299,7 @@ class RequirerAppData(_BareStringDatabag):
         examples=[
             {
                 'model': 'some-model',
-                'model_uuid': '00000000-0000-0000-0000-000000000000',
+                'model_uuid': '58b48ff0-608b-435f-83b9-ea643e0b98db',
                 'application': 'consumer-charm',
                 'charm_name': 'consumer-charm',
             }
