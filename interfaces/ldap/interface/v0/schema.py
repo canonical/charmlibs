@@ -133,14 +133,18 @@ class RequirerAppData(_BareStringDatabag):
         },
     )
 
-    user: str | None = Field(
-        default=None,
-        description='The user name for the bind account. Defaults to the application name.',
+    user: str = Field(
+        description=(
+            'The user name for the bind account. The library writes the application name if '
+            "the charm doesn't give one."
+        ),
         examples=['sssd'],
     )
-    group: str | None = Field(
-        default=None,
-        description='The group name for the bind account. Defaults to the model name.',
+    group: str = Field(
+        description=(
+            'The group name for the bind account. The library writes the model name if the '
+            "charm doesn't give one."
+        ),
         examples=['machine-localhost', 'mymodel'],
     )
 
