@@ -16,7 +16,7 @@ Keywords are as in RFC 2119.
 
 - MUST write its client configuration to its app data from the leader unit.
 - If it uses the `authorization_code` grant type, MUST set `redirect_uri` to one or more redirect URIs that users can reach, which SHOULD use HTTPS.
-- MUST only ask for grant types, scopes, and token endpoint authentication methods that the provider supports.
+- MUST only ask for scopes that the provider lists in `scope`.
 - MUST list any extra audiences that it needs for its tokens in `audience`.
 - SHOULD treat the relation as not ready until the provider's app data has `client_id` and `client_secret_id`.
 - MUST read the client secret from the `secret` key of the Juju secret.
