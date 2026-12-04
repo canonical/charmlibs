@@ -74,7 +74,7 @@ class ProviderAppData(_BareStringDatabag):
     )
     port: int = Field(
         ge=1,
-        le=65536,
+        le=65535,
         description="The port of the outgoing SMTP relay.",
         title="Port",
         examples=[25, 587, 465],
