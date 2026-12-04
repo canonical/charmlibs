@@ -1,6 +1,6 @@
 """This file defines the schemas for the provider and requirer sides of the `kratos_info` interface."""
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class _BareStringDatabag(BaseModel):
@@ -52,19 +52,19 @@ class ProviderAppData(_BareStringDatabag):
         },
     )
 
-    admin_endpoint: AnyHttpUrl = Field(
+    admin_endpoint: str = Field(
         description="The URL of the Kratos admin API.",
         examples=["http://kratos.mymodel.svc.cluster.local:4434"],
     )
-    public_endpoint: AnyHttpUrl = Field(
+    public_endpoint: str = Field(
         description="The URL of the Kratos public API.",
         examples=["http://kratos.mymodel.svc.cluster.local:4433"],
     )
-    login_browser_endpoint: AnyHttpUrl = Field(
+    login_browser_endpoint: str = Field(
         description="The Kratos endpoint that starts a browser-based login flow. This is based on the externally accessible URL of Kratos, rather than on `public_endpoint`.",
         examples=["https://example.com/mymodel-kratos/self-service/login/browser"],
     )
-    sessions_endpoint: AnyHttpUrl = Field(
+    sessions_endpoint: str = Field(
         description="The Kratos endpoint that says who the current session belongs to.",
         examples=["http://kratos.mymodel.svc.cluster.local:4433/sessions/whoami"],
     )
