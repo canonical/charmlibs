@@ -66,8 +66,6 @@ CompressedAlertRules = Annotated[str, StringConstraints(pattern=r'^/Td6WFoA')]
 class RemoteWrite(BaseModel):
     """A remote write endpoint."""
 
-    model_config = ConfigDict(extra='forbid')
-
     url: str = Field(
         description='The URL the requirer should send metrics to with remote write.',
         examples=['http://192.168.1.2:9090/api/v1/write'],
@@ -170,8 +168,6 @@ class AlertRuleGroup(BaseModel):
 
 class AlertRules(BaseModel):
     """Rules in the format of a Prometheus rule file."""
-
-    model_config = ConfigDict(extra='forbid')
 
     groups: list[AlertRuleGroup] = Field(
         default_factory=list,
