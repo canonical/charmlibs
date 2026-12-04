@@ -22,5 +22,6 @@ Keywords are as in RFC 2119.
 - MUST write to its app data from the leader unit.
 - MUST have ingress, and MUST set `protected_urls` to its ingress URLs once it has them.
 - MUST only request headers that the provider supports.
+- SHOULD write `authenticated_emails` and `authenticated_email_domains`, as empty lists if it doesn't restrict access by email, since some providers ignore data without them.
 - SHOULD update its app data when its ingress URLs or configuration change.
 - SHOULD clear its app data when the relation is removed.
