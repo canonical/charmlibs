@@ -73,7 +73,10 @@ class RemoteWrite(BaseModel):
 
 
 class Event(BaseModel):
-    """Feedback to the requirer about the alert rules it published."""
+    """Feedback to the requirer about the alert rules it published.
+
+    Older providers also wrote `valid`, a boolean, which the library still reads.
+    """
 
     model_config = ConfigDict(extra='allow')
 
