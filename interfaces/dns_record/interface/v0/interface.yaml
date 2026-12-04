@@ -8,7 +8,7 @@ description: |
   A provider can also allocate a domain for the requirer that resolves to the requirer's addresses.
 
 version: 0
-status: published
+status: draft
 
 providers: []
 
