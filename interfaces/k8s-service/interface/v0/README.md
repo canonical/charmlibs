@@ -17,7 +17,8 @@ Keywords are as in RFC 2119.
 
 - MUST write the Service details to its app data from the leader unit, in one of the two formats.
 - If it uses SDI, MUST write `_supported_versions`, and MUST NOT write `data` until the requirer's `_supported_versions` has a version in common with it.
-- SHOULD set the Service name to a name that the requirer can resolve, such as `<name>.<namespace>`, for example `kfp-api.kubeflow`.
+- If it uses SDI, SHOULD write a `service-name` that the requirer can resolve, such as `<name>.<namespace>`, for example `kfp-api.kubeflow`.
+- If it uses the `k8s_service_info` library, writes the Service name as it is in the resource metadata, so the requirer can only resolve it from the same namespace.
 - MUST update its app data when the Service details change.
 
 ### Requirer
