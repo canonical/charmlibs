@@ -13,7 +13,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    Json,
     PlainSerializer,
     WithJsonSchema,
 )
@@ -109,12 +108,19 @@ class ProviderUnitData(BaseModel):
         }
     )
 
-    config: Json[NestedDataModel] = Field(
+    config: NestedDataModel = Field(
         description="The provider's telemetry configuration: alert rules, dashboards, scrape jobs, log slots, "
         "and requested tracing protocols.",
         examples=[
-            '{"metrics_alert_rules": {"groups": []}, "log_alert_rules": {"groups": []}, "dashboards": [], '
-            '"subordinate": null, "metrics_scrape_jobs": [], "log_slots": [], "tracing_protocols": null}'
+            {
+                'metrics_alert_rules': {'groups': []},
+                'log_alert_rules': {'groups': []},
+                'dashboards': [],
+                'subordinate': None,
+                'metrics_scrape_jobs': [],
+                'log_slots': [],
+                'tracing_protocols': None,
+            }
         ],
     )
 
@@ -166,10 +172,15 @@ class RequirerUnitData(BaseModel):
         }
     )
 
-    receivers: Json[list[Receiver]] = Field(
+    receivers: list[Receiver] = Field(
         description="The tracing receivers for the protocols that the related principals requested, sorted by protocol name.",
         examples=[
-            '[{"protocol": {"name": "otlp_http", "type": "http"}, "url": "http://zookeeper-0.lxd:4318"}]'
+            [
+                {
+                    'protocol': {'name': 'otlp_http', 'type': 'http'},
+                    'url': 'http://zookeeper-0.lxd:4318',
+                }
+            ]
         ],
     )
 

@@ -1,6 +1,6 @@
 """This file defines the schemas for both sides of the grafana_datasource_exchange interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class GrafanaDatasource(BaseModel):
@@ -38,11 +38,16 @@ class GrafanaSourceAppData(BaseModel):
         }
     )
 
-    datasources: Json[list[GrafanaDatasource]] = Field(
+    datasources: list[GrafanaDatasource] = Field(
         description="The datasources that this application's data can be queried in, sorted by `uid`.",
         examples=[
-            '[{"type": "tempo", "uid": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo_0", '
-            '"grafana_uid": "f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana"}]'
+            [
+                {
+                    'type': 'tempo',
+                    'uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo_0',
+                    'grafana_uid': 'f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana',
+                }
+            ]
         ],
     )
 

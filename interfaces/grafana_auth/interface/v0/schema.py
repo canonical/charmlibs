@@ -1,6 +1,6 @@
 """This file defines the schemas for the provider and requirer sides of the grafana_auth interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProxyAuth(BaseModel):
@@ -90,10 +90,17 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    auth: Json[Auth] = Field(
+    auth: Auth = Field(
         description='The authentication configuration, with the authentication mode as the top-level key.',
         examples=[
-            '{"proxy": {"enabled": true, "header_name": "X-WEBAUTH-USER", "header_property": "username", "auto_sign_up": true}}'
+            {
+                'proxy': {
+                    'enabled': True,
+                    'header_name': 'X-WEBAUTH-USER',
+                    'header_property': 'username',
+                    'auto_sign_up': True,
+                }
+            }
         ],
     )
 
@@ -110,9 +117,9 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    urls: Json[list[str]] = Field(
+    urls: list[str] = Field(
         description='The URLs at which Grafana can be reached.',
-        examples=['["grafana:3000"]', '["https://grafana.example.com/"]'],
+        examples=[['grafana:3000'], ['https://grafana.example.com/']],
     )
 
 

@@ -1,8 +1,29 @@
 """This file defines the schemas for the provider and requirer sides of the grafana_datasource interface."""
 
+import json
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
 
 
 class GrafanaSourceData(BaseModel):
@@ -36,7 +57,7 @@ class GrafanaSourceData(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_BareStringDatabag):
     """App data model for the provider side of this interface."""
 
     model_config = ConfigDict(
@@ -56,11 +77,17 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    grafana_source_data: Json[GrafanaSourceData] = Field(
+    grafana_source_data: GrafanaSourceData = Field(
         description="Information about the datasource.",
         examples=[
-            '{"model": "cos", "model_uuid": "f4d59020-c8e7-4053-8044-a2c1e5591c7f", "application": "tempo", '
-            '"type": "tempo", "extra_fields": null, "secure_extra_fields": null}'
+            {
+                'model': 'cos',
+                'model_uuid': 'f4d59020-c8e7-4053-8044-a2c1e5591c7f',
+                'application': 'tempo',
+                'type': 'tempo',
+                'extra_fields': None,
+                'secure_extra_fields': None,
+            }
         ],
     )
     grafana_source_app_host: str | None = Field(
@@ -73,8 +100,14 @@ class ProviderAppData(BaseModel):
         ],
     )
 
+    _load_source_data = field_validator('grafana_source_data', mode='before')(_load_json)
 
-class ProviderUnitData(BaseModel):
+    @field_serializer('grafana_source_data')
+    def _dump_source_data(self, value: GrafanaSourceData) -> str:
+        return json.dumps(value.model_dump(mode='json'))
+
+
+class ProviderUnitData(_BareStringDatabag):
     """Unit data model for the provider side of this interface."""
 
     model_config = ConfigDict(
@@ -98,7 +131,7 @@ class ProviderUnitData(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     """App data model for the requirer side of this interface."""
 
     model_config = ConfigDict(
@@ -120,9 +153,9 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    datasource_uids: Json[dict[str, str]] = Field(
+    datasource_uids: dict[str, str] = Field(
         description="The UID of each unit's datasource, by provider unit name.",
-        examples=['{"tempo/0": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo_0"}'],
+        examples=[{'tempo/0': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo_0'}],
     )
     grafana_uid: str = Field(
         description="UID of the requirer application.",
@@ -138,11 +171,12 @@ class RequirerAppData(BaseModel):
         description="The UID of the datasource for the whole application, if the provider set `grafana_source_app_host`.",
         examples=['juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo'],
     )
-    grafana_base_url: str | None = Field(
-        default=None,
-        description="Base URL of the requirer application, which may be ingressed.",
-        examples=['http://grafana.example.com/cos-grafana'],
-    )
+
+    _load_datasource_uids = field_validator('datasource_uids', mode='before')(_load_json)
+
+    @field_serializer('datasource_uids')
+    def _dump_datasource_uids(self, value: dict[str, str]) -> str:
+        return json.dumps(value)
 
 
 RequirerUnitData = None
