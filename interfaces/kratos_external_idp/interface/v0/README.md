@@ -1,5 +1,7 @@
 # kratos_external_idp
 
+The `kratos` and `kratos-external-idp-integrator` charms declare this relation with the `external_provider` interface, and use v1 of the library, which has different fields. For example, v1 uses `id` rather than `provider_id`, and `microsoft_tenant` rather than `tenant_id`. This definition describes v0 of the library.
+
 ## Direction
 
 An administrator creates client credentials for Kratos on the external identity provider, and gives them to the provider charm, usually as configuration. The provider passes them to Kratos in the relation. Kratos then writes the redirect URI and the ID that it uses for the identity provider, and the administrator registers the redirect URI on the external identity provider.
