@@ -21,3 +21,4 @@ Keywords are as in RFC 2119.
 - SHOULD rewrite its data when leadership changes and when the charm is upgraded.
 - MUST declare the endpoint with `limit: 1`, because the ingress URL is per application.
 - MUST NOT use a URL until the provider has written one, and SHOULD stop using it when the relation is removed.
+- SHOULD NOT rely on the provider honouring `scheme`; a backend that only serves HTTPS might not be reachable through every provider.
