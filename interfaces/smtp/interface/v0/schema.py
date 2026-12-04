@@ -56,7 +56,7 @@ class ProviderAppData(_BareStringDatabag):
                     "host": "example.com",
                     "port": "587",
                     "user": "example_user",
-                    "password_id": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/123213123123123123123",
+                    "password_id": "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0",
                     "auth_type": "plain",
                     "transport_security": "tls",
                     "domain": "example.com",
@@ -95,7 +95,7 @@ class ProviderAppData(_BareStringDatabag):
         default=None,
         description="Juju secret ID for the SMTP password. Populated instead of password when secrets are supported.",
         title="Password ID",
-        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/123213123123123123123"],
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0"],
     )
     auth_type: AuthType = Field(
         description="The type used to authenticate with the SMTP relay.",
