@@ -41,7 +41,7 @@ class ProxyAuth(BaseModel):
     )
     whitelist: list[str] | None = Field(
         default=None,
-        description='The IP addresses that auth proxy requests may come from.',
+        description='The IP addresses or CIDR ranges that auth proxy requests may come from.',
         examples=[['10.1.0.0/16']],
     )
     headers: list[str] | None = Field(
