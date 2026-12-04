@@ -170,7 +170,7 @@ class RequirerEntries(BaseModel):
     ttl: int | None = Field(
         default=None,
         title="TTL",
-        description="The DNS time to live, in seconds.",
+        description="The DNS time to live, in seconds. The libraries write it as a decimal string.",
         examples=[600, 1200],
     )
     record_class: RecordClass | None = Field(
