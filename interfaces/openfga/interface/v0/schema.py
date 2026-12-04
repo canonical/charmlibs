@@ -2,13 +2,28 @@
 # See LICENSE file for licensing details.
 """This file defines the schemas for the provider and requirer sides of the openfga interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress
+from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, field_serializer
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
+
+
+class ProviderAppData(_BareStringDatabag):
     """Provider data schema for OpenFGA v0."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {
@@ -27,7 +42,7 @@ class ProviderAppData(BaseModel):
                     'port': '8080',
                 },
             ]
-        }
+        },
     )
 
     address: IPvAnyAddress = Field(
@@ -38,7 +53,8 @@ class ProviderAppData(BaseModel):
     port: int = Field(
         description='The port that the OpenFGA service listens on (HTTP).',
         title='OpenFGA port',
-        examples=['8080'],
+        examples=[8080],
+        strict=False,
     )
     scheme: str = Field(
         description='The scheme to use to connect to the OpenFGA service.',
@@ -76,16 +92,21 @@ class ProviderAppData(BaseModel):
         examples=['01GK13VYZK62Q1T0X55Q2BHYD6'],
     )
 
+    @field_serializer('port')
+    def _dump_int(self, value: int) -> str:
+        return str(value)
 
-class RequirerAppData(BaseModel):
+
+class RequirerAppData(_BareStringDatabag):
     """Requirer data schema for OpenFGA v0."""
 
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             'examples': [
                 {'store_name': 'test-store'},
             ]
-        }
+        },
     )
 
     store_name: str = Field(

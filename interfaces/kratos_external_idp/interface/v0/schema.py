@@ -1,9 +1,19 @@
 """This file defines the schemas for the provider and requirer sides of the `kratos_external_idp` interface."""
 
+import json
 import textwrap
 from enum import Enum
+from typing import Any
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, Json, model_validator
+from pydantic import (
+    AnyHttpUrl,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 
 class Provider(Enum):
@@ -136,8 +146,34 @@ class ExternalIdpProvider(BaseModel):
         return self
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
+
+
+def _dump_providers(value: list[BaseModel]) -> str:
+    # Leave out the fields that aren't set, as the library does.
+    return json.dumps([item.model_dump(mode="json", exclude_none=True) for item in value])
+
+
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             "examples": [
                 {
@@ -150,16 +186,42 @@ class ProviderAppData(BaseModel):
                     "providers": '[{"client_id": "client_id", "provider": "generic", "secret_backend": "relation", "scope": "profile email address phone", "provider_id": "my-idp", "label": "My IdP", "client_secret": "cl1ent-s3cRet", "issuer_url": "https://idp.example.com"}]'
                 },
             ]
-        }
+        },
     )
 
-    providers: Json[list[ExternalIdpProvider]] = Field(
+    providers: list[ExternalIdpProvider] = Field(
         description="The configuration of the external identity providers, as a JSON list.",
         examples=[
-            '[{"client_id": "client_id", "client_secret": "cl1ent-s3cRet", "secret_backend": "relation", "provider": "microsoft", "scope": "profile email address phone", "tenant_id": "4242424242424242"}]',
-            '[{"client_id": "client_id", "provider": "github", "secret_backend": "relation", "scope": "user:email", "client_secret": "cl1ent-s3cRet"}]',
+            [
+                {
+                    "client_id": "client_id",
+                    "client_secret": "cl1ent-s3cRet",
+                    "secret_backend": "relation",
+                    "provider": "microsoft",
+                    "scope": "profile email address phone",
+                    "tenant_id": "4242424242424242",
+                }
+            ],
+            [
+                {
+                    "client_id": "client_id",
+                    "provider": "github",
+                    "secret_backend": "relation",
+                    "scope": "user:email",
+                    "client_secret": "cl1ent-s3cRet",
+                }
+            ],
         ],
     )
+
+    @field_validator("providers", mode="before")
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
+
+    @field_serializer("providers")
+    def _dump_json(self, value: list[BaseModel]) -> str:
+        return _dump_providers(value)
 
 
 class ExternalIdpRequirer(BaseModel):
@@ -175,23 +237,38 @@ class ExternalIdpRequirer(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     model_config = ConfigDict(
+        strict=True,
         json_schema_extra={
             "examples": [
                 {
                     "providers": '[{"redirect_uri": "https://example.com/mymodel-kratos/self-service/methods/oidc/callback/microsoft", "provider_id": "microsoft"}]'
                 },
             ]
-        }
+        },
     )
 
-    providers: Json[list[ExternalIdpRequirer]] = Field(
+    providers: list[ExternalIdpRequirer] = Field(
         description="The redirect URI for each identity provider, as a JSON list.",
         examples=[
-            '[{"redirect_uri": "https://example.com/mymodel-kratos/self-service/methods/oidc/callback/microsoft", "provider_id": "microsoft"}]'
+            [
+                {
+                    "redirect_uri": "https://example.com/mymodel-kratos/self-service/methods/oidc/callback/microsoft",
+                    "provider_id": "microsoft",
+                }
+            ]
         ],
     )
+
+    @field_validator("providers", mode="before")
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        return _load_json(value)
+
+    @field_serializer("providers")
+    def _dump_json(self, value: list[BaseModel]) -> str:
+        return _dump_providers(value)
 
 
 ProviderUnitData = None
