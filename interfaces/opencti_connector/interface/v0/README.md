@@ -24,9 +24,9 @@ Keywords are as in RFC 2119.
 
 ## Implementation notes
 
-The `opencti_connector` library provides a base class, `OpenctiConnectorCharm`, that implements the provider side for connector charms. A connector charm that inherits from it:
+The `opencti_connector` library provides a base class, `OpenctiConnectorCharm`, that implements the provider side for connector charms. A connector charm that inherits from it has to implement:
 
-- MUST implement the `connector_type` property.
-- MUST implement the `charm_dir` property, returning the charm's root directory (the one with `charmcraft.yaml` in it), so the class can read the charm's configuration options and pass them to the connector as environment variables.
+- the `connector_type` property.
+- the `charm_dir` property, returning the charm's root directory (the one with `charmcraft.yaml` in it), so the class can read the charm's configuration options and pass them to the connector as environment variables.
 
 The class also sets `connector_charm_name` to the charm's name (not the application's), sets `connector_id` to a random UUID if it isn't set yet, and blocks if the application has more than one unit.
