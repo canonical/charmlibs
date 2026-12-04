@@ -147,8 +147,8 @@ class Receiver(BaseModel):
     )
     url: str | None = Field(
         description="The URL at which the receiver is reachable, or `null` if the requirer can't forward traces yet. "
-        "For gRPC protocols, the URL has no scheme.",
-        examples=["http://zookeeper-0.lxd:4318", "zookeeper-0.lxd:4317", None],
+        "The host is the machine's FQDN. For gRPC protocols, the URL has no scheme.",
+        examples=["http://juju-0b98db-0.lxd:4318", "juju-0b98db-0.lxd:4317", None],
     )
 
 
@@ -159,8 +159,8 @@ class RequirerUnitData(BaseModel):
         json_schema_extra={
             'examples': [
                 {
-                    'receivers': '[{"protocol": {"name": "otlp_grpc", "type": "grpc"}, "url": "zookeeper-0.lxd:4317"}, '
-                    '{"protocol": {"name": "otlp_http", "type": "http"}, "url": "http://zookeeper-0.lxd:4318"}]',
+                    'receivers': '[{"protocol": {"name": "otlp_grpc", "type": "grpc"}, "url": "juju-0b98db-0.lxd:4317"}, '
+                    '{"protocol": {"name": "otlp_http", "type": "http"}, "url": "http://juju-0b98db-0.lxd:4318"}]',
                 },
                 {
                     'receivers': '[{"protocol": {"name": "otlp_http", "type": "http"}, "url": null}]',
@@ -178,7 +178,7 @@ class RequirerUnitData(BaseModel):
             [
                 {
                     'protocol': {'name': 'otlp_http', 'type': 'http'},
-                    'url': 'http://zookeeper-0.lxd:4318',
+                    'url': 'http://juju-0b98db-0.lxd:4318',
                 }
             ]
         ],
