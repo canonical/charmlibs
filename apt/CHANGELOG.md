@@ -1,3 +1,7 @@
+# 1.0.2 - 4 December 2026
+
+Require `opentelemetry-api>=1.16.0`. Older releases import `pkg_resources`, which isn't available in an environment without setuptools, so the library fails to import with them.
+
 # 1.0.1 - 4 December 2026
 
 Raise `PackageNotFoundError` instead of `KeyError` for virtual packages in `from_apt_cache`.

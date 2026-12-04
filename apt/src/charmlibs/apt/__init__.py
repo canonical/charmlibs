@@ -117,7 +117,7 @@ from urllib.parse import urlparse
 
 import opentelemetry.trace
 
-__version__ = '1.0.1'
+__version__ = '1.0.2'
 
 logger = logging.getLogger(__name__)
 tracer = opentelemetry.trace.get_tracer(__name__)
