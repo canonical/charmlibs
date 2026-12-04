@@ -1,79 +1,29 @@
-# `kratos_external_idp/v0`
+# kratos_external_idp
 
-## Usage
-This relation interface describes the expected behavior of any charm claiming to be able to interface with an Ory Kratos server as an integrator between an OIDC Provider external to the Juju model  and the Kratos charm. Charms providing this relation interface are expected to facilitate the automatic management of the client credentials from the Kratos server.
-
-It is expected that an administrator will create the client credentials on the OP that will be used to authenticate Kratos, and retrieve a `client_id` and a `client_secret` (or, for Apple, a team ID, private key ID, and private key instead of a client secret). The Administrator will then manually add these secrets to any Charm seeking to provide the `kratos_external_idp` relation. When a Kratos Charm relates to a Provider Charm on this interface, these secrets are to be passed to the Kratos Charm across relation data. The Kratos charm then will place in the relation the redirect_uri and the provider_id for this client. Finally the admin has to provide the redirect_uri to the external OP.
-
-## Terminology
-
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC2119](https://www.rfc-editor.org/rfc/rfc2119).
+The `kratos` and `kratos-external-idp-integrator` charms declare this relation with the `external_provider` interface, and use v1 of the library, which has different fields. For example, v1 uses `id` rather than `provider_id`, and `microsoft_tenant` rather than `tenant_id`. This definition describes v0 of the library.
 
 ## Direction
 
-```mermaid
-flowchart
-    Requirer -- provider_id, redirect_uri --> Provider
-    Provider -- client_id, provider, secret_backend, client_secret, tenant_id, private_key, private_key_id, team_id --> Requirer
-```
+An administrator creates client credentials for Kratos on the external identity provider, and gives them to the provider charm, usually as configuration. The provider passes them to Kratos in the relation. Kratos then writes the redirect URI and the ID that it uses for the identity provider, and the administrator registers the redirect URI on the external identity provider.
 
 ## Behavior
 
-The Provider MUST adhere to the criteria, to be considered compatible with the interface.
-
-### Provider
-- MUST provide one or more provider configurations in the relation data bag.
-- MUST provide the `client_id` field for each item.
-- MUST provide the `provider` field for each item with the provider's type. `provider` must be one of: `generic`, `google`, `facebook`, `microsoft`, `github`, `apple`, `gitlab`, `auth0`, `slack`, `spotify`, `discord`, `twitch`, `netid`, `yandex`, `vk`, `dingtalk`.
-- MUST provide the `secret_backend` field for each item, with information about backend used to store the sensitive information (`client_secrets`, `apple_private_keys`). The `secret_backend` field MUST have one of the following values: `relation`, `secret`, `vault`.
-- If `provider` is any of `generic` or `auth0` then the Provider MUST provide the `client_secret` and `issuer_url` fields under the corresponding key.
-- If `provider` is any of `google`, `facebook`, `github`, `gitlab`, `slack`, `spotify`, `discord`, `twitch`, `netid`, `yandex`, `vk` or `dingtalk` then the Provider MUST provide the `client_secret` field under the corresponding key.
-- If `provider` is `microsoft` then the Provider MUST provide the `client_secret` and `tenant_id` fields under the corresponding key.
-- If `provider` is `apple` then the Provider MUST provide the `team_id`, `private_key_id` and `private_key` fields under the corresponding key. A `client_secret` is not required.
-- MAY provide `scope`, `provider_id`, `label`, and `jsonnet_mapper` strings for each item. Fields that do not apply to the chosen provider can be omitted; they do not need explicit null values.
-
-### Requirer
-- MUST provide an array of `redirect_uri`s and `provider_id`s for each provider in the Provider's databag.
-- Each `redirect_uri` MUST be an HTTP or HTTPS URL string, not an object containing a `url` field.
-- If the Provider has placed in the databag a `provider_id`, the Requirer MUST provide the same ID.
-
-## Relation Data
-
-[\[Pydantic Schema\]](./schema.py)
-
-The examples below show the decoded `providers` value. On the wire, each application databag stores `providers` as a JSON-encoded list.
+Keywords are as in RFC 2119.
 
 ### Provider
 
-Provider provides client credentials and information about the external OP. It MUST be placed in the **application** databag.
-
-#### Example
-```yaml
-  relation-info:
-  - endpoint: kratos_external_idp
-    relation-endpoint: kratos_external_idp
-    application-data:
-      providers:
-        - client_id: client_id
-          client_secret: cl1ent-s3cRet
-          secret_backend: relation
-          scope: profile email address phone
-          tenant_id: "4242424242424242"
-          provider: microsoft
-```
+- MUST write the configuration of one or more identity providers to its app data from the leader unit.
+- MUST set `secret_backend` to `relation`, since the `secret` and `vault` backends aren't implemented.
+- If `provider` is `generic` or `auth0`, MUST set `client_secret` and `issuer_url`.
+- If `provider` is `microsoft`, MUST set `client_secret` and `tenant_id`.
+- If `provider` is `apple`, MUST set `team_id`, `private_key_id`, and `private_key`, and doesn't need to set `client_secret`.
+- For any other `provider`, MUST set `client_secret`.
+- MUST NOT set the provider-specific fields of a different provider. Fields that don't apply can be left out, rather than set to null.
+- MUST update its app data when the configuration changes, and SHOULD clear it when the identity provider is disabled.
 
 ### Requirer
 
-Requirer provides a redirect_uri and provider_id for every provider. It should be placed in the **application** databag.
-
-#### Example
-
-```yaml
-  relation-info:
-  - endpoint: kratos_external_idp
-    related-endpoint: kratos_external_idp
-    application-data:
-      providers:
-        - redirect_uri: https://example.kratos.com/self-service/methods/oidc/callback/microsoft
-          provider_id: microsoft
-```
+- MUST write a `redirect_uri` and a `provider_id` for each identity provider in the provider's app data to its own app data from the leader unit.
+- If the provider set a `provider_id`, MUST use the same ID.
+- SHOULD NOT write anything until it has an externally accessible URL, since the redirect URI is based on it.
+- SHOULD stop using the identity provider, and clear its app data, when the provider's app data is cleared or the relation is removed.
