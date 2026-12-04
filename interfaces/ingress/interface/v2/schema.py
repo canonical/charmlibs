@@ -8,7 +8,7 @@ Every value in the app data and unit data is JSON-encoded.
 import json
 from typing import Any, Literal
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_serializer
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, IPvAnyAddress, model_serializer
 
 
 class _LeaveOutDefaults(BaseModel):
@@ -120,6 +120,8 @@ class RequirerAppData(_JsonDatabag):
         examples=["app_name"],
     )
     port: int = Field(
+        ge=1,
+        le=65535,
         description="The port on the requirer's units that the ingress routes traffic to. The library only writes ports from 1 to 65534.",
         examples=[4242],
     )
@@ -171,7 +173,7 @@ class RequirerUnitData(_JsonDatabag):
         description="The hostname at which the ingress can reach this unit. Defaults to the unit's FQDN.",
         examples=["app-0.app-endpoints.model_name.svc.cluster.local"],
     )
-    ip: str | None = Field(
+    ip: IPvAnyAddress | None = Field(
         default=None,
         description="The IP address (IPv4 or IPv6) at which the ingress can reach this unit. Defaults to the unit's bind address for the relation, and is omitted if Juju doesn't provide one.",
         examples=["10.1.2.3"],

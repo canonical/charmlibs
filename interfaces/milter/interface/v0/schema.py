@@ -21,7 +21,7 @@ class ProviderUnitData(BaseModel):
 
     port: int = Field(
         ge=1,
-        le=65536,
+        le=65535,
         description="The TCP port that the milter listens on, on this unit's ingress address.",
         title="Port",
         examples=[8892, 8893],
