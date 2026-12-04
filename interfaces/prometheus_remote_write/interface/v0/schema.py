@@ -190,6 +190,24 @@ class AlertRules(BaseModel):
     )
 
 
+class ScrapeMetadata(BaseModel):
+    """The Juju topology of the requirer."""
+
+    model: str = Field(description='The name of the model.', examples=['some-model'])
+    model_uuid: str = Field(
+        description='The UUID of the model.', examples=['00000000-0000-0000-0000-000000000000']
+    )
+    application: str = Field(
+        description='The name of the application.', examples=['consumer-charm']
+    )
+    unit: str | None = Field(
+        default=None, description='The name of the unit.', examples=['consumer-charm/0']
+    )
+    charm_name: str | None = Field(
+        default=None, description='The name of the charm.', examples=['consumer-charm']
+    )
+
+
 _JSON_RULES = (
     '{"groups": [{"name": "some-model_00000000-0000-0000-0000-000000000000_consumer-charm_alerts", '
     '"rules": [{"alert": "ConsumerCharmUnavailable", "annotations": {"description": "The Consumer Charm '
@@ -274,9 +292,9 @@ class RequirerAppData(_BareStringDatabag):
         description='The requirer\'s alert and recording rules, in the format of a Prometheus rule file. The value is either a JSON object, or, if the provider advertises the `lzma` encoding, the same object LZMA-compressed and base64-encoded, which keeps large rule sets below the Juju relation data size limit. The compressed string can also be JSON-encoded. To read compressed rules, pipe the value through `base64 -d | xz -d | jq`.',
         examples=[{}, _LZMA_RULES],
     )
-    scrape_metadata: dict[str, str | None] | None = Field(
+    scrape_metadata: ScrapeMetadata | None = Field(
         default=None,
-        description='The Juju topology of the requirer, as a JSON object. The provider uses it to name the alert rules if the rules have no topology labels.',
+        description='The Juju topology of the requirer. The provider uses it to name the alert rules if the rules have no topology labels.',
         examples=[
             {
                 'model': 'some-model',
@@ -299,8 +317,10 @@ class RequirerAppData(_BareStringDatabag):
         )
 
     @field_serializer('scrape_metadata')
-    def _dump_metadata(self, value: dict[str, str | None] | None) -> str | None:
-        return None if value is None else json.dumps(value)
+    def _dump_metadata(self, value: ScrapeMetadata | None) -> str | None:
+        if value is None:
+            return None
+        return json.dumps(value.model_dump(mode='json', exclude_unset=True))
 
 
 RequirerUnitData = None
