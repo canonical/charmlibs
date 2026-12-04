@@ -166,7 +166,7 @@ class RequirerAppData(_BareStringDatabag):
     retry_errors: Optional[str] = Field(
         None,
         alias="retry-errors",
-        description='Specifies in which cases a request should be retried against the next server. Comma-separated list, e.g. "error,timeout,http_502,http_503,http_504". See http://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream for more details. Unrecognised values will be ignored. The nginx default will be used if this is set to an empty value.',
+        description='Specifies in which cases a request should be retried against the next server. Comma-separated list, for example "error,timeout,http_502,http_503,http_504". See http://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream for more details. Unrecognised values will be ignored. The nginx default will be used if this is set to an empty value.',
         examples=["error,timeout,http_502,http_503,http_504"],
         title="Retry Errors",
     )
