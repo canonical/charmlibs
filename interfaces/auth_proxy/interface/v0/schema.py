@@ -34,6 +34,8 @@ def _dump_json(value: object) -> str | None:
 
 
 class RequirerAppData(_BareStringDatabag):
+    """The requirer's app data."""
+
     model_config = ConfigDict(
         strict=True,
         json_schema_extra={

@@ -172,6 +172,8 @@ def _dump_providers(value: list[BaseModel]) -> str:
 
 
 class ProviderAppData(_BareStringDatabag):
+    """The provider's app data."""
+
     model_config = ConfigDict(
         strict=True,
         json_schema_extra={
@@ -238,6 +240,8 @@ class ExternalIdpRequirer(BaseModel):
 
 
 class RequirerAppData(_BareStringDatabag):
+    """The requirer's app data."""
+
     model_config = ConfigDict(
         strict=True,
         json_schema_extra={
