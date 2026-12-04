@@ -1,6 +1,37 @@
 """This file defines the schemas for the provider and requirer sides of the prometheus_scrape interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+import json
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
+
+
+class _JsonDatabag(BaseModel):
+    """Base class for relation data models that JSON encode every entry, and leave out unset ones."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> Any:
+        """Decode Juju's string as JSON, as Ops does by default."""
+        return json.loads(value)
+
+    @staticmethod
+    def __juju_encoder__(value: Any) -> str:
+        """Convert `None` to "", erasing the value, rather than writing `null`, which the libraries can't read."""
+        return '' if value is None else json.dumps(value)
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
 
 
 class AlertRuleModel(BaseModel):
@@ -164,7 +195,7 @@ class ScrapeMetadataModel(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_JsonDatabag):
     """App data model for the provider side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
@@ -185,36 +216,71 @@ class ProviderAppData(BaseModel):
                     '"application": "zinc-k8s", "unit": "zinc-k8s/0", "charm_name": "zinc-k8s"}',
                 },
                 {
-                    'alert_rules': '{"groups": [{"name": "global_rules", "rules": [{"expr": '
-                    '"rate(http_requests_total[5m])", "labels": {}, "record": "job:http_requests:rate5m"}]}]}',
+                    'alert_rules': '{"groups": [{"name": "global_rules", "rules": [{"record": "job:http_requests:rate5m", "expr": '
+                    '"rate(http_requests_total[5m])", "labels": {}}]}]}',
                 },
             ]
         }
     )
 
-    alert_rules: Json[AlertRulesModel] | None = Field(
+    alert_rules: AlertRulesModel | None = Field(
         default=None,
-        description='The alert and recording rules for the provider, in the format of a Prometheus rule file, as a JSON object. By default, the library loads them from `src/prometheus_alert_rules`.',
+        description='The alert and recording rules for the provider, in the format of a Prometheus rule file. By default, the library loads them from `src/prometheus_alert_rules`.',
         examples=[
-            '{"groups": [{"name": "an_alert_rule_group", "rules": [{"alert": "SomethingIsUp", "expr": "something_bad == 1", "for": "0m", "labels": {"some-label": "some-value"}}]}]}',
-            '{}',
+            {
+                'groups': [
+                    {
+                        'name': 'an_alert_rule_group',
+                        'rules': [
+                            {
+                                'alert': 'SomethingIsUp',
+                                'expr': 'something_bad == 1',
+                                'for': '0m',
+                                'labels': {'some-label': 'some-value'},
+                            }
+                        ],
+                    }
+                ]
+            },
+            {},
         ],
     )
-    scrape_jobs: Json[list[ScrapeJobModel]] | None = Field(
+    scrape_jobs: list[ScrapeJobModel] | None = Field(
         default=None,
-        description='The scrape jobs for the requirer to run, as a JSON list. Absent if the provider only forwards rules.',
-        examples=['[{"metrics_path": "/metrics", "static_configs": [{"targets": ["*:4080"]}]}]'],
+        description='The scrape jobs for the requirer to run. Absent if the provider only forwards rules.',
+        examples=[[{'metrics_path': '/metrics', 'static_configs': [{'targets': ['*:4080']}]}]],
     )
-    scrape_metadata: Json[ScrapeMetadataModel] | None = Field(
+    scrape_metadata: ScrapeMetadataModel | None = Field(
         default=None,
-        description='The Juju topology of the provider, as a JSON object, which the requirer uses to label the metrics and name the jobs and rules. Absent if the provider only forwards rules.',
+        description='The Juju topology of the provider, which the requirer uses to label the metrics and name the jobs and rules. Absent if the provider only forwards rules.',
         examples=[
-            '{"model": "cos", "model_uuid": "c2e9f4d5-dcb3-4870-8509-330eb9745ee8", "application": "zinc-k8s", "unit": "zinc-k8s/0", "charm_name": "zinc-k8s"}'
+            {
+                'model': 'cos',
+                'model_uuid': 'c2e9f4d5-dcb3-4870-8509-330eb9745ee8',
+                'application': 'zinc-k8s',
+                'unit': 'zinc-k8s/0',
+                'charm_name': 'zinc-k8s',
+            }
         ],
     )
 
+    @field_serializer('alert_rules', 'scrape_metadata')
+    def _dump_model(self, value: BaseModel | None) -> dict[str, Any] | None:
+        # Only write the keys that are set, as the library does.
+        return (
+            None
+            if value is None
+            else value.model_dump(mode='json', by_alias=True, exclude_unset=True)
+        )
 
-class ProviderUnitData(BaseModel):
+    @field_serializer('scrape_jobs')
+    def _dump_jobs(self, value: list[ScrapeJobModel] | None) -> list[dict[str, Any]] | None:
+        if value is None:
+            return None
+        return [job.model_dump(mode='json', by_alias=True, exclude_unset=True) for job in value]
+
+
+class ProviderUnitData(_BareStringDatabag):
     """Unit data model for the provider side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
@@ -279,7 +345,7 @@ class RequirerEventModel(BaseModel):
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_JsonDatabag):
     """App data model for the requirer side of the prometheus_scrape interface."""
 
     model_config = ConfigDict(
@@ -291,11 +357,16 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    event: Json[RequirerEventModel] | None = Field(
+    event: RequirerEventModel | None = Field(
         default=None,
-        description='Feedback to the provider about the scrape jobs and rules it published, as a JSON object.',
-        examples=['{}', '{"errors": "error validating: rule 0: could not parse expression"}'],
+        description='Feedback to the provider about the scrape jobs and rules it published.',
+        examples=[{}, {'errors': 'error validating: rule 0: could not parse expression'}],
     )
+
+    @field_serializer('event')
+    def _dump_event(self, value: BaseModel | None) -> dict[str, Any] | None:
+        # Only write the keys that are set, as the library does.
+        return None if value is None else value.model_dump(mode='json', exclude_unset=True)
 
 
 RequirerUnitData = None

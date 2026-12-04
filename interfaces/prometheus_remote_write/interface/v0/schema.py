@@ -1,8 +1,60 @@
 """This file defines the schemas for the provider and requirer sides of the prometheus_remote_write interface."""
 
-from typing import Annotated, Literal
+import json
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, Json, StringConstraints
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_serializer,
+    field_validator,
+)
+
+
+class _JsonDatabag(BaseModel):
+    """Base class for relation data models that JSON encode every entry, and leave out unset ones."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> Any:
+        """Decode Juju's string as JSON, as Ops does by default."""
+        return json.loads(value)
+
+    @staticmethod
+    def __juju_encoder__(value: Any) -> str:
+        """Convert `None` to "", erasing the value, rather than writing `null`, which the libraries can't read."""
+        return '' if value is None else json.dumps(value)
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return '' if value is None else value
+
+
+def _load_alert_rules(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value  # A bare compressed string.
+
+
+def _load_json(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value  # __init__ argument was already deserialized.
+    return json.loads(value)
+
 
 CompressedAlertRules = Annotated[str, StringConstraints(pattern=r'^/Td6WFoA')]
 """Alert rules, LZMA-compressed and base64-encoded.
@@ -161,7 +213,7 @@ _LZMA_RULES = (
 )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_JsonDatabag):
     """App data model for the provider side of the prometheus_remote_write interface."""
 
     model_config = ConfigDict(
@@ -176,16 +228,21 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    alert_rules_encodings: Json[list[Literal['json', 'lzma']]] | None = Field(
+    alert_rules_encodings: list[Literal['json', 'lzma']] | None = Field(
         default=None,
-        description='The encodings that the provider can read the requirer\'s `alert_rules` in, as a JSON list. `json` is a plain JSON object, and `lzma` is the same object LZMA-compressed and base64-encoded. A provider that does not set this is assumed to read only `json`.',
-        examples=['["lzma", "json"]'],
+        description='The encodings that the provider can read the requirer\'s `alert_rules` in. `json` is a plain JSON object, and `lzma` is the same object LZMA-compressed and base64-encoded. A provider that does not set this is assumed to read only `json`.',
+        examples=[['lzma', 'json']],
     )
-    event: Json[Event] | None = Field(
+    event: Event | None = Field(
         default=None,
-        description='Feedback to the requirer about the alert rules it published, as a JSON object.',
-        examples=['{"errors": "error validating rule: could not parse expression"}', '{}'],
+        description='Feedback to the requirer about the alert rules it published.',
+        examples=[{'errors': 'error validating rule: could not parse expression'}, {}],
     )
+
+    @field_serializer('event')
+    def _dump_event(self, value: BaseModel | None) -> dict[str, Any] | None:
+        # Only write the keys that are set, as the library does.
+        return None if value is None else value.model_dump(mode='json', exclude_unset=True)
 
 
 class ProviderUnitData(BaseModel):
@@ -202,13 +259,13 @@ class ProviderUnitData(BaseModel):
         }
     )
 
-    remote_write: Json[RemoteWrite] = Field(
-        description='The remote write endpoint of the unit, as a JSON object.',
-        examples=['{"url": "http://192.168.1.2:9090/api/v1/write"}'],
+    remote_write: RemoteWrite = Field(
+        description='The remote write endpoint of the unit.',
+        examples=[{'url': 'http://192.168.1.2:9090/api/v1/write'}],
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     """App data model for the requirer side of the prometheus_remote_write interface."""
 
     model_config = ConfigDict(
@@ -217,17 +274,37 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    alert_rules: Json[AlertRules | CompressedAlertRules] | CompressedAlertRules = Field(
+    alert_rules: AlertRules | CompressedAlertRules = Field(
         description='The requirer\'s alert and recording rules, in the format of a Prometheus rule file. The value is either a JSON object, or, if the provider advertises the `lzma` encoding, the same object LZMA-compressed and base64-encoded, which keeps large rule sets below the Juju relation data size limit. The compressed string can also be JSON-encoded. To read compressed rules, pipe the value through `base64 -d | xz -d | jq`.',
-        examples=['{}', _LZMA_RULES],
+        examples=[{}, _LZMA_RULES],
     )
-    scrape_metadata: str | None = Field(
+    scrape_metadata: dict[str, str | None] | None = Field(
         default=None,
         description='The Juju topology of the requirer, as a JSON object. The provider uses it to name the alert rules if the rules have no topology labels.',
         examples=[
-            '{"model": "some-model", "model_uuid": "00000000-0000-0000-0000-000000000000", "application": "consumer-charm", "charm_name": "consumer-charm"}'
+            {
+                'model': 'some-model',
+                'model_uuid': '00000000-0000-0000-0000-000000000000',
+                'application': 'consumer-charm',
+                'charm_name': 'consumer-charm',
+            }
         ],
     )
+
+    _load_rules = field_validator('alert_rules', mode='before')(_load_alert_rules)
+    _load_metadata = field_validator('scrape_metadata', mode='before')(_load_json)
+
+    @field_serializer('alert_rules')
+    def _dump_alert_rules(self, value: AlertRules | str) -> str:
+        if isinstance(value, str):
+            return value
+        return json.dumps(
+            value.model_dump(mode='json', by_alias=True, exclude_unset=True), sort_keys=True
+        )
+
+    @field_serializer('scrape_metadata')
+    def _dump_metadata(self, value: dict[str, str | None] | None) -> str | None:
+        return None if value is None else json.dumps(value)
 
 
 RequirerUnitData = None
