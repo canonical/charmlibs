@@ -17,7 +17,7 @@ class GrafanaDatasource(BaseModel):
     )
     grafana_uid: str = Field(
         description="The UID of the Grafana application that assigned the datasource UID.",
-        examples=["f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana"],
+        examples=["juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0"],
     )
 
 
@@ -29,9 +29,9 @@ class GrafanaSourceAppData(BaseModel):
             'examples': [
                 {
                     'datasources': '[{"type": "loki", "uid": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_loki_0", '
-                    '"grafana_uid": "f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana"}, '
+                    '"grafana_uid": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0"}, '
                     '{"type": "loki", "uid": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_loki_1", '
-                    '"grafana_uid": "f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana"}]',
+                    '"grafana_uid": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0"}]',
                 },
                 {'datasources': '[]'},
             ]
@@ -45,7 +45,7 @@ class GrafanaSourceAppData(BaseModel):
                 {
                     'type': 'tempo',
                     'uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo_0',
-                    'grafana_uid': 'f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana',
+                    'grafana_uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0',
                 }
             ]
         ],

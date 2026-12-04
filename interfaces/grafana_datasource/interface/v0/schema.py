@@ -138,13 +138,13 @@ class RequirerAppData(_BareStringDatabag):
         json_schema_extra={
             'examples': [
                 {
-                    'grafana_uid': 'f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana',
+                    'grafana_uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0',
                     'datasource_uids': '{"prometheus/0": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_prometheus_0", '
                     '"prometheus/1": "juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_prometheus_1"}',
                     'grafana_base_url': 'http://grafana-0.grafana-endpoints.cos.svc.cluster.local:3000',
                 },
                 {
-                    'grafana_uid': 'f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana',
+                    'grafana_uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0',
                     'datasource_uids': '{}',
                     'grafana_base_url': 'https://example.com/cos-grafana',
                     'app_datasource_uid': 'juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_tempo',
@@ -159,7 +159,7 @@ class RequirerAppData(_BareStringDatabag):
     )
     grafana_uid: str = Field(
         description="UID of the requirer application.",
-        examples=['f4d59020-c8e7-4053-8044-a2c1e5591c7f-grafana'],
+        examples=['juju_cos_f4d59020-c8e7-4053-8044-a2c1e5591c7f_grafana_0'],
     )
     grafana_base_url: str | None = Field(
         default=None,
