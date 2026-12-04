@@ -140,7 +140,7 @@ class ProviderAppData(_BareStringDatabag):
         title="Automatically allocated domain",
         description=(
             "A domain that the provider allocated for the requirer, and that resolves to the "
-            "requirer's addresses."
+            "requirer's addresses. It's a hostname, written without a trailing dot."
         ),
         examples=["1403f42c.example.com"],
     )
