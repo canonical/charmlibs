@@ -24,3 +24,7 @@ Keywords are as in RFC 2119.
 - MUST publish the complete list of entries it wants each time it updates `dns_entries`; leaving an entry out withdraws the request.
 - SHOULD ignore statuses for UUIDs that it didn't request.
 - MAY set `ddns-addresses` when the `ingress-address` of its units isn't publicly reachable, for example because it's behind a NAT.
+
+## Limitations
+
+The `charms.bind.dns_record` library doesn't implement `ddns-domain` or `ddns-addresses`, so `bind` never allocates domains. The `dns_integrator` library and the `dns-policy` charm implement them. Both fields are optional, so a charm that uses the `bind` library is unaffected by them.
