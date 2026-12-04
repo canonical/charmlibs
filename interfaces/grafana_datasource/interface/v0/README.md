@@ -9,6 +9,7 @@ Keywords are as in RFC 2119.
 - MUST serve an API that Grafana can query as a datasource of the `type` it sets. The types are in Grafana's [datasources documentation](https://grafana.com/docs/grafana/latest/datasources/).
 - MUST write `grafana_source_data` to its app data from the leader unit.
 - MUST write the URL of each unit's server to `grafana_source_host` in that unit's unit data, or the URL of a single address for the whole application, such as a load balancer or an ingress, to `grafana_source_app_host` in its app data from the leader unit, or both.
+- SHOULD also write `grafana_source_host` if the requirer might use version 0 of the `grafana_source` library, which only reads that field.
 - MUST update the URLs when they change.
 - MAY share the datasource UIDs that the requirer writes with other charms, for correlation.
 
