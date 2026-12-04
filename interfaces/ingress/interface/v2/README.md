@@ -19,6 +19,6 @@ Keywords are as in RFC 2119.
 - MUST write the application data from the leader unit.
 - MUST have every unit write its own unit data, so that the provider can reach each unit.
 - SHOULD rewrite its data when leadership changes and when the charm is upgraded.
-- MUST declare the endpoint with `limit: 1`, because the ingress URL is per application.
+- SHOULD declare the endpoint with `limit: 1`; the library writes its request on every relation but only reads the URL from the first.
 - MUST NOT use a URL until the provider has written one, and SHOULD stop using it when the relation is removed.
 - SHOULD NOT rely on the provider honouring `scheme`; a backend that only serves HTTPS might not be reachable through every provider.

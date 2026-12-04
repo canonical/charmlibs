@@ -18,5 +18,5 @@ Version 1 is deprecated: new charms SHOULD use version 2, which load-balances ac
 
 - MUST write the application data from the leader unit.
 - SHOULD rewrite its data when leadership changes and when the charm is upgraded.
-- MUST declare the endpoint with `limit: 1`, because the ingress URL is per application.
+- SHOULD declare the endpoint with `limit: 1`; the library writes its request on every relation but only reads the URL from the first.
 - MUST NOT use a URL until the provider has written one, and SHOULD stop using it when the relation is removed.
