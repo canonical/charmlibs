@@ -52,7 +52,7 @@ Only include this section if the flow between the sides needs explaining, for ex
 
 ### Behavior
 
-List the expectations for each side of the relation, under `### Requirer` and `### Provider` subheadings. Use bullets phrased as "Is expected to ...". These are the criteria a charm must meet to be considered compatible with the interface. These criteria should be the source of truth for validators written to check compliance with interfaces, and must be kept up-to-date with library behaviour.
+List the expectations for each side of the relation, under `### Requirer` and `### Provider` subheadings. Use RFC 2119 keywords (MUST, SHOULD, MAY), and start the section with "Keywords are as in RFC 2119." These are the criteria a charm must meet to be considered compatible with the interface. These criteria should be the source of truth for validators written to check compliance with interfaces, and must be kept up-to-date with library behaviour.
 
 ## Write the interface metadata
 
