@@ -72,7 +72,7 @@ class ProviderAppData(_BareStringDatabag):
                     'jwt_access_token': 'True',
                     'groups': 'groups',
                     'client_id': '07b5e6b2-5c5b-4a3e-9f2e-3c1d2b6a7f10',
-                    'client_secret_id': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/1ou9idxgecii2pb9cqez',
+                    'client_secret_id': 'secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog',
                 },
                 {
                     'issuer_url': 'https://idp.example.com',
@@ -131,7 +131,7 @@ class ProviderAppData(_BareStringDatabag):
         description=(
             "The ID of the Juju secret that holds the client's secret, under the `secret` key."
         ),
-        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/1ou9idxgecii2pb9cqez'],
+        examples=['secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub7fubg2s77p3niog'],
     )
     groups: str | None = Field(
         default=None,
