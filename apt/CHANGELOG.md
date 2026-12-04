@@ -1,3 +1,7 @@
+# 1.0.1 - 4 December 2026
+
+Raise `PackageNotFoundError` instead of `KeyError` for virtual packages in `from_apt_cache`.
+
 # 1.0.0.post1 - 16 June 2026
 
 Update project URLs.
