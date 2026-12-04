@@ -43,10 +43,7 @@ class ProviderAppData(_BareStringDatabag):
         min_length=1,
         description="The ID of a Juju secret that holds the API credentials, under the `user` and `password` keys.",
         title="User credentials secret",
-        examples=[
-            "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0",
-            "secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0",
-        ],
+        examples=["secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0"],
     )
 
 
