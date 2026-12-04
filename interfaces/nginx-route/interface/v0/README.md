@@ -22,4 +22,4 @@ Keywords are as in RFC 2119.
 
 ## Precedence in the Nginx Ingress Integrator charm
 
-The app data keys match the options of the Nginx Ingress Integrator charm's configuration. When an option is set in that charm's configuration, it takes precedence over the value in the relation, except for `service-name`, `service-port`, and `path-routes`, where the relation value takes precedence. Options whose configuration default is not empty, such as `max-body-size` and the `proxy-*` timeouts, therefore only take effect from the relation when the charm's configuration sets them to 0.
+The app data keys match the options of the Nginx Ingress Integrator charm's configuration. When an option is set in that charm's configuration, it takes precedence over the value in the relation, except for `service-name` and `service-port`, where the relation value takes precedence. Options whose configuration default is not empty, such as `max-body-size` and the `proxy-*` timeouts, therefore only take effect from the relation when the charm's configuration sets them to 0.
