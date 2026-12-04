@@ -399,6 +399,8 @@ class DebianPackage:
             ['dpkg', '--print-architecture'], universal_newlines=True
         ).strip()
         arch = arch if arch else system_arch
+        if version is None:
+            version = ''
 
         # Regexps are a really terrible way to do this. Thanks dpkg
         output = ''
@@ -471,6 +473,8 @@ class DebianPackage:
             span.set_attribute('argv', cmd)
             system_arch = check_output(cmd, universal_newlines=True).strip()
         arch = arch if arch else system_arch
+        if version is None:
+            version = ''
 
         # Regexps are a really terrible way to do this. Thanks dpkg
         keys = ('Package', 'Architecture', 'Version')
