@@ -18,6 +18,8 @@ class _BareStringDatabag(BaseModel):
 
 
 class ProviderAppData(_BareStringDatabag):
+    """The provider's app data."""
+
     model_config = ConfigDict(
         strict=True,
         json_schema_extra={

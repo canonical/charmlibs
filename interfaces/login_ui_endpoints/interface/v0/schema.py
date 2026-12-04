@@ -1,3 +1,5 @@
+# Copyright 2023 Canonical
+# See LICENSE file for licensing details.
 """This file defines the schemas for the provider and requirer sides of the `login_ui_endpoints` interface."""
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,6 +20,8 @@ class _BareStringDatabag(BaseModel):
 
 
 class ProviderAppData(_BareStringDatabag):
+    """The provider's app data."""
+
     model_config = ConfigDict(
         strict=True,
         json_schema_extra={
