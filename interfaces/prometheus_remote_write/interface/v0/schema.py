@@ -1,7 +1,7 @@
 """This file defines the schemas for the provider and requirer sides of the prometheus_remote_write interface."""
 
 import json
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from pydantic import (
     BaseModel,
@@ -243,9 +243,9 @@ class ProviderAppData(_JsonDatabag):
         }
     )
 
-    alert_rules_encodings: list[Literal['json', 'lzma']] | None = Field(
+    alert_rules_encodings: list[str] | None = Field(
         default=None,
-        description='The encodings that the provider can read the requirer\'s `alert_rules` in. `json` is a plain JSON object, and `lzma` is the same object LZMA-compressed and base64-encoded. A provider that does not set this is assumed to read only `json`.',
+        description='The encodings that the provider can read the requirer\'s `alert_rules` in. `json` and `lzma` are the encodings so far: `json` is a plain JSON object, and `lzma` is the same object LZMA-compressed and base64-encoded. A provider that does not set this is assumed to read only `json`.',
         examples=[['lzma', 'json']],
     )
     event: Event | None = Field(
