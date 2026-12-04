@@ -17,7 +17,7 @@ Keywords are as in RFC 2119.
 - If it publishes `scrape_metadata`, MUST add its Juju topology to every rule as labels. A provider that only forwards rules MAY leave them out.
 - MUST put any other label matchers it wants as labels on the rule, so that the requirer can add them to the expression.
 - MAY leave the Juju topology label matchers out of the rule expressions, since the requirer adds them.
-- MUST NOT replace the Juju topology labels that the requirer adds to its metrics.
+- MUST NOT use `relabel_configs` or `metric_relabel_configs` in its scrape jobs to replace the Juju topology labels that the requirer adds to the metrics.
 - MAY show the errors that the requirer reports in `event` in its own status.
 
 ### Requirer
