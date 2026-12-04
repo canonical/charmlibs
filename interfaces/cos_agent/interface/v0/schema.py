@@ -18,8 +18,8 @@ from pydantic import (
 )
 
 _DASHBOARD = (
-    '/Td6WFoAAATm1rRGAgAhARQAAAD/5+wJ4ABSAEhdAD2IiobUVOndN3jT8g7f/wy5Iv4mALoZnNBKF3Zbl05h'
-    'bCq7/TQMxp2U26ZlkkT5LdnOpK8iruD85s/0K20znur5LjYnRbHbAAD0GexJReZchgABZFPGG3XTH7bzfQEAAAAABFla'
+    '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4ABSAEhdAD2IiobUVOndN3jT8g7gD9oHqQlq037uICk5rBvFMeg6Te1+'
+    '80IzF8Xcl/ieQudsuv+c1Q+PZn2eCD+/xu2KOzT7Z3Gmd+asjgD0GexJReZchgABZFPGG3XTH7bzfQEAAAAABFla'
 )
 _ALERT_RULES = (
     '{"groups": [{"name": "db_58b48ff0_zookeeper_HostHealth_rules", "rules": [{"alert": "HostDown", '

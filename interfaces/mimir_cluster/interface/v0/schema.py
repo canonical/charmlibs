@@ -124,7 +124,7 @@ class RequirerUnitData(BaseModel):
         json_schema_extra={
             'examples': [
                 {
-                    'juju_topology': '{"application": "mimir-read", "unit": "mimir-read/0", "charm_name": "mimir-worker-k8s"}',
+                    'juju_topology': '{"application": "mimir-read", "charm_name": "mimir-worker-k8s", "unit": "mimir-read/0"}',
                     'address': '"mimir-read-0.mimir-read-endpoints.cos.svc.cluster.local"',
                 },
             ]

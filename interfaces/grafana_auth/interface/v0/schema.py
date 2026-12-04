@@ -1,6 +1,8 @@
 """This file defines the schemas for the provider and requirer sides of the grafana_auth interface."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class ProxyAuth(BaseModel):
@@ -103,6 +105,11 @@ class ProviderAppData(BaseModel):
             }
         ],
     )
+
+    @field_serializer('auth')
+    def _dump_auth(self, value: Auth) -> dict[str, Any]:
+        # Grafana turns every key into an environment variable, so only write the ones that are set.
+        return value.model_dump(mode='json', exclude_unset=True)
 
 
 class RequirerAppData(BaseModel):
