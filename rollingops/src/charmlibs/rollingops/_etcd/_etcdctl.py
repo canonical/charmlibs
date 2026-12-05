@@ -165,7 +165,7 @@ class Etcdctl:
         })
         return env
 
-    def ensure_initialized(self):
+    def ensure_initialized(self) -> None:
         """Checks whether the etcd config file for etcdctl is setup.
 
         Raises:

@@ -276,7 +276,7 @@ def test_owner_and_group(
     container_method = getattr(container_path, method)
     try:
         pathlib_result = pathlib_method()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # ContainerPath must raise whatever pathlib raised.
         with pytest.raises(type(e)):
             container_result = container_method()
     else:

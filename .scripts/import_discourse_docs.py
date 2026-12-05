@@ -46,6 +46,7 @@ import json
 import pathlib
 import re
 import urllib.request
+from typing import Any
 
 # Matches the numeric topic ID in a Discourse URL, e.g.
 # https://discourse.charmhub.io/t/<slug>/<topic_id>(/<post_number>)?
@@ -78,7 +79,7 @@ def _topic_id(url: str) -> int:
     return int(match.group(1))
 
 
-def _fetch(topic_id: int):
+def _fetch(topic_id: int) -> Any:
     """Download a Discourse topic as JSON, including the raw Markdown source."""
     url = f'https://discourse.charmhub.io/t/{topic_id}.json?include_raw=true'
     with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310  # trusted host

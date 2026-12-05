@@ -15,6 +15,7 @@
 """Common rolling-ops interface coordinating etcd-backed and peer-backed execution."""
 
 import logging
+from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -291,7 +292,7 @@ class RollingOpsManager(Object):
         if backend == ProcessingBackend.ETCD and self._etcd_backend is not None:
             try:
                 self._etcd_backend.enqueue_operation(operation)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # Fall back to peer on any etcd failure.
                 logger.warning(
                     'Failed to persist operation in etcd backend; falling back to peer: %s',
                     e,
@@ -337,7 +338,7 @@ class RollingOpsManager(Object):
 
         try:
             outcome = self._etcd_backend._on_run_with_lock()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Fall back to peer on any etcd failure.
             logger.warning(
                 'etcd backend failed while handling rollingops_lock_granted; '
                 'falling back to peer: %s',
@@ -400,7 +401,7 @@ class RollingOpsManager(Object):
         return backend_cls
 
     @contextmanager
-    def acquire_sync_lock(self, backend_id: str, timeout: int):
+    def acquire_sync_lock(self, backend_id: str, timeout: int) -> Iterator[None]:
         """Acquire a synchronous lock, using etcd when available and peer as fallback.
 
         This context manager first attempts to acquire the lock through the

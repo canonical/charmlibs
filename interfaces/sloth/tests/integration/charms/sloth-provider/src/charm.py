@@ -79,7 +79,7 @@ slos:
             logger.info(
                 "Provided SLO for service '%s' with %s%% objective", service_name, objective
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Test charm: report any error in the status.
             logger.error('Failed to provide SLO: %s', e)
             self.unit.status = ops.BlockedStatus(f'Failed to provide SLO: {e}')
 

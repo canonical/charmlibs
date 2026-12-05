@@ -101,7 +101,7 @@ class MeshPolicy(pydantic.BaseModel):
     endpoints: list[Endpoint] = Field(default_factory=lambda: list[Endpoint]())
 
     @pydantic.model_validator(mode='after')
-    def _validate(self):
+    def _validate(self) -> 'MeshPolicy':
         """Validate cross field constraints for the mesh policy."""
         if self.target_type == PolicyTargetType.app:
             self._validate_app_policy()
@@ -224,7 +224,7 @@ class ServiceMeshConsumer(Object):
             return
         self.update_service_mesh()
 
-    def update_service_mesh(self):
+    def update_service_mesh(self) -> None:
         """Update the service mesh.
 
         Gathers information from all relations of the charm and updates the mesh appropriately to
@@ -355,7 +355,7 @@ class ServiceMeshProvider(Object):
     def _on_config_changed(self, _event: EventBase) -> None:
         self.update_relations()
 
-    def update_relations(self):
+    def update_relations(self) -> None:
         """Update all relations with the labels needed to use the mesh."""
         if self._charm.unit.is_leader():
             data = ServiceMeshProviderAppData(

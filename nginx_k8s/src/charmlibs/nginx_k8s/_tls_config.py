@@ -41,7 +41,7 @@ class TLSConfigManager:
         self._container = container
         self._update_ca_certificates_on_restart = update_ca_certificates_on_restart
 
-    def reconcile(self, tls_config: TLSConfig | None):
+    def reconcile(self, tls_config: TLSConfig | None) -> None:
         """Reconcile container state."""
         if tls_config:
             self._sync_certificates(tls_config)

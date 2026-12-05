@@ -481,21 +481,21 @@ class IstioIngressRouteProvider(Object):
         return self._tls_enabled
 
     @property
-    def relations(self):
+    def relations(self) -> list['Relation']:
         """The list of Relation instances associated with this endpoint."""
         return list(self._charm.model.relations[self._relation_name])
 
-    def _on_relation_changed(self, event: RelationEvent):
+    def _on_relation_changed(self, event: RelationEvent) -> None:
         if self.is_ready(event.relation):
             self.update_ingress_address()
             self.on.ready.emit(relation=event.relation, app=event.relation.app)
 
-    def _on_relation_broken(self, event: RelationEvent):
+    def _on_relation_broken(self, event: RelationEvent) -> None:
         self.on.data_removed.emit(relation=event.relation, app=event.relation.app)
 
     def update_ingress_address(
         self, *, external_host: str | None = None, tls_enabled: bool | None = None
-    ):
+    ) -> None:
         """Ensure that requirers know the external host for istio-ingress."""
         if not self._charm.unit.is_leader():
             return
@@ -510,7 +510,7 @@ class IstioIngressRouteProvider(Object):
         self._external_host = host
         self._tls_enabled = tls
 
-    def wipe_ingress_data(self, relation: 'Relation'):
+    def wipe_ingress_data(self, relation: 'Relation') -> None:
         """Clear ingress data from relation.
 
         This removes the external_host and tls_enabled fields from the provider's
@@ -527,7 +527,7 @@ class IstioIngressRouteProvider(Object):
         try:
             relation.data[self._charm.app].pop('external_host', None)
             relation.data[self._charm.app].pop('tls_enabled', None)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # The relation may already be gone.
             log.warning(
                 'Error %s clearing ingress data for relation %s. '
                 'This may be a ghost of a dead relation.',
@@ -555,7 +555,7 @@ class IstioIngressRouteProvider(Object):
 
         try:
             return IstioIngressRouteConfig.model_validate_json(config_json)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Treat bad remote data as no config.
             log.error('Failed to parse config from %s: %s', relation, e)
             return None
 
@@ -629,7 +629,7 @@ class IstioIngressRouteRequirer(Object):
         """Is the IstioIngressRouteRequirer ready to submit data?"""
         return len(self._charm.model.relations[self._relation_name]) > 0
 
-    def submit_config(self, config: IstioIngressRouteConfig):
+    def submit_config(self, config: IstioIngressRouteConfig) -> None:
         """Submit an ingress configuration to istio-ingress.
 
         This method publishes routing configuration data to the

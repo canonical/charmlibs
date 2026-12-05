@@ -55,7 +55,7 @@ class SLOTestRequirerCharm(ops.CharmBase):
                 'services': ', '.join(slo.get('service', 'unknown') for slo in slos),
                 'slos': str(slos),
             })
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Test charm: fail the action on any error.
             event.fail(f'Failed to get SLOs: {e}')
 
     def _update_status(self):
@@ -70,7 +70,7 @@ class SLOTestRequirerCharm(ops.CharmBase):
                 )
             else:
                 self.unit.status = ops.ActiveStatus('No SLOs received yet')
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Test charm: report any error in the status.
             logger.error('Failed to get SLOs: %s', e)
             self.unit.status = ops.BlockedStatus(f'Error: {e}')
 

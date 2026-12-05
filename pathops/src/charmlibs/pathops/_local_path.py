@@ -236,7 +236,7 @@ class LocalPath(pathlib.PosixPath):
             _chown_if_needed(self, user=user, group=group)
 
 
-def _validate_user_and_group(user: str | None, group: str | None):
+def _validate_user_and_group(user: str | None, group: str | None) -> None:
     if user is not None:
         pwd.getpwnam(user)
     if group is not None:

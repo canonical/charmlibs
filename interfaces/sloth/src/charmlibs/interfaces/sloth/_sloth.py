@@ -289,7 +289,7 @@ class SlothRequirer(ops.Object):
             except ValidationError as e:
                 logger.warning('Invalid SLO spec from %s: %s', remote_app.name, e)
                 continue
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # Skip a bad remote app, keep the rest.
                 logger.warning('Failed to load SLO spec from %s: %s', remote_app.name, e)
                 continue
 

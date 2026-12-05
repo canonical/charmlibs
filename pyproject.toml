@@ -117,6 +117,11 @@ select = [
     "T201",
     # tryceratops: useless try-except
     "TRY203",
+    # flake8-annotations: missing return type on public and private functions
+    "ANN201",
+    "ANN202",
+    # flake8-blind-except
+    "BLE001",
 ]
 ignore = [
     # mccabe
@@ -168,6 +173,10 @@ ignore = [
 
     # print
     "T201",
+
+    # Missing return type annotation (public and private functions).
+    "ANN201",
+    "ANN202",
 ]
 # Repository scripts are command-line tools: printing is their output.
 "./.github/*" = ["T201"]

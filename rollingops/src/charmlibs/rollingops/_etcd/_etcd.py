@@ -133,7 +133,7 @@ class EtcdLease:
         except ProcessLookupError:
             # Already dead
             return
-        except Exception:
+        except Exception:  # noqa: BLE001  # Fall through to waiting and killing.
             try:
                 self.keepalive_proc.wait(timeout=2)
             except subprocess.TimeoutExpired:

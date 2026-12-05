@@ -273,7 +273,7 @@ class OpenFGAProvider(Object):
         if data.token_secret_id:
             try:
                 secret = self.model.get_secret(id=data.token_secret_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # Skip the update if the secret is unusable.
                 logger.error('Failed to get secret %s: %s', data.token_secret_id, e)
                 return
 

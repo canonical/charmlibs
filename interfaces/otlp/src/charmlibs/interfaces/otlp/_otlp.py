@@ -200,7 +200,7 @@ class OtlpRequirer:
         rule_store = inject_extra_labels_into_rules(rule_store, self._extra_alert_labels)
         return rule_store
 
-    def publish(self):
+    def publish(self) -> None:
         """Triggers programmatically the update of the relation data.
 
         These rule sources are included when publishing:

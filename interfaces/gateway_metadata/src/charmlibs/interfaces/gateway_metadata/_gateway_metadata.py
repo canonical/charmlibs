@@ -26,7 +26,7 @@ from ops.framework import Object
 from pydantic import BaseModel, ConfigDict, Field
 
 if TYPE_CHECKING:
-    from ops import CharmBase
+    from ops import CharmBase, Relation
 
 logger = logging.getLogger(__name__)
 
@@ -135,7 +135,7 @@ class GatewayMetadataRequirer(Object):
             logger.exception('Failed to parse metadata from %s', relation)
             return None
 
-    def _get_relation(self):
+    def _get_relation(self) -> Relation | None:
         """Get the gateway-metadata relation.
 
         Returns:

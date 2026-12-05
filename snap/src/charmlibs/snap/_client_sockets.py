@@ -34,7 +34,7 @@ class _UnixSocketConnection(http.client.HTTPConnection):
         super().__init__(host, timeout=timeout)
         self._socket_path = socket_path
 
-    def connect(self):
+    def connect(self) -> None:
         """Override connect to use Unix socket (instead of TCP socket)."""
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(self.timeout)
@@ -48,7 +48,7 @@ class UnixSocketHandler(urllib.request.AbstractHTTPHandler):
         super().__init__()
         self._socket_path = socket_path
 
-    def http_open(self, req: urllib.request.Request):
+    def http_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         """Override http_open to use a Unix socket connection (instead of TCP)."""
         return self.do_open(
             _UnixSocketConnection,  # type: ignore -- we don't implement all the optional init args

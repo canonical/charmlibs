@@ -131,7 +131,9 @@ class DatabagModel(pydantic.BaseModel):
             logger.debug(msg, exc_info=True)
             raise DataValidationError(msg) from e
 
-    def dump(self, databag: MutableMapping[str, Any] | None = None, clear: bool = True):
+    def dump(
+        self, databag: MutableMapping[str, Any] | None = None, clear: bool = True
+    ) -> MutableMapping[str, Any]:
         """Write the contents of this model to Juju databag.
 
         Args:
@@ -161,7 +163,9 @@ class DatabagModel(pydantic.BaseModel):
         databag.update({k: json.dumps(v) for k, v in dct.items()})
         return databag
 
-    def _dump_v1(self, databag: MutableMapping[str, Any] | None = None, clear: bool = True):
+    def _dump_v1(
+        self, databag: MutableMapping[str, Any] | None = None, clear: bool = True
+    ) -> MutableMapping[str, Any]:
         """Dump implementation for pydantic v1."""
         if clear and databag:
             databag.clear()
@@ -462,7 +466,7 @@ class CertificatesAvailableEvent(EventBase):
             "relation_id": self.relation_id,
         }
 
-    def restore(self, snapshot: dict[str, set[str] | int]):
+    def restore(self, snapshot: dict[str, set[str] | int]) -> None:
         """Restores snapshot."""
         self.certificates = snapshot["certificates"]
         self.relation_id = snapshot["relation_id"]
@@ -479,7 +483,7 @@ class CertificatesRemovedEvent(EventBase):
         """Return snapshot."""
         return {"relation_id": self.relation_id}
 
-    def restore(self, snapshot: dict[str, int]):
+    def restore(self, snapshot: dict[str, int]) -> None:
         """Restores snapshot."""
         self.relation_id = snapshot["relation_id"]
 

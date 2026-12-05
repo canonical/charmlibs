@@ -124,7 +124,7 @@ def is_empty_file(juju: jubilant.Juju, unit: str, path: str) -> bool:
     pathops_path = pathops.LocalPath(path)
     try:
         task = juju.exec(f'test ! -s {pathops_path}', unit=unit)
-    except Exception:
+    except Exception:  # noqa: BLE001  # Any failure to check means not empty.
         return False
 
     return task.status == 'completed' and task.return_code == 0
