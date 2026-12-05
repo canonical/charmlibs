@@ -120,11 +120,16 @@ class ProviderAppData(_BareStringDatabag):
         default=None,
         alias="resource-manifest",
         description=(
-            "The YAML manifest of the service account's Kubernetes resources. Only written"
-            " here if Juju secrets aren't supported; otherwise it's in the `secret-extra`"
-            " secret."
+            "The YAML manifest of the service account's Kubernetes resources, as several"
+            " documents separated by `---`. Only written here if Juju secrets aren't supported;"
+            " otherwise it's in the `secret-extra` secret."
         ),
-        examples=["apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: kyuubi\n"],
+        examples=[
+            "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: kyuubi\n  namespace: spark\n"
+            "---\n"
+            "apiVersion: v1\nkind: Secret\nmetadata:\n  name: integrator-hub-conf-kyuubi\n"
+            "  namespace: spark\n"
+        ],
         title="Resource manifest",
     )
 
