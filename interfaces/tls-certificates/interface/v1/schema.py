@@ -2,7 +2,7 @@
 
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 CA_CERT = (
     "-----BEGIN CERTIFICATE-----\nMIIDWDCCAkCgAwIBAgIUJUSFtceIq3nb...\n-----END CERTIFICATE-----\n"
@@ -227,26 +227,26 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    certificates: Json[list[Certificate]] | None = Field(
+    certificates: list[Certificate] | None = Field(
         default=None,
         description="The certificates that the provider has issued, as a JSON list.",
         title="Certificates",
-        examples=[json.dumps([CERTIFICATE_EXAMPLE])],
+        examples=[[CERTIFICATE_EXAMPLE]],
     )
-    request_errors: Json[list[RequestError]] | None = Field(
+    request_errors: list[RequestError] | None = Field(
         default=None,
         description=(
             "The certificate signing requests that the provider couldn't process, "
             "with the reason for each, as a JSON list."
         ),
         title="Request errors",
-        examples=[json.dumps([REQUEST_ERROR_EXAMPLE])],
+        examples=[[REQUEST_ERROR_EXAMPLE]],
     )
-    capabilities: Json[Capabilities] | None = Field(
+    capabilities: Capabilities | None = Field(
         default=None,
         description="A best-effort description of what the provider's certificate server supports, as a JSON object.",
         title="Capabilities",
-        examples=[json.dumps(CAPABILITIES_EXAMPLE)],
+        examples=[CAPABILITIES_EXAMPLE],
     )
 
 
@@ -273,11 +273,11 @@ class RequirerData(BaseModel):
         }
     )
 
-    certificate_signing_requests: Json[list[CertificateSigningRequest]] = Field(
+    certificate_signing_requests: list[CertificateSigningRequest] = Field(
         default_factory=list[CertificateSigningRequest],
         description="The certificate signing requests, as a JSON list.",
         title="Certificate signing requests",
-        examples=[json.dumps(CSRS_EXAMPLE)],
+        examples=[CSRS_EXAMPLE],
     )
 
 

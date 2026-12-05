@@ -1,9 +1,8 @@
 """This file defines the schemas for the provider and requirer sides of this relation interface."""
 
 import json
-from collections.abc import Mapping
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 CA_CERT = (
     "-----BEGIN CERTIFICATE-----\nMIIDPzCCAiegAwIBAgIUSV4nLL94rCgt...\n-----END CERTIFICATE-----\n"
@@ -46,7 +45,7 @@ class ProviderAppData(BaseModel):
         title="CA certificate",
         examples=[CA_CERT],
     )
-    credentials: Json[Mapping[str, str]] = Field(
+    credentials: dict[str, str] = Field(
         description=(
             "A JSON object that maps each requirer unit's nonce to the ID of the Juju secret with that unit's credentials."
             " The secret has a 'role-id' and a 'role-secret-id'."
@@ -54,7 +53,7 @@ class ProviderAppData(BaseModel):
             " 'wrapping-token' will contain the role-secret-id as a response-wrapping token."
         ),
         title="Credentials",
-        examples=[json.dumps(CREDENTIALS)],
+        examples=[CREDENTIALS],
     )
 
 

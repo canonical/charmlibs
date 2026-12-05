@@ -2,7 +2,7 @@
 
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 CA_CERT = (
     '-----BEGIN CERTIFICATE-----\nMIIDUDCCAjigAwIBAgIUJZ3V9DkTYg...\n-----END CERTIFICATE-----\n'
@@ -28,13 +28,13 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    certificates: Json[set[str]] = Field(
+    certificates: set[str] = Field(
         description=(
             'The certificates to transfer to the requirer, as a JSON list of '
             'certificates in PEM format. The list is empty when there are none.'
         ),
         title='Certificates',
-        examples=[json.dumps([CA_CERT, OTHER_CA_CERT]), '[]'],
+        examples=[{CA_CERT, OTHER_CA_CERT}, set()],
     )
     version: int = Field(
         default=1,
