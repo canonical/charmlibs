@@ -42,7 +42,6 @@ class AppSchema(BaseModel):
         examples=[False, True],
     )
     version: int = Field(
-        default=0,
         description='The version of this data model.',
         examples=[0],
     )
