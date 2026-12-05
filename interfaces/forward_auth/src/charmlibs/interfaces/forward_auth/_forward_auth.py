@@ -123,7 +123,7 @@ class ForwardAuthRelation(Object):
         try:
             for data in list(relation.data[self.model.app]):
                 relation.data[self.model.app].pop(data, '')
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Clearing data is best effort.
             logger.info(f'Failed to pop the relation data: {e}')
 
 

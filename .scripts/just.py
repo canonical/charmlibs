@@ -330,7 +330,9 @@ def functional(argv: list[str]) -> int:
     return 0
 
 
-def _coverage_cmds(pkg_dir: pathlib.Path, suite: str, python: str, pytest_args: list[str]):
+def _coverage_cmds(
+    pkg_dir: pathlib.Path, suite: str, python: str, pytest_args: list[str]
+) -> tuple[list[str | pathlib.Path], list[str | pathlib.Path]]:
     """Return cmds for `coverage run -m pytest` and `coverage report` for package and suite."""
     data_file_arg = f'--data-file=.report/coverage-{suite}-{python}.db'
     run = [

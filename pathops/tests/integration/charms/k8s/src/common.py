@@ -107,7 +107,7 @@ class Charm(ops.CharmBase):
             else:
                 raise ValueError(f'Unknown method: {method!r}')
             event.set_results({'user': path.owner(), 'group': path.group()})
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Test charm: fail the action on any error.
             tb = traceback.format_exc()
             msg = f'Exception: {e!r}\n{tb}'
             event.fail(msg)

@@ -43,11 +43,11 @@ class MyCharm(CharmBase):
         super().__init__(framework)
         self.tracing = TracingEndpointProvider(self, external_url=self.external_url)
 
-        requested_receivers = set(self.tracing.requested_protocols())  # type: ignore[reportUnknownMemberType,reportUnknownArgumentType]
+        requested_receivers = set(self.tracing.requested_protocols())
         if self.unit.is_leader():
-            self.tracing.publish_receivers(
-                [(p, self.get_receiver_url(p)) for p in requested_receivers]  # type: ignore[reportUnknownVariableType]
-            )
+            self.tracing.publish_receivers([
+                (p, self.get_receiver_url(p)) for p in requested_receivers
+            ])
 
     def get_receiver_url(self, protocol: ReceiverProtocol) -> str:
         if protocol == "otlp_grpc":

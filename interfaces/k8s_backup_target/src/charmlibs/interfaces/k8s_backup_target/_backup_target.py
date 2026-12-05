@@ -129,7 +129,7 @@ class K8sBackupTargetProvider(Object):
             for event in refresh_event:
                 self.framework.observe(event, self._send_data)
 
-    def _send_data(self, event: EventBase):
+    def _send_data(self, event: EventBase) -> None:
         """Handle any event where we should send data to the relation."""
         if not self._charm.model.unit.is_leader():
             logger.debug(

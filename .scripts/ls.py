@@ -43,8 +43,13 @@ import subprocess
 import tarfile
 import tempfile
 import tomllib
+import typing
+from typing import Any
 
 import yaml
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Iterator
 
 _REPO_ROOT = pathlib.Path(__file__).parent.parent
 
@@ -303,7 +308,7 @@ def _get_changed_versions_only(
 
 
 @contextlib.contextmanager
-def _snapshot_repo(ref: str | None):
+def _snapshot_repo(ref: str | None) -> Iterator[pathlib.Path]:
     """Yield a snapshot of the current repository at the specified reference in a temp dir.
 
     If `ref` is `None`, yield the current repository root instead.
@@ -451,13 +456,13 @@ def _get_interface_version(path: pathlib.Path, root: pathlib.Path = _REPO_ROOT) 
 
 
 @functools.cache
-def _pyproject_toml(package: pathlib.Path, root: pathlib.Path = _REPO_ROOT):
+def _pyproject_toml(package: pathlib.Path, root: pathlib.Path = _REPO_ROOT) -> dict[str, Any]:
     with (root / package / 'pyproject.toml').open('rb') as f:
         return tomllib.load(f)
 
 
 @functools.cache
-def _interface_yaml(path: pathlib.Path, root: pathlib.Path = _REPO_ROOT):
+def _interface_yaml(path: pathlib.Path, root: pathlib.Path = _REPO_ROOT) -> Any:
     version = _get_interface_version(path, root=root)
     with (root / path / 'interface' / f'v{version}' / 'interface.yaml').open() as f:
         return yaml.safe_load(f)

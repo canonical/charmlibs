@@ -40,7 +40,7 @@ def setup(app: sphinx.application.Sphinx) -> dict[str, str | bool]:
     return {'version': '1.0.0', 'parallel_read_safe': False, 'parallel_write_safe': False}
 
 
-def _generate(app: sphinx.application.Sphinx):
+def _generate(app: sphinx.application.Sphinx) -> None:
     _generate_libs_tables(app.confdir)
 
 

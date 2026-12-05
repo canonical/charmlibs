@@ -136,12 +136,12 @@ class Error(Exception):
         return f'<{type(self).__module__}.{type(self).__name__} {self.args}>'
 
     @property
-    def name(self):
+    def name(self) -> str:
         """Return a string representation of the model plus class."""
         return f'<{type(self).__module__}.{type(self).__name__}>'
 
     @property
-    def message(self):
+    def message(self) -> str:
         """Return the message passed as an argument."""
         return self.args[0]
 
@@ -274,7 +274,7 @@ class DebianPackage:
         """Returns the name of the package."""
         return self._name
 
-    def ensure(self, state: PackageState):
+    def ensure(self, state: PackageState) -> None:
         """Ensure that a package is in a given state.
 
         Args:
@@ -543,7 +543,7 @@ class Version:
         return f'{epoch}{self._version}'
 
     @property
-    def epoch(self):
+    def epoch(self) -> str:
         """Return the epoch for a package. May be empty."""
         return self._epoch
 
@@ -999,32 +999,32 @@ class DebianRepository:
         self._options = options
 
     @property
-    def enabled(self):
+    def enabled(self) -> bool:
         """Return whether or not the repository is enabled."""
         return self._enabled
 
     @property
-    def repotype(self):
+    def repotype(self) -> str:
         """Return whether it is binary or source."""
         return self._repotype
 
     @property
-    def uri(self):
+    def uri(self) -> str:
         """Return the URI."""
         return self._uri
 
     @property
-    def release(self):
+    def release(self) -> str:
         """Return which Debian/Ubuntu releases it is valid for."""
         return self._release
 
     @property
-    def groups(self):
+    def groups(self) -> list[str]:
         """Return the enabled package groups."""
         return self._groups
 
     @property
-    def filename(self):
+    def filename(self) -> str:
         """Returns the filename for a repository."""
         return self._filename
 
@@ -1040,14 +1040,14 @@ class DebianRepository:
         self._filename = fname
 
     @property
-    def gpg_key(self):
+    def gpg_key(self) -> str:
         """Returns the path to the GPG key for this repository."""
         if not self._gpg_key_filename and self._deb822_stanza is not None:
             self._gpg_key_filename = self._deb822_stanza.get_gpg_key_filename()
         return self._gpg_key_filename
 
     @property
-    def options(self):
+    def options(self) -> dict[str, str] | None:
         """Returns any additional repo options which are set."""
         return self._options
 
@@ -1123,9 +1123,9 @@ class DebianRepository:
             with fileinput.input(self._filename, inplace=True) as lines:
                 for line in lines:
                     if re.match(rf'^{re.escape(searcher)}\s', line):
-                        print(f'# {line}', end='')
+                        print(f'# {line}', end='')  # noqa: T201 (inplace writes stdout to the file)
                     else:
-                        print(line, end='')
+                        print(line, end='')  # noqa: T201 (inplace writes stdout to the file)
 
     def import_key(self, key: str) -> None:
         """Import an ASCII Armor key.
@@ -1403,7 +1403,7 @@ class RepositoryMapping(Mapping[str, DebianRepository]):
                 repos.extend(stanza.repos)
         return repos, errors
 
-    def load(self, filename: str):
+    def load(self, filename: str) -> None:
         """Load a one-line-style format repository source file into the cache.
 
         Args:

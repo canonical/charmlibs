@@ -150,7 +150,9 @@ def add_user(
     return user_info
 
 
-def add_group(group_name: str, system_group: bool = False, gid: int | None = None):
+def add_group(
+    group_name: str, system_group: bool = False, gid: int | None = None
+) -> grp.struct_group:
     """Add a group to the system.
 
     Will log but otherwise succeed if the group already exists.
@@ -184,7 +186,7 @@ def add_group(group_name: str, system_group: bool = False, gid: int | None = Non
     return group_info
 
 
-def add_user_to_group(username: str, group: str):
+def add_user_to_group(username: str, group: str) -> grp.struct_group:
     """Add a user to a group.
 
     Args:

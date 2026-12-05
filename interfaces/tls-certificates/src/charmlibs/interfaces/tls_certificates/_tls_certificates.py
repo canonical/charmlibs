@@ -91,7 +91,7 @@ class _OWASPLogger:
         self.application = application
         self._logger = logging.getLogger(__name__)
 
-    def log_event(self, event: str, level: int, description: str, **labels: str):
+    def log_event(self, event: str, level: int, description: str, **labels: str) -> None:
         if self.application and "application" not in labels:
             labels["application"] = self.application
         log = _OWASPLogEvent(
@@ -195,7 +195,9 @@ class _DatabagModel(pydantic.BaseModel):
             logger.debug(msg, exc_info=True)
             raise DataValidationError(msg) from e
 
-    def dump(self, databag: MutableMapping[str, str] | None = None, clear: bool = True):
+    def dump(
+        self, databag: MutableMapping[str, str] | None = None, clear: bool = True
+    ) -> MutableMapping[str, str]:
         """Write the contents of this model to Juju databag.
 
         Args:
@@ -225,7 +227,9 @@ class _DatabagModel(pydantic.BaseModel):
         databag.update({k: json.dumps(v) for k, v in dct.items()})
         return databag
 
-    def _dump_v1(self, databag: MutableMapping[str, str] | None = None, clear: bool = True):
+    def _dump_v1(
+        self, databag: MutableMapping[str, str] | None = None, clear: bool = True
+    ) -> MutableMapping[str, str]:
         """Dump implementation for pydantic v1."""
         if clear and databag:
             databag.clear()
@@ -754,7 +758,7 @@ class Certificate:
             ):
                 return cert_public_key.public_numbers() == key_public_key.public_numbers()
             return False
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Any failure means the key does not match.
             logger.warning("Failed to validate certificate and private key match: %s", e)
             return False
 
@@ -1440,7 +1444,7 @@ class CertificateAvailableEvent(EventBase):
             "chain": json.dumps([str(certificate) for certificate in self.chain]),
         }
 
-    def restore(self, snapshot: dict[str, str]):
+    def restore(self, snapshot: dict[str, str]) -> None:
         """Restore snapshot."""
         self.certificate = Certificate.from_string(snapshot["certificate"])
         self.certificate_signing_request = CertificateSigningRequest.from_string(
@@ -1476,7 +1480,7 @@ class CertificateDeniedEvent(EventBase):
             "error": error_json,
         }
 
-    def restore(self, snapshot: dict[str, str]):
+    def restore(self, snapshot: dict[str, str]) -> None:
         """Restore snapshot."""
         self.certificate_signing_request = CertificateSigningRequest.from_string(
             snapshot["certificate_signing_request"]
@@ -2174,7 +2178,7 @@ class TLSCertificatesRequiresV4(Object):
 
         return csrs, mode_map
 
-    def _configure(self, _: EventBase | None = None):
+    def _configure(self, _: EventBase | None = None) -> None:
         """Handle TLS Certificates Relation Data.
 
         This method is called during any TLS relation event.
@@ -2418,7 +2422,7 @@ class TLSCertificatesRequiresV4(Object):
 
         logger.warning("No matching secret found - Skipping renewal")
 
-    def _renew_certificate_request(self, csr: CertificateSigningRequest):
+    def _renew_certificate_request(self, csr: CertificateSigningRequest) -> None:
         """Remove existing CSR from relation data and create a new one."""
         # Resolve a callable request set here too: renewal runs on secret_expired,
         # which does not go through _configure, so without this the new CSR would
@@ -2939,7 +2943,7 @@ class TLSCertificatesRequiresV4(Object):
         except ModelError:
             logger.warning("Failed to update relation data")
 
-    def _send_certificate_requests(self):
+    def _send_certificate_requests(self) -> None:
         for certificate_request in self.certificate_requests:
             if not self._certificate_requested(certificate_request):
                 mode, private_key = self._get_mode_and_private_key(certificate_request)
@@ -3120,7 +3124,7 @@ class TLSCertificatesRequiresV4(Object):
                     return provider_certificate
         return None
 
-    def _find_available_certificates(self):
+    def _find_available_certificates(self) -> None:
         """Find available certificates and emit events.
 
         This method will find certificates that are available for the requirer's CSRs.
@@ -3226,7 +3230,7 @@ class TLSCertificatesRequiresV4(Object):
                 error=provider_error.error,
             )
 
-    def _cleanup_certificate_requests(self):
+    def _cleanup_certificate_requests(self) -> None:
         """Clean up certificate requests.
 
         Remove any certificate requests that falls into one of the following categories:
@@ -3578,7 +3582,9 @@ class TLSCertificatesProvidesV4(Object):
             return []
         return list(provider_relation_data.request_errors)
 
-    def _dump_provider_certificates(self, relation: Relation, certificates: list[_Certificate]):
+    def _dump_provider_certificates(
+        self, relation: Relation, certificates: list[_Certificate]
+    ) -> None:
         """Dump provider certificates to relation data, preserving request_errors."""
         try:
             provider_data = _ProviderApplicationData.load(relation.data[self.charm.app])
@@ -3594,7 +3600,7 @@ class TLSCertificatesProvidesV4(Object):
 
     def _dump_provider_request_errors(
         self, relation: Relation, request_errors: list[_RequestError]
-    ):
+    ) -> None:
         """Dump provider request errors to relation data, preserving certificates."""
         try:
             provider_data = _ProviderApplicationData.load(relation.data[self.charm.app])

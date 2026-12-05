@@ -67,7 +67,7 @@ def _is_connected(plug: str = _PLUG) -> bool:
 def _ensure_disconnected(plug: str = _PLUG) -> None:
     try:
         _snapd_interfaces.disconnect((_SNAP, plug))
-    except Exception:  # noqa: S110
+    except Exception:  # noqa: BLE001, S110  # The assert below checks the result.
         pass
     assert not _is_connected(plug)
 

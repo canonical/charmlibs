@@ -87,7 +87,7 @@ def test_chown(
             # although if the file already exists and the method is write_{bytes,text} then
             # it succeeds because we look up the user to avoid clobbering the file ownership
             prefix = 'Exception: '
-            assert e.task.message.startswith(prefix)
+            assert e.task.message.startswith(prefix)  # noqa: PT017 (only some parametrisations raise)
             msg = e.task.message[len(prefix) :]
             assert msg.startswith('LookupError')
             return

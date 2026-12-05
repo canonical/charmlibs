@@ -184,7 +184,7 @@ class NewVaultKvClientAttachedEvent(ops.RelationEvent):
             "nonce": self.nonce,
         }
 
-    def restore(self, snapshot: dict[str, Any]):
+    def restore(self, snapshot: dict[str, Any]) -> None:
         """Restore the value state from a given snapshot."""
         super().restore(snapshot)
         self.relation_id = snapshot["relation_id"]
@@ -224,7 +224,7 @@ class VaultKvProvides(ops.Object):
             self._on_vault_kv_relation_departed,
         )
 
-    def _on_relation_changed(self, event: ops.RelationChangedEvent):
+    def _on_relation_changed(self, event: ops.RelationChangedEvent) -> None:
         """Handle client changed relation.
 
         This handler will emit a new_vault_kv_client_attached event for each requiring unit
@@ -249,12 +249,12 @@ class VaultKvProvides(ops.Object):
                 nonce=event.relation.data[unit]["nonce"],
             )
 
-    def _on_vault_kv_relation_departed(self, event: ops.RelationDepartedEvent):
+    def _on_vault_kv_relation_departed(self, event: ops.RelationDepartedEvent) -> None:
         """Handle relation departed."""
         if event.departing_unit:
             self.on.vault_kv_client_detached.emit(unit_name=event.departing_unit.name)
 
-    def remove_unit_credentials(self, relation: ops.Relation, nonce: str | Iterable[str]):
+    def remove_unit_credentials(self, relation: ops.Relation, nonce: str | Iterable[str]) -> None:
         """Remove nonce(s) from the relation."""
         if not self.charm.unit.is_leader():
             return
@@ -314,7 +314,7 @@ class VaultKvProvides(ops.Object):
         vault_url: str,
         nonce: str,
         credentials_juju_secret_id: str,
-    ):
+    ) -> None:
         """Set the kv data on the relation."""
         if not self.charm.unit.is_leader():
             return
@@ -347,7 +347,7 @@ class VaultKvBaseEvent(ops.RelationEvent):
             relation_name=self.relation_name,
         )
 
-    def restore(self, snapshot: dict[str, Any]):
+    def restore(self, snapshot: dict[str, Any]) -> None:
         """Restore the value state from a given snapshot."""
         super().restore(snapshot)
         self.relation_id = snapshot["relation_id"]
@@ -406,7 +406,7 @@ class VaultKvRequires(ops.Object):
             self._on_vault_kv_relation_broken,
         )
 
-    def _handle_relation(self, _: ops.EventBase):
+    def _handle_relation(self, _: ops.EventBase) -> None:
         """Run when a new unit joins the relation or when the address of the unit changes.
 
         Set the secret backend in the application databag if we are the leader.
@@ -425,7 +425,7 @@ class VaultKvRequires(ops.Object):
                 relation,
             )
 
-    def _on_vault_kv_relation_changed(self, event: ops.RelationChangedEvent):
+    def _on_vault_kv_relation_changed(self, event: ops.RelationChangedEvent) -> None:
         """Handle relation changed."""
         if event.app is None:  # pyright: ignore[reportUnnecessaryComparison]
             logger.debug("No remote application yet")
@@ -441,7 +441,7 @@ class VaultKvRequires(ops.Object):
                 event.relation,
             )
 
-    def _on_vault_kv_relation_broken(self, event: ops.RelationBrokenEvent):
+    def _on_vault_kv_relation_broken(self, event: ops.RelationBrokenEvent) -> None:
         """Handle relation broken."""
         self.on.gone_away.emit()
 

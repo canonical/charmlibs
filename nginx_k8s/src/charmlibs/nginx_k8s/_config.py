@@ -248,7 +248,7 @@ class NginxConfig:
 
     """
 
-    _pid = '/tmp/nginx.pid'  # noqa
+    _pid = '/tmp/nginx.pid'  # noqa: S108
     otel_module_path = '/etc/nginx/modules/ngx_otel_module.so'
 
     _http_x_scope_orgid_map_config = NginxMapConfig(

@@ -53,7 +53,7 @@ def parse_timestamp(timestamp: str) -> dt.datetime | None:
     """Parse epoch timestamp string. Return None on errors."""
     try:
         return dt.datetime.fromtimestamp(float(timestamp), tz=dt.timezone.utc)
-    except Exception:
+    except Exception:  # noqa: BLE001  # Documented to return None on any error.
         return None
 
 

@@ -41,7 +41,7 @@ class Error(Exception):
     """Base class of most errors raised by this library."""
 
     @property
-    def message(self):
+    def message(self) -> str:
         """Return the message passed as an argument."""
         return self.args[0]
 

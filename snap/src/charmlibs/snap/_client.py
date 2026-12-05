@@ -57,27 +57,27 @@ _CONNECTION_RETRY_INTERVAL = 0.25
 _POLL_INTERVAL = 0.1
 
 
-def get(path: str, query: dict[str, Any] | None = None):
+def get(path: str, query: dict[str, Any] | None = None) -> object:
     """GET request to snapd REST API."""
     response = _retry_json_get(path, query=query)
     result = _decode(response)
     return _resolve(result)
 
 
-def get_logs(query: dict[str, Any] | None = None):
+def get_logs(query: dict[str, Any] | None = None) -> list[dict[str, str]]:
     """GET request to /v2/logs endpoint, which returns a stream of log entries."""
     response = _retry_json_get('/v2/logs', query=query)
     return _decode_logs(response)
 
 
-def post(path: str, body: dict[str, Any] | None = None):
+def post(path: str, body: dict[str, Any] | None = None) -> object:
     """POST request to snapd REST API."""
     response = _json_request('POST', path, body=body)
     result = _decode(response)
     return _resolve(result)
 
 
-def put(path: str, body: dict[str, Any] | None = None):
+def put(path: str, body: dict[str, Any] | None = None) -> object:
     """PUT request to snapd REST API."""
     response = _json_request('PUT', path, body=body)
     result = _decode(response)
@@ -297,7 +297,7 @@ def _make_error(response: dict[str, Any]) -> _errors.APIError:
 ###########
 
 
-def _resolve(result: object | _Change):
+def _resolve(result: object | _Change) -> object:
     """Wait for an async change to complete, or return a synchronous result unchanged."""
     if isinstance(result, _Change):
         return result.wait()
@@ -349,7 +349,7 @@ class _Change:
                         status=status,
                     )
 
-    def _poll(self):
+    def _poll(self) -> dict[str, Any]:
         response = _retry_json_get(f'/v2/changes/{self._id}', log=False)
         result = _decode(response)
         if not isinstance(result, dict):

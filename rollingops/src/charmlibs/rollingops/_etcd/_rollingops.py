@@ -43,7 +43,7 @@ class RollingOpsEtcdInconsistencyError(Exception):
     """Raised when unexpected or inconsistent etcd operation state is found."""
 
 
-def main():
+def main() -> None:
     """Run the etcd rolling-ops worker loop.
 
     This worker is responsible for processing the current unit's

@@ -89,7 +89,9 @@ def _append_automodule_on_source_read(
     source[0] = source[0] + AUTOMODULE_TEMPLATE.format(package=import_name)
 
 
-def _load_on_doctree_read(app: sphinx.application.Sphinx, doctree: docutils.nodes.document):
+def _load_on_doctree_read(
+    app: sphinx.application.Sphinx, doctree: docutils.nodes.document
+) -> None:
     """Load pickle file named after docname if it exists, and replace doctree contents in-place."""
     if app.config.package is not None:  # only load when not building docs for a specific package
         return
@@ -119,7 +121,7 @@ def _load_on_doctree_read(app: sphinx.application.Sphinx, doctree: docutils.node
 
 def _save_on_doctree_resolved(
     app: sphinx.application.Sphinx, doctree: docutils.nodes.document, docname: str
-):
+) -> None:
     """Dump doctree to pickle file named after docname."""
     package = app.config.package
     # only save when building docs for a specific package

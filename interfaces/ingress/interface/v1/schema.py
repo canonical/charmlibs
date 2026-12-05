@@ -22,6 +22,8 @@ Examples:
               }
 """
 
+from typing import Any
+
 import yaml
 from interface_tester.schema_base import DataBagSchema
 from pydantic import AnyHttpUrl, BaseModel, validator
@@ -35,7 +37,7 @@ class MyProviderData(BaseModel):
     ingress: Url
 
     @validator('ingress', pre=True)
-    def decode_ingress(cls, ingress):
+    def decode_ingress(cls, ingress) -> Any:
         return yaml.safe_load(ingress)
 
 

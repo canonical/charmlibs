@@ -26,7 +26,9 @@ from typing import TYPE_CHECKING
 from ._schema import IstioMetadataAppData
 
 if TYPE_CHECKING:
-    from ops import Application, CharmBase, RelationMapping
+    from collections.abc import Sequence
+
+    from ops import Application, CharmBase, Relation, RelationMapping
 
 log = logging.getLogger(__name__)
 
@@ -62,7 +64,7 @@ class IstioMetadataRequirer:
         self._relation_name = relation_name
 
     @property
-    def relations(self):
+    def relations(self) -> Sequence[Relation]:
         """Return relation instances for applications related to us on the monitored relation."""
         return self._charm_relation_mapping.get(self._relation_name, ())
 
@@ -121,11 +123,11 @@ class IstioMetadataProvider:
         self._relation_name = relation_name
 
     @property
-    def relations(self):
+    def relations(self) -> Sequence[Relation]:
         """Return the applications related to us under the monitored relation."""
         return self._charm_relation_mapping.get(self._relation_name, ())
 
-    def publish(self, root_namespace: str):
+    def publish(self, root_namespace: str) -> None:
         """Post istio-metadata to all related applications.
 
         This method writes to the relation's app data bag, and thus should never be

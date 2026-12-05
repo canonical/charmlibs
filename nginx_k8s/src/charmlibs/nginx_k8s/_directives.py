@@ -13,21 +13,21 @@ Directive: typing.TypeAlias = dict[str, typing.Any] | None
 temp_paths = (
     {
         'directive': 'client_body_temp_path',
-        'args': ['/tmp/client_temp'],  # noqa
+        'args': ['/tmp/client_temp'],  # noqa: S108
     },
     {
         'directive': 'proxy_temp_path',
-        'args': ['/tmp/proxy_temp_path'],  # noqa
+        'args': ['/tmp/proxy_temp_path'],  # noqa: S108
     },
     {
         'directive': 'fastcgi_temp_path',
-        'args': ['/tmp/fastcgi_temp'],  # noqa
+        'args': ['/tmp/fastcgi_temp'],  # noqa: S108
     },
     {
         'directive': 'uwsgi_temp_path',
-        'args': ['/tmp/uwsgi_temp'],  # noqa
+        'args': ['/tmp/uwsgi_temp'],  # noqa: S108
     },
-    {'directive': 'scgi_temp_path', 'args': ['/tmp/scgi_temp']},  # noqa
+    {'directive': 'scgi_temp_path', 'args': ['/tmp/scgi_temp']},  # noqa: S108
 )
 
 

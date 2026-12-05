@@ -109,6 +109,19 @@ select = [
     "W",
     # flake8-2020
     "YTT",
+    # pygrep-hooks: blanket noqa
+    "PGH004",
+    # flake8-pytest-style: assert on exception in except block
+    "PT017",
+    # flake8-print
+    "T201",
+    # tryceratops: useless try-except
+    "TRY203",
+    # flake8-annotations: missing return type on public and private functions
+    "ANN201",
+    "ANN202",
+    # flake8-blind-except
+    "BLE001",
 ]
 ignore = [
     # mccabe
@@ -157,7 +170,17 @@ ignore = [
 
     # Setting a permissive mask on a file or directory
     "S103",
+
+    # print
+    "T201",
+
+    # Missing return type annotation (public and private functions).
+    "ANN201",
+    "ANN202",
 ]
+# Repository scripts are command-line tools: printing is their output.
+"./.github/*" = ["T201"]
+"./.scripts/*" = ["T201"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

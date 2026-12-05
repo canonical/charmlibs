@@ -145,7 +145,7 @@ class DatabagModel(BaseModel):
             logger.debug(msg, exc_info=True)
             raise DataValidationError(msg) from e
 
-    def dump(self, databag: MutableMapping | None = None, clear: bool = True):
+    def dump(self, databag: MutableMapping | None = None, clear: bool = True) -> MutableMapping:
         """Write the contents of this model to Juju databag.
 
         :param databag: the databag to write the data to.
@@ -330,7 +330,7 @@ def _validate_relation_by_interface_and_direction(
     relation_name: str,
     expected_relation_interface: str,
     expected_relation_role: RelationRole,
-):
+) -> None:
     """Validate a relation.
 
     Verifies that the `relation_name` provided: (1) exists in metadata.yaml,
@@ -460,16 +460,16 @@ class TracingEndpointProvider(Object):
             self._on_relation_broken_event,
         )
 
-    def _on_relation_broken_event(self, e: RelationBrokenEvent):
+    def _on_relation_broken_event(self, e: RelationBrokenEvent) -> None:
         """Handle relation broken events."""
         self.on.broken.emit(e.relation)
 
-    def _on_relation_event(self, e: RelationEvent):
+    def _on_relation_event(self, e: RelationEvent) -> None:
         """Handle relation created/joined/changed events."""
         if self.is_requirer_ready(e.relation):
             self.on.request.emit(e.relation)
 
-    def is_requirer_ready(self, relation: Relation):
+    def is_requirer_ready(self, relation: Relation) -> bool:
         """Attempt to determine if requirer has already populated app data."""
         try:
             self._get_requested_protocols(relation)
@@ -490,9 +490,9 @@ class TracingEndpointProvider(Object):
             raise NotReadyError()
         return databag.receivers
 
-    def requested_protocols(self):
+    def requested_protocols(self) -> set[ReceiverProtocol]:
         """All receiver protocols that have been requested by our related apps."""
-        requested_protocols = set()
+        requested_protocols: set[ReceiverProtocol] = set()
         for relation in self.relations:
             try:
                 protocols = self._get_requested_protocols(relation)
@@ -506,7 +506,7 @@ class TracingEndpointProvider(Object):
         """All relations active on this endpoint."""
         return self._charm.model.relations[self._relation_name]
 
-    def publish_receivers(self, receivers: Sequence[RawReceiver]):
+    def publish_receivers(self, receivers: Sequence[RawReceiver]) -> None:
         """Let all requirers know that these receivers are active and listening."""
         if not self._charm.unit.is_leader():
             raise RuntimeError("only leader can do this")
@@ -637,7 +637,7 @@ class TracingEndpointRequirer(Object):
 
     def request_protocols(
         self, protocols: Sequence[ReceiverProtocol], relation: Relation | None = None
-    ):
+    ) -> None:
         """Publish the list of protocols which the provider should activate."""
         # todo: should we check if _is_single_endpoint and len(self.relations) > 1 and raise, here?
         relations = [relation] if relation else self.relations
@@ -675,7 +675,7 @@ class TracingEndpointRequirer(Object):
         relations = self.relations
         return relations[0] if relations else None
 
-    def is_ready(self, relation: Relation | None = None):
+    def is_ready(self, relation: Relation | None = None) -> bool:
         """Is this endpoint ready?"""
         relation = relation or self._relation
         if not relation:
@@ -696,7 +696,7 @@ class TracingEndpointRequirer(Object):
             return False
         return True
 
-    def _on_tracing_relation_changed(self, event):
+    def _on_tracing_relation_changed(self, event) -> None:
         """Notify the providers that there is new endpoint information available."""
         relation = event.relation
         if not self.is_ready(relation):
@@ -706,7 +706,7 @@ class TracingEndpointRequirer(Object):
         data = TracingProviderAppData.load(relation.data[relation.app])
         self.on.endpoint_changed.emit(relation, [i.dict() for i in data.receivers])  # type: ignore
 
-    def _on_tracing_relation_broken(self, event: RelationBrokenEvent):
+    def _on_tracing_relation_broken(self, event: RelationBrokenEvent) -> None:
         """Notify the providers that the endpoint is broken."""
         relation = event.relation
         self.on.endpoint_removed.emit(relation)  # type: ignore

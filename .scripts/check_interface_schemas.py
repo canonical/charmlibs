@@ -154,7 +154,7 @@ def _check(interface: str, path: pathlib.Path) -> list[str]:
     """Return a list of format problems with the schema at `path`, empty if it complies."""
     try:
         module = _import(interface, path)
-    except Exception as e:  # Report any import failure rather than crashing.
+    except Exception as e:  # noqa: BLE001  # Report any import failure rather than crashing.
         hint = ''
         if isinstance(e, ImportError) and e.name == 'interface_tester':
             hint = ' -- schemas must not depend on `pytest-interface-tester`'
@@ -226,7 +226,7 @@ def _check_round_trip(name: str, model: type[object]) -> list[str]:
     hint = ' -- add or fix `examples` on the fields involved'
     try:
         instance = _generate(model)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # Report any build failure as a problem.
         return [f"`{name}`: couldn't build an instance ({_summary(e)}){hint}"]
     result: dict[str, typing.Any] = {'stage': 'saving'}
 
@@ -235,7 +235,7 @@ def _check_round_trip(name: str, model: type[object]) -> list[str]:
             super().__init__(framework)
             framework.observe(self.on.start, self._on_start)
 
-        def _on_start(self, _: ops.StartEvent):
+        def _on_start(self, _: ops.StartEvent) -> None:
             relation = self.model.get_relation('schema')
             assert relation is not None
             encoder = getattr(model, '__juju_encoder__', None)

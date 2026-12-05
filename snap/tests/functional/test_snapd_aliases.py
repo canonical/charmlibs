@@ -48,7 +48,7 @@ def _cleanup_alias() -> None:
     """Remove the test alias if it exists, ignoring errors."""
     try:
         _snapd_aliases.unalias(_ALIAS)
-    except Exception:  # noqa: S110
+    except Exception:  # noqa: BLE001, S110  # Cleanup is best effort.
         pass
 
 

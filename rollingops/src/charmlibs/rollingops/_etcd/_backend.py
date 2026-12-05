@@ -161,7 +161,7 @@ class _EtcdRollingOpsBackend(Object):  # pyright: ignore[reportUnusedClass]
             return False
         try:
             self.etcdctl.ensure_initialized()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Any failure means etcd is unavailable.
             logger.debug('etcd backend unavailable: %s', e)
             return False
         return True
@@ -196,7 +196,7 @@ class _EtcdRollingOpsBackend(Object):  # pyright: ignore[reportUnusedClass]
 
         self.operations_store.request(operation)
 
-    def ensure_processing(self):
+    def ensure_processing(self) -> None:
         """Ensure that the etcd worker process is running.
 
         The worker is responsible for acquiring the asynchronous lock and

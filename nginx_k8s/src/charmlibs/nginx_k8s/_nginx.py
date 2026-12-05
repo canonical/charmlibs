@@ -58,13 +58,13 @@ class Nginx:
         self,
         nginx_config: str,
         tls_config: TLSConfig | None = None,
-    ):
+    ) -> None:
         """Configure pebble layer and restart if necessary."""
         if self._container.can_connect():
             self._reconcile_tls_config(tls_config)
             self._reconcile_nginx_config(nginx_config)
 
-    def _reconcile_tls_config(self, tls_config: TLSConfig | None = None):
+    def _reconcile_tls_config(self, tls_config: TLSConfig | None = None) -> None:
         if tls_config:
             self._configure_tls(
                 server_cert=tls_config.server_cert,
@@ -135,7 +135,7 @@ class Nginx:
             logger.debug('running update-ca-certificates')
             self._container.exec(['update-ca-certificates', '--fresh']).wait()
 
-    def _reconcile_nginx_config(self, nginx_config: str):
+    def _reconcile_nginx_config(self, nginx_config: str) -> None:
         should_restart = self._has_config_changed(nginx_config)
         self._container.push(self.NGINX_CONFIG, nginx_config, make_dirs=True)
         self._container.add_layer('nginx', self._pebble_layer(), combine=True)

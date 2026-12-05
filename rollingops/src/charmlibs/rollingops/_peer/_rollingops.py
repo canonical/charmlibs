@@ -22,7 +22,7 @@ from charmlibs.rollingops._common._utils import dispatch_lock_granted, setup_log
 from charmlibs.rollingops._peer._worker import PEER_LOG_FILENAME
 
 
-def main():
+def main() -> None:
     """Juju hook event dispatcher."""
     parser = argparse.ArgumentParser(description='RollingOps peer worker')
     parser.add_argument(
