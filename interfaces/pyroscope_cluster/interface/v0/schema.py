@@ -181,7 +181,7 @@ class RequirerAppData(BaseModel):
 
     role: Roles = Field(
         description="The roles that the worker application runs, sorted and separated by commas. "
-        "The roles are `all`, `querier`, `query-frontend`, `query-scheduler`, `ingester`, `distributor`, `compactor`, `store-gateway`, `tenant-settings`, `ad-hoc-profiles`, `query-backend`, `segment-writer`, `metastore`, `compaction-worker`. `all` is a meta-role that includes every other role.",
+        "The roles are `all`, `querier`, `query-frontend`, `query-scheduler`, `ingester`, `distributor`, `compactor`, `store-gateway`, `tenant-settings`, `ad-hoc-profiles`, `query-backend`, `segment-writer`, `metastore`, `compaction-worker`. `all` is a meta-role that includes every role of the running Pyroscope version.",
         examples=["all", "distributor,segment-writer"],
     )
 
