@@ -151,8 +151,8 @@ class Request(BaseModel):
         None,
         alias="entity-password",
         description=(
-            "Always `null`. The library adds the key, but sends the requested entity's password"
-            " in `password`."
+            "Always `null`. The library writes the key with no value, and sends the requested"
+            " entity's password in `password`."
         ),
         title="Entity password",
     )
