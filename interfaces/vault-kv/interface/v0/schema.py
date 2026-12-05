@@ -1,8 +1,9 @@
 """This file defines the schemas for the provider and requirer sides of this relation interface."""
 
 import json
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 CA_CERT = (
     "-----BEGIN CERTIFICATE-----\nMIIDPzCCAiegAwIBAgIUSV4nLL94rCgt...\n-----END CERTIFICATE-----\n"
@@ -13,7 +14,21 @@ CREDENTIALS = {
 }
 
 
-class ProviderAppData(BaseModel):
+class _BareStringDatabag(BaseModel):
+    """Base class for databag models that don't strictly JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
+
+
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -56,8 +71,19 @@ class ProviderAppData(BaseModel):
         examples=[CREDENTIALS],
     )
 
+    @field_validator("credentials", mode="before")
+    @classmethod
+    def _load_json(cls, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value  # __init__ argument was already deserialized.
+        return json.loads(value)
 
-class RequirerAppData(BaseModel):
+    @field_serializer("credentials")
+    def _dump_json(self, value: dict[str, str]) -> str:
+        return json.dumps(value, sort_keys=True)
+
+
+class RequirerAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -83,8 +109,12 @@ class RequirerAppData(BaseModel):
         examples=[300],
     )
 
+    @field_serializer("wrap_ttl")
+    def _dump_int(self, value: int | None) -> str | None:
+        return None if value is None else str(value)
 
-class RequirerUnitData(BaseModel):
+
+class RequirerUnitData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
