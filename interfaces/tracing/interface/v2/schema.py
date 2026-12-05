@@ -4,7 +4,7 @@
 
 import enum
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TransportProtocolType(str, enum.Enum):
@@ -77,13 +77,18 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    receivers: Json[list[Receiver]] = Field(
+    receivers: list[Receiver] = Field(
         ...,
         description="The receivers that the provider has enabled, each with the protocol it uses and its resolvable URL. "
         "This is empty if the provider supports none of the requested protocols.",
         examples=[
-            '[{"protocol": {"name": "otlp_grpc", "type": "grpc"}, "url": "tempo.cos.svc.cluster.local:4317"}]',
-            "[]",
+            [
+                {
+                    "protocol": {"name": "otlp_grpc", "type": "grpc"},
+                    "url": "tempo.cos.svc.cluster.local:4317",
+                }
+            ],
+            [],
         ],
     )
 
@@ -101,11 +106,11 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    receivers: Json[list[str]] = Field(
+    receivers: list[str] = Field(
         ...,
         description="The protocols that the requirer wants to use to send traces. "
         "The library accepts `zipkin`, `otlp_grpc`, `otlp_http`, `jaeger_grpc`, and `jaeger_thrift_http`.",
-        examples=['["otlp_grpc", "otlp_http"]', '["otlp_http"]'],
+        examples=[["otlp_grpc", "otlp_http"], ["otlp_http"]],
     )
 
 

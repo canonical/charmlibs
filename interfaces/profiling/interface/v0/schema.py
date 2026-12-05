@@ -1,6 +1,6 @@
 """This file defines the schemas for the provider and requirer sides of the profiling interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProviderAppData(BaseModel):
@@ -21,15 +21,15 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    otlp_grpc_endpoint_url: Json[str] = Field(
+    otlp_grpc_endpoint_url: str = Field(
         description='The host and port at which the provider accepts profiles with OTLP over gRPC, without a scheme. '
         "This is the ingress address if the provider has one, and the provider's cluster-internal FQDN otherwise.",
-        examples=['"pyroscope.cos.svc.cluster.local:42424"', '"10.0.0.1:42424"'],
+        examples=['pyroscope.cos.svc.cluster.local:42424', '10.0.0.1:42424'],
     )
     insecure: bool = Field(
         default=False,
         description='Whether the ingestion endpoint must be accessed without TLS.',
-        examples=['false', 'true'],
+        examples=[False, True],
     )
 
 

@@ -3,7 +3,7 @@
 Both sides write the same fields to their app data.
 """
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AppSchema(BaseModel):
@@ -28,23 +28,23 @@ class AppSchema(BaseModel):
         }
     )
 
-    grpc_server_host: Json[str] = Field(
+    grpc_server_host: str = Field(
         description='The hostname or IP address of the Litmus auth or backend gRPC server.',
-        examples=['"litmus-auth-k8s.chaos.svc.cluster.local"', '"10.64.140.43"'],
+        examples=['litmus-auth-k8s.chaos.svc.cluster.local', '10.64.140.43'],
     )
     grpc_server_port: int = Field(
         description='The port of the Litmus auth or backend gRPC server.',
-        examples=['3030', '8001'],
+        examples=[3030, 8001],
     )
     insecure: bool = Field(
         default=False,
         description='Whether the gRPC server must be accessed without TLS.',
-        examples=['false', 'true'],
+        examples=[False, True],
     )
     version: int = Field(
         default=0,
         description='The version of this data model.',
-        examples=['0'],
+        examples=[0],
     )
 
 
