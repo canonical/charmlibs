@@ -8,6 +8,7 @@ import hashlib
 import ops
 import yaml
 
+from ._pebble_layer import layer_changed
 from ._tls_config import TLSConfig
 
 PROM_EXPORTER_DIR = '/etc/exporter'
@@ -62,15 +63,15 @@ class NginxPrometheusExporter:
             make_dirs=True,
         )
 
-        self._container.add_layer(
-            self._layer_name,
-            self._layer(
-                reload_sentinel=f'{cert_hash},{web_config_hash}',
-                nginx_serves_tls=nginx_serves_tls,
-            ),
-            combine=True,
+        layer = self._layer(
+            reload_sentinel=f'{cert_hash},{web_config_hash}',
+            nginx_serves_tls=nginx_serves_tls,
         )
+        if layer_changed(layer, self._container.get_plan()):
+            self._container.add_layer(self._layer_name, layer, combine=True)
 
+        # replan doesn't modify the plan, and (re)starts the service only if it isn't running
+        # or if its configuration has changed since it was started.
         self._container.replan()
 
     def _configure_tls(self, tls_config: TLSConfig | None) -> str:

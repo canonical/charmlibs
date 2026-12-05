@@ -223,6 +223,52 @@ def test_nginx_pebble_checks(tls, nginx_container):
         assert actual_services['nginx'].on_check_failure == expected_partial_service_dict
 
 
+def _reconcile_nginx(
+    ctx: testing.Context, state: testing.State, check_endpoint: str
+) -> tuple[testing.State, MagicMock]:
+    with ctx(ctx.on.update_status(), state=state) as mgr:
+        container = mgr.charm.unit.get_container('nginx')
+        with patch.object(container, 'add_layer', wraps=container.add_layer) as add_layer:
+            Nginx(
+                container,
+                liveness_check_endpoint_getter=lambda _: check_endpoint,
+            ).reconcile('mock nginx config')
+        state_out = mgr.run()
+    return state_out, add_layer
+
+
+def test_nginx_reconcile_skips_add_layer_if_unchanged(ctx, nginx_container):
+    # GIVEN a nginx container that has already been reconciled
+    state, _ = _reconcile_nginx(
+        ctx, testing.State(containers={nginx_container}), 'http://1.2.3.4/health'
+    )
+    plan = state.get_container('nginx').plan
+
+    # WHEN we reconcile again with the same inputs
+    state_out, add_layer = _reconcile_nginx(ctx, state, 'http://1.2.3.4/health')
+
+    # THEN no layer is added, so the Pebble plan is not touched
+    add_layer.assert_not_called()
+    assert state_out.get_container('nginx').plan == plan
+    # AND the service is still running
+    assert state_out.get_container('nginx').services['nginx'].is_running()
+
+
+def test_nginx_reconcile_updates_layer_if_changed(ctx, nginx_container):
+    # GIVEN a nginx container that has already been reconciled
+    state, _ = _reconcile_nginx(
+        ctx, testing.State(containers={nginx_container}), 'http://1.2.3.4/health'
+    )
+
+    # WHEN we reconcile again with a different liveness check endpoint
+    state_out, add_layer = _reconcile_nginx(ctx, state, 'https://1.2.3.4/health')
+
+    # THEN the layer is updated with the new check
+    add_layer.assert_called_once()
+    check = state_out.get_container('nginx').plan.checks['nginx-up']
+    assert check.http == {'url': 'https://1.2.3.4/health'}
+
+
 @contextmanager
 def mock_resolv_conf(contents: str):
     with tempfile.NamedTemporaryFile() as tf:

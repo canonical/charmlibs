@@ -2,6 +2,7 @@
 # See LICENSE file for licensing details.
 
 from dataclasses import replace
+from unittest.mock import MagicMock, patch
 
 import ops
 import ops.testing
@@ -150,3 +151,75 @@ def test_nginx_exporter_pebble_layer_sentinel(
 
     # THEN the reload sentinel differs between TLS and non-TLS configurations
     assert sentinel_no_tls != sentinel_tls
+
+
+def _reconcile_exporter(
+    ctx: ops.testing.Context,
+    state: ops.testing.State,
+    nginx_serves_tls: bool = False,
+) -> tuple[ops.testing.State, MagicMock]:
+    with ctx(ctx.on.update_status(), state=state) as mgr:
+        container = mgr.charm.unit.get_container('nginx-pexp')
+        with patch.object(container, 'add_layer', wraps=container.add_layer) as add_layer:
+            NginxPrometheusExporter(container).reconcile(nginx_serves_tls=nginx_serves_tls)
+        state_out = mgr.run()
+    return state_out, add_layer
+
+
+def test_exporter_reconcile_skips_add_layer_if_unchanged(
+    exporter_context: ops.testing.Context,
+    exporter_container: ops.testing.Container,
+):
+    # GIVEN an exporter that has already been reconciled
+    ctx = exporter_context
+    state, _ = _reconcile_exporter(ctx, ops.testing.State(containers={exporter_container}))
+    plan = state.get_container('nginx-pexp').plan
+
+    # WHEN we reconcile again with the same inputs
+    state_out, add_layer = _reconcile_exporter(ctx, state)
+
+    # THEN no layer is added, so the Pebble plan is not touched
+    add_layer.assert_not_called()
+    assert state_out.get_container('nginx-pexp').plan == plan
+    # AND the service is still running
+    assert state_out.get_container('nginx-pexp').services['nginx-prometheus-exporter'].is_running()
+
+
+def test_exporter_reconcile_starts_stopped_service_if_unchanged(
+    exporter_context: ops.testing.Context,
+    exporter_container: ops.testing.Container,
+):
+    # GIVEN an exporter that has already been reconciled, but whose service is not running
+    # (for example, after a pod restart)
+    ctx = exporter_context
+    state, _ = _reconcile_exporter(ctx, ops.testing.State(containers={exporter_container}))
+    container = replace(
+        state.get_container('nginx-pexp'),
+        service_statuses={'nginx-prometheus-exporter': ops.pebble.ServiceStatus.INACTIVE},
+    )
+
+    # WHEN we reconcile again with the same inputs
+    state_out, add_layer = _reconcile_exporter(ctx, replace(state, containers={container}))
+
+    # THEN no layer is added, but the service is started
+    add_layer.assert_not_called()
+    assert state_out.get_container('nginx-pexp').services['nginx-prometheus-exporter'].is_running()
+
+
+def test_exporter_reconcile_updates_layer_if_changed(
+    exporter_context: ops.testing.Context,
+    exporter_container: ops.testing.Container,
+):
+    # GIVEN an exporter that has already been reconciled without nginx TLS
+    ctx = exporter_context
+    state, _ = _reconcile_exporter(ctx, ops.testing.State(containers={exporter_container}))
+
+    # WHEN we reconcile again with nginx_serves_tls=True
+    state_out, add_layer = _reconcile_exporter(ctx, state, nginx_serves_tls=True)
+
+    # THEN the layer is updated with the new command
+    add_layer.assert_called_once()
+    command = (
+        state_out.get_container('nginx-pexp').plan.services['nginx-prometheus-exporter'].command
+    )
+    assert '--nginx.scrape-uri=https://127.0.0.1:443/status' in command
