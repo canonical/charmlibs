@@ -40,7 +40,7 @@ class ProviderAppData(BaseModel):
         default=1,
         description='The version of the interface that this data uses.',
         title='Interface version',
-        examples=['1'],
+        examples=[1],
     )
 
 
@@ -54,7 +54,7 @@ class RequirerAppData(BaseModel):
             'Without `1` here, the provider uses v0.'
         ),
         title='Interface version',
-        examples=['1'],
+        examples=[1],
     )
 
 

@@ -80,7 +80,7 @@ class RequirerAppData(BaseModel):
             " If not set, no wrapping will be made to secret_id. Otherwise, wrap_ttl specifies"
             " the duration of seconds before the expiration of the response-wrapping token."
         ),
-        examples=["300"],
+        examples=[300],
     )
 
 
