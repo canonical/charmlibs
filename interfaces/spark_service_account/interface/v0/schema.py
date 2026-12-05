@@ -128,7 +128,7 @@ class ProviderAppData(_BareStringDatabag):
         title="Resource manifest",
     )
 
-    data: dict[str, Any] | None = Field(
+    data: dict[str, str] | None = Field(
         default=None,
         description=(
             "The requirer's app data as the provider last saw it, used by the"
@@ -263,7 +263,7 @@ class RequirerUnitData(_BareStringDatabag):
         title="Provided secrets",
     )
 
-    data: dict[str, Any] | None = Field(
+    data: dict[str, str] | None = Field(
         default=None,
         description=(
             "The provider's app data as the requirer last saw it, used by the"
