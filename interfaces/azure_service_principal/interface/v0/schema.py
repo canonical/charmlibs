@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 
 class _BareStringDatabag(BaseModel):
-    """Base class for databag models that don't strictly JSON encode all entries."""
+    """Base class for relation data models that don't strictly JSON encode all entries."""
 
     @staticmethod
     def __juju_decoder__(value: str) -> str:
@@ -23,7 +23,19 @@ class _BareStringDatabag(BaseModel):
 class ProviderAppData(_BareStringDatabag):
     """Credentials for an Azure Service Principal."""
 
-    model_config = ConfigDict(strict=True, populate_by_name=True)
+    model_config = ConfigDict(
+        strict=True,
+        populate_by_name=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "subscription-id": "12345678-1234-1234-1234-1234567890ab",
+                    "tenant-id": "87654321-4321-4321-4321-ba0987654321",
+                    "secret-extra": "secret://91f805c5-5b49-47a3-8e7b-70befa766caf/d40rbhnmp25c76d6bdn0",
+                },
+            ]
+        },
+    )
 
     subscription_id: str | None = Field(
         default=None,
@@ -45,8 +57,8 @@ class ProviderAppData(_BareStringDatabag):
         default=None,
         alias="secret-extra",
         description=(
-            "A Juju Secret ID that points to a secret containing client-id (the Application ID"
-            " for the service principal) and client-secret (used for authentication)."
+            "A Juju secret ID that points to a secret containing client-id (the application ID"
+            " of the service principal) and client-secret (used for authentication)."
         ),
         examples=["secret://91f805c5-5b49-47a3-8e7b-70befa766caf/d40rbhnmp25c76d6bdn0"],
         title="Credentials Secret ID",
@@ -54,12 +66,33 @@ class ProviderAppData(_BareStringDatabag):
 
 
 class RequirerAppData(ProviderAppData):
-    """The requirer's application databag.
+    """The requirer's app data.
 
-    The current library copies the provider's databag here for its own use. Requirers on the
+    The current library copies the provider's app data here for its own use. Requirers on the
     older data_interfaces v0 based library (such as velero-operator) write requested-secrets and
     provided-secrets instead. The provider reads neither.
     """
+
+    model_config = ConfigDict(
+        strict=True,
+        populate_by_name=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "subscription-id": "12345678-1234-1234-1234-1234567890ab",
+                    "tenant-id": "87654321-4321-4321-4321-ba0987654321",
+                    "secret-extra": "secret://91f805c5-5b49-47a3-8e7b-70befa766caf/d40rbhnmp25c76d6bdn0",
+                },
+                {
+                    "requested-secrets": '["client-id", "client-secret"]',
+                    "provided-secrets": (
+                        '["username", "password", "uris", "read-only-uris", "tls", "tls-ca",'
+                        ' "mtls-cert", "entity-name", "entity-password"]'
+                    ),
+                },
+            ]
+        },
+    )
 
     requested_secrets: list[str] | None = Field(
         default=None,
@@ -92,14 +125,33 @@ class RequirerAppData(ProviderAppData):
 
 
 class RequirerUnitData(_BareStringDatabag):
-    """The requirer's unit databag, written by the older data_interfaces v0 based library for its own use."""
+    """The requirer's unit data, written by the older data_interfaces v0 based library for its own use."""
 
-    model_config = ConfigDict(strict=True, populate_by_name=True)
+    model_config = ConfigDict(
+        strict=True,
+        populate_by_name=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "requested-secrets": '["client-id", "client-secret"]',
+                    "provided-secrets": (
+                        '["username", "password", "uris", "read-only-uris", "tls", "tls-ca",'
+                        ' "mtls-cert", "entity-name", "entity-password"]'
+                    ),
+                    "data": (
+                        '{"subscription-id": "12345678-1234-1234-1234-1234567890ab",'
+                        ' "tenant-id": "87654321-4321-4321-4321-ba0987654321",'
+                        ' "secret-extra": "secret://91f805c5-5b49-47a3-8e7b-70befa766caf/d40rbhnmp25c76d6bdn0"}'
+                    ),
+                },
+            ]
+        },
+    )
 
     requested_secrets: list[str] | None = Field(
         default=None,
         alias="requested-secrets",
-        description="A copy of requested-secrets from the application databag. A JSON array on the wire.",
+        description="A copy of requested-secrets from the app data. A JSON array on the wire.",
         examples=[["client-id", "client-secret"]],
         title="Requested secrets",
     )
@@ -107,7 +159,7 @@ class RequirerUnitData(_BareStringDatabag):
     provided_secrets: list[str] | None = Field(
         default=None,
         alias="provided-secrets",
-        description="A copy of provided-secrets from the application databag. A JSON array on the wire.",
+        description="A copy of provided-secrets from the app data. A JSON array on the wire.",
         examples=[["username", "password", "tls", "tls-ca", "uris"]],
         title="Provided secrets",
     )
@@ -115,7 +167,7 @@ class RequirerUnitData(_BareStringDatabag):
     data: dict[str, str] | None = Field(
         default=None,
         description=(
-            "The provider's application databag as last seen by the requirer, used by the"
+            "The provider's app data as last seen by the requirer, used by the"
             " library to compute diffs. A JSON object on the wire."
         ),
         examples=[{"subscription-id": "12345678-1234-1234-1234-1234567890ab"}],
