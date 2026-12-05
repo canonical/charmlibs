@@ -106,8 +106,8 @@ class ProviderAppData(_BareStringDatabag):
         None,
         description=(
             "The address of the primary, as `host:port`, which can be used for read/write"
-            " queries. PgBouncer on machines writes `localhost` as the host unless the requirer"
-            " sets `external-node-connectivity`, or the path of its Unix socket directory if its"
+            " queries. Unless the requirer sets `external-node-connectivity`, PgBouncer on machines"
+            " writes `localhost` as the host, or the path of its Unix socket directory if its"
             " `local_connection_type` is `uds`."
         ),
         examples=[
