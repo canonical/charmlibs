@@ -191,6 +191,8 @@ clean:
     rm -f tutorials/_lib-tutorials.md
     rm -f how-to/_lib-how-to.md
     rm -f explanation/_lib-explanation.md
+    rm -f reference/_lib-changelogs-charmlibs.md
+    rm -f reference/_lib-changelogs-interfaces.md
 
 [doc('Run `pyright` for local sphinx extensions.')]
 ext-static *pyrightargs:
