@@ -11,38 +11,38 @@ class AppSchema(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'grpc_server_host': '"litmus-auth-k8s.chaos.svc.cluster.local"',
-                    'grpc_server_port': '3030',
-                    'insecure': 'true',
-                    'version': '0',
+                    "grpc_server_host": '"litmus-auth-k8s.chaos.svc.cluster.local"',
+                    "grpc_server_port": "3030",
+                    "insecure": "true",
+                    "version": "0",
                 },
                 {
-                    'grpc_server_host': '"litmus-backend-k8s.chaos.svc.cluster.local"',
-                    'grpc_server_port': '8001',
-                    'insecure': 'false',
-                    'version': '0',
+                    "grpc_server_host": '"litmus-backend-k8s.chaos.svc.cluster.local"',
+                    "grpc_server_port": "8001",
+                    "insecure": "false",
+                    "version": "0",
                 },
             ]
         }
     )
 
     grpc_server_host: str = Field(
-        description='The hostname or IP address of the Litmus auth or backend gRPC server.',
-        examples=['litmus-auth-k8s.chaos.svc.cluster.local', '10.64.140.43'],
+        description="The hostname or IP address of the Litmus auth or backend gRPC server.",
+        examples=["litmus-auth-k8s.chaos.svc.cluster.local", "10.64.140.43"],
     )
     grpc_server_port: int = Field(
-        description='The port of the Litmus auth or backend gRPC server.',
+        description="The port of the Litmus auth or backend gRPC server.",
         examples=[3030, 8001],
     )
     insecure: bool = Field(
         default=False,
-        description='Whether the gRPC server must be accessed without TLS.',
+        description="Whether the gRPC server must be accessed without TLS.",
         examples=[False, True],
     )
     version: int = Field(
-        description='The version of this data model.',
+        description="The version of this data model.",
         examples=[0],
     )
 
