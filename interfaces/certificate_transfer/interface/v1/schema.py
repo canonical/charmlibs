@@ -5,24 +5,24 @@ import json
 from pydantic import BaseModel, ConfigDict, Field
 
 CA_CERT = (
-    '-----BEGIN CERTIFICATE-----\nMIIDUDCCAjigAwIBAgIUJZ3V9DkTYg...\n-----END CERTIFICATE-----\n'
+    "-----BEGIN CERTIFICATE-----\nMIIDUDCCAjigAwIBAgIUJZ3V9DkTYg...\n-----END CERTIFICATE-----\n"
 )
 OTHER_CA_CERT = (
-    '-----BEGIN CERTIFICATE-----\nMIIDUDCCAjigAwIBAgIUKeSsO9fJUv...\n-----END CERTIFICATE-----\n'
+    "-----BEGIN CERTIFICATE-----\nMIIDUDCCAjigAwIBAgIUKeSsO9fJUv...\n-----END CERTIFICATE-----\n"
 )
 
 
 class ProviderAppData(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
-            'examples': [
+            "examples": [
                 {
-                    'certificates': json.dumps([CA_CERT, OTHER_CA_CERT]),
-                    'version': '1',
+                    "certificates": json.dumps([CA_CERT, OTHER_CA_CERT]),
+                    "version": "1",
                 },
                 {
-                    'certificates': '[]',
-                    'version': '1',
+                    "certificates": "[]",
+                    "version": "1",
                 },
             ]
         }
@@ -30,30 +30,30 @@ class ProviderAppData(BaseModel):
 
     certificates: set[str] = Field(
         description=(
-            'The certificates to transfer to the requirer, as a JSON list of '
-            'certificates in PEM format. The list is empty when there are none.'
+            "The certificates to transfer to the requirer, as a JSON list of "
+            "certificates in PEM format. The list is empty when there are none."
         ),
-        title='Certificates',
+        title="Certificates",
         examples=[{CA_CERT, OTHER_CA_CERT}, set()],
     )
     version: int = Field(
         default=1,
-        description='The version of the interface that this data uses.',
-        title='Interface version',
+        description="The version of the interface that this data uses.",
+        title="Interface version",
         examples=[1],
     )
 
 
 class RequirerAppData(BaseModel):
-    model_config = ConfigDict(json_schema_extra={'examples': [{'version': '1'}]})
+    model_config = ConfigDict(json_schema_extra={"examples": [{"version": "1"}]})
 
     version: int = Field(
         default=1,
         description=(
-            'The version of the interface that the requirer supports. '
-            'Without `1` here, the provider uses v0.'
+            "The version of the interface that the requirer supports. "
+            "Without `1` here, the provider uses v0."
         ),
-        title='Interface version',
+        title="Interface version",
         examples=[1],
     )
 
