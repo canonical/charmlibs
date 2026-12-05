@@ -18,7 +18,7 @@ Keywords are as in RFC 2119.
 - MUST write `service-account` to its app data from the leader unit, with the namespace and the name of the service account, separated by a colon.
 - MAY set `skip-creation` to `true` so that the provider doesn't create the service account.
 - SHOULD NOT change `service-account` or `skip-creation` after writing them, since the provider only acts on them when `service-account` is first set.
-- When Juju secrets are available, MUST list `spark-properties` and `resource-manifest` in `requested-secrets`. Each entry in `requested-secrets` MUST be a valid Juju secret key (alphanumeric characters and dashes).
+- When Juju secrets are available, MUST list `spark-properties` and `resource-manifest` in `requested-secrets`. Each entry in `requested-secrets` MUST be a valid Juju secret key (lowercase letters and digits, with single dashes between them, starting with a letter, and at least three characters long).
 - SHOULD treat the relation as not ready until the provider has written `service-account`.
 - MUST read the Spark properties and the resource manifest from the `secret-extra` secret, or from the provider's app data if it wrote them there.
 - SHOULD use the latest revision of the secret when it changes.
