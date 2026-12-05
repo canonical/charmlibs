@@ -75,11 +75,13 @@ class ProviderAppData(_BareStringDatabag):
         },
     )
 
-    service_account: str = Field(
+    service_account: str | None = Field(
+        default=None,
         alias="service-account",
         description=(
             "The service account that the provider has set up, as `<namespace>:<name>`. This"
-            " is the `service-account` that the requirer asked for."
+            " is the `service-account` that the requirer asked for. Not set until the service"
+            " account is ready."
         ),
         examples=["test-namespace:test-service-account"],
         title="Service account",
