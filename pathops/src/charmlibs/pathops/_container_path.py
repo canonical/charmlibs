@@ -425,7 +425,7 @@ class ContainerPath:
             for container_path in self.iterdir():
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)
-        elif '*' in first:
+        elif any(char in first for char in '*?['):  # same check as glob.has_magic
             for container_path in self._glob(first):
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)

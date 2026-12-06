@@ -171,6 +171,8 @@ class TestGlob:
             f'*{utils.NESTED_DIR_NAME}/*.txt',
             f'{utils.NESTED_DIR_PATTERN}/*.txt',
             '*/*.txt',
+            f'{utils.NESTED_DIR_NAME[:-1]}?/*.txt',
+            f'[{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
         ),
     )
     def test_ok(self, container: ops.Container, session_dir: pathlib.Path, pattern: str):
