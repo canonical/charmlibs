@@ -612,11 +612,8 @@ def _group_other_than_primary() -> str | None:
 def test_write_existing_file_keeps_group(
     container: ops.Container,
     tmp_path: pathlib.Path,
-    pebble_resolves_groups: bool,
     method: Callable[..., None],
 ):
-    if not pebble_resolves_groups:
-        pytest.xfail('Pebble cannot resolve LDAP/SSSD groups')
     group = _group_other_than_primary()
     if group is None:
         pytest.skip('current user has no group other than their primary group')
@@ -629,6 +626,11 @@ def test_write_existing_file_keeps_group(
         local_path.write_bytes(b'old')
         os.chown(local_path, -1, grp.getgrnam(group).gr_gid)
         assert (local_path.owner(), local_path.group()) == (user, group)
+        if (
+            isinstance(path, ContainerPath)
+            and not container.list_files(str(local_path), itself=True)[0].group
+        ):
+            pytest.xfail(f'Pebble cannot resolve the group {group!r}')
         method(path)
         assert (local_path.owner(), local_path.group()) == (user, group)
 
