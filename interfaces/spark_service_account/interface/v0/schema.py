@@ -202,8 +202,8 @@ class RequirerAppData(_BareStringDatabag):
         description=(
             "The requirer fields that the requirer puts in Juju secrets rather than in the"
             " app data. A JSON array on the wire. The library writes the data_interfaces"
-            ' default, `["mtls-cert"]`, which this interface doesn\'t use, except in a'
-            " cross-model relation, where it doesn't write the field."
+            ' default, `["mtls-cert"]`, which this interface doesn\'t use. In a cross-model'
+            " relation, the library doesn't write the field."
         ),
         examples=[["mtls-cert"]],
         title="Provided secrets",
