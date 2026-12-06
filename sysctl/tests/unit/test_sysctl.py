@@ -174,6 +174,24 @@ class TestSysctlConfig(unittest.TestCase):
         with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
             assert f.read() == TEST_OTHER_CHARM_MERGED
 
+    def test_update_again_with_validation_error_keeps_merged_file(self):
+        with open(self.tmp_dir / '90-juju-test', 'w') as f:
+            f.write('# test\nvm.max_map_count=262144\n')
+        with open(self.tmp_dir / '90-juju-othercharm', 'w') as f:
+            f.write('# othercharm\nvm.swappiness=10\n')
+        config = sysctl.Config('test')
+        config._merge()
+        with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
+            merged = f.read()
+
+        with self.assertRaises(sysctl.ValidationError) as e:
+            config.configure({'vm.max_map_count': '262144', 'vm.swappiness': '20'})
+
+        self.assertEqual(e.exception.message, "Validation error for keys: ['vm.swappiness']")
+        with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
+            assert f.read() == merged
+        assert 'vm.max_map_count=262144' in merged
+
     @patch.object(_sysctl.Config, '_load_data')
     def test_validate_different_keys(self, mock_load: MagicMock):
         mock_load.return_value = self.loaded_values
