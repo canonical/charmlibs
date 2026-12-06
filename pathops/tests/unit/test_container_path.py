@@ -377,6 +377,53 @@ def test_exists_reraises_unhandled_os_error(
 
 
 @pytest.mark.parametrize(
+    ('mode', 'user', 'group'),
+    (
+        (_constants.DEFAULT_MKDIR_MODE, 'user', None),
+        (_constants.DEFAULT_MKDIR_MODE, 'user', 'group'),
+        (0o700, None, None),
+        (0o700, 'user', 'group'),
+    ),
+)
+def test_mkdir_parents_dont_get_mode_or_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    mode: int,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+
+    def exists(self: ContainerPath) -> bool:
+        return False
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', exists)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=mode, parents=True, user=user, group=group
+    )
+    assert calls == [
+        {
+            'path': pathlib.PurePosixPath('/a/b'),
+            'make_parents': True,
+            'permissions': _constants.DEFAULT_MKDIR_MODE,
+            'user': None,
+            'group': None,
+        },
+        {
+            'path': pathlib.PurePosixPath('/a/b/c'),
+            'make_parents': True,
+            'permissions': mode,
+            'user': user,
+            'group': group,
+        },
+    ]
+
+
+@pytest.mark.parametrize(
     ('path_method', 'container_method', 'args', 'kwargs'),
     (
         ('read_bytes', 'pull', (), {}),
