@@ -431,6 +431,11 @@ class TestApt:
     def test_equal_versions_compare_like_dpkg(self, first: str, second: str):
         assert self._version(first) == self._version(second)
 
+    def test_non_numeric_epoch_raises(self):
+        # dpkg rejects versions like this, and our own parsing never produces one.
+        with pytest.raises(ValueError):
+            _ = apt.Version('1.0', 'x') < apt.Version('2.0', '')
+
     @staticmethod
     def _version(version: str) -> apt.Version:
         epoch, number = apt.DebianPackage._get_epoch_from_version(version)
