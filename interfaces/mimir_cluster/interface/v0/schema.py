@@ -134,7 +134,7 @@ class RequirerUnitData(BaseModel):
     juju_topology: _Topology = Field(
         description='The Juju topology of the worker unit.',
         examples=[
-            {'application': 'mimir-read', 'unit': 'mimir-read/0', 'charm_name': 'mimir-worker-k8s'}
+            {'application': 'mimir-read', 'charm_name': 'mimir-worker-k8s', 'unit': 'mimir-read/0'}
         ],
     )
     address: str = Field(
