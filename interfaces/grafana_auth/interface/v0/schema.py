@@ -108,8 +108,8 @@ class ProviderAppData(BaseModel):
 
     @field_serializer('auth')
     def _dump_auth(self, value: Auth) -> dict[str, Any]:
-        # Grafana turns every key into an environment variable, so only write the ones that are set.
-        return value.model_dump(mode='json', exclude_unset=True)
+        # Grafana turns every key into an environment variable, so only write the ones that are set and not null.
+        return value.model_dump(mode='json', exclude_unset=True, exclude_none=True)
 
 
 class RequirerAppData(BaseModel):
