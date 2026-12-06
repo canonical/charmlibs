@@ -19,6 +19,7 @@ from __future__ import annotations
 import errno
 import getpass
 import grp
+import os
 import pathlib
 import pwd
 import sys
@@ -592,6 +593,44 @@ class TestWrite:
         with pytest.raises(LookupError):
             method(container_path, group=group)
         assert not path.exists()
+
+
+def _group_other_than_primary() -> str | None:
+    """Return a group the current user can chown to that isn't their primary group."""
+    primary_gid = pwd.getpwnam(getpass.getuser()).pw_gid
+    gids = [g.gr_gid for g in grp.getgrall()] if os.geteuid() == 0 else os.getgroups()
+    for gid in gids:
+        if gid != primary_gid:
+            try:
+                return grp.getgrgid(gid).gr_name
+            except KeyError:
+                continue
+    return None
+
+
+@pytest.mark.parametrize('method', [pytest.param(fn) for fn in (write_bytes, write_text)])
+def test_write_existing_file_keeps_group(
+    container: ops.Container,
+    tmp_path: pathlib.Path,
+    pebble_resolves_groups: bool,
+    method: Callable[..., None],
+):
+    if not pebble_resolves_groups:
+        pytest.xfail('Pebble cannot resolve LDAP/SSSD groups')
+    group = _group_other_than_primary()
+    if group is None:
+        pytest.skip('current user has no group other than their primary group')
+    user = getpass.getuser()
+    for path in (
+        LocalPath(tmp_path / 'local'),
+        ContainerPath(tmp_path / 'container', container=container),
+    ):
+        local_path = tmp_path / path.name
+        local_path.write_bytes(b'old')
+        os.chown(local_path, -1, grp.getgrnam(group).gr_gid)
+        assert (local_path.owner(), local_path.group()) == (user, group)
+        method(path)
+        assert (local_path.owner(), local_path.group()) == (user, group)
 
 
 @pytest.mark.parametrize(('filename', 'contents'), tuple(utils.BINARY_FILES.items()))

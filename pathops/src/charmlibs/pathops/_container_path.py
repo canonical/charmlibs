@@ -642,6 +642,10 @@ class ContainerPath:
                     mode = info.permissions
                 if user is None:
                     user = info.user
+                    # Pebble would otherwise use the user's default group. If it can't name the
+                    # user (user == ''), it can't take a group either, so leave both unset.
+                    if group is None and user:
+                        group = info.group or None
         try:
             self._container.push(
                 path=self._path,

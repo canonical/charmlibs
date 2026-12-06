@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import datetime
 import operator
 import pathlib
 import typing
@@ -374,6 +375,49 @@ def test_exists_reraises_unhandled_os_error(
     monkeypatch.setattr(_fileinfo, 'from_container_path', utils.raise_unknown_os_error)
     with pytest.raises(OSError):
         ContainerPath('/', container=container).exists()
+
+
+@pytest.mark.parametrize(
+    ('user', 'group', 'expected_user', 'expected_group'),
+    (
+        ('root', 'daemon', 'root', 'daemon'),
+        ('root', '', 'root', None),  # Pebble can't name the group
+        ('', 'root', '', None),  # Pebble can't name the user, so it can't take a group
+    ),
+)
+def test_write_bytes_keeps_existing_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    user: str,
+    group: str,
+    expected_user: str,
+    expected_group: str | None,
+):
+    def from_container_path(path: ContainerPath) -> pebble.FileInfo:
+        return pebble.FileInfo(
+            path=str(path),
+            name=path.name,
+            type=pebble.FileType.FILE,
+            size=0,
+            permissions=0o640,
+            last_modified=datetime.datetime.now(),
+            user_id=1000,
+            user=user,
+            group_id=1000,
+            group=group,
+        )
+
+    pushed: dict[str, object] = {}
+
+    def push(**kwargs: object) -> None:
+        pushed.update(kwargs)
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', from_container_path)
+    monkeypatch.setattr(container, 'push', push)
+    ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert pushed['permissions'] == 0o640
+    assert pushed['user'] == expected_user
+    assert pushed['group'] == expected_group
 
 
 @pytest.mark.parametrize(
