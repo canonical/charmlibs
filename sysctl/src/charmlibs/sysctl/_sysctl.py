@@ -61,7 +61,7 @@ class ValidationError(Error):
 class Config(dict[str, str]):
     """Represents the state of the config that a charm wants to enforce."""
 
-    _apply_re = re.compile(r'sysctl: permission denied on key \"([a-z_\.]+)\", ignoring$')
+    _apply_re = re.compile(r'sysctl: permission denied on key "([^"]+)", ignoring$')
 
     def __init__(self, name: str) -> None:
         self.name = name
