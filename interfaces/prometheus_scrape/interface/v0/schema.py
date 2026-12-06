@@ -63,7 +63,7 @@ class AlertRuleModel(BaseModel):
         examples=['0m', '5m'],
     )
     labels: dict[str, str] = Field(
-        description='Labels to add to the alert or the recorded series, including the Juju topology labels.',
+        description='Labels to add to the alert or the recorded series, including the Juju topology labels if the provider publishes `scrape_metadata`.',
         examples=[{'severity': 'critical', 'juju_model': 'cos', 'juju_application': 'zinc-k8s'}],
     )
     annotations: dict[str, str] | None = Field(
