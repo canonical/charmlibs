@@ -103,6 +103,8 @@ class AlertGroupModel(BaseModel):
 class AlertRulesModel(BaseModel):
     """Rules in the format of a Prometheus rule file."""
 
+    model_config = ConfigDict(extra='allow')
+
     groups: list[AlertGroupModel] = Field(
         default_factory=list,
         description='The rule groups. Absent when the provider has no rules.',

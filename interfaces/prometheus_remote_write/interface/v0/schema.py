@@ -66,6 +66,8 @@ CompressedAlertRules = Annotated[str, StringConstraints(pattern=r'^/Td6WFoA')]
 class RemoteWrite(BaseModel):
     """A remote write endpoint."""
 
+    model_config = ConfigDict(extra='allow')
+
     url: str = Field(
         description='The URL the requirer should send metrics to with remote write.',
         examples=['http://192.168.1.2:9090/api/v1/write'],
@@ -172,6 +174,8 @@ class AlertRuleGroup(BaseModel):
 class AlertRules(BaseModel):
     """Rules in the format of a Prometheus rule file."""
 
+    model_config = ConfigDict(extra='allow')
+
     groups: list[AlertRuleGroup] = Field(
         default_factory=list,
         description='The rule groups. Absent when the requirer has no rules.',
@@ -195,6 +199,8 @@ class AlertRules(BaseModel):
 
 class ScrapeMetadata(BaseModel):
     """The Juju topology of the requirer."""
+
+    model_config = ConfigDict(extra='allow')
 
     model: str = Field(description='The name of the model.', examples=['some-model'])
     model_uuid: str = Field(
