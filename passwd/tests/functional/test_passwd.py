@@ -14,6 +14,8 @@
 
 """Functional tests for the `passwd` charm library."""
 
+import pathlib
+
 from charmlibs import passwd
 
 
@@ -21,6 +23,16 @@ def test_add_remove_user() -> None:
     """Verify we can add and remove a user."""
     assert passwd.add_user(username='bob')
     assert passwd.remove_user(user='bob')
+
+
+def test_remove_user_remove_home() -> None:
+    """Verify that removing a user with remove_home=True removes their home directory."""
+    user = passwd.add_user(username='bob', create_home=True)
+    home = pathlib.Path(user.pw_dir)
+    assert home.is_dir()
+    assert passwd.remove_user(user='bob', remove_home=True)
+    assert passwd.user_exists(user='bob') is None
+    assert not home.exists()
 
 
 def test_add_remove_group() -> None:

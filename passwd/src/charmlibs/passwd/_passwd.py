@@ -218,7 +218,7 @@ def remove_user(user: str | int, remove_home: bool = False) -> bool:
 
     cmd = ['userdel']
     if remove_home:
-        cmd.append('-f')
+        cmd.append('--remove')
     cmd.append(u.pw_name)
 
     logger.info("removing user '%s'", u.pw_name)
