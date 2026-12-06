@@ -209,7 +209,13 @@ def remove_user(user: str | int, remove_home: bool = False) -> bool:
 
     Args:
         user: the username or uid of the user to remove
-        remove_home: indicates whether the user's home directory should be removed
+        remove_home: whether to also remove the user's home directory and mail spool.
+            The home directory is only removed if the user owns it. If it isn't, the
+            user is still removed, but `CalledProcessError` is raised.
+
+    Raises:
+        CalledProcessError: if `userdel` fails, for example if the user still has
+            running processes (the user isn't removed).
     """
     u = user_exists(user)
     if not u:
