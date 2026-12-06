@@ -105,6 +105,13 @@ class TestChown:
         with pytest.raises(LookupError):
             local_path_method(*args, user=unknown_user)
         assert not path.exists()
+        if method == 'mkdir':
+            with pytest.raises(LookupError):
+                container_path.mkdir(parents=True, user=unknown_user)
+            assert not parent.exists()
+            with pytest.raises(LookupError):
+                local_path.mkdir(parents=True, user=unknown_user)
+            assert not parent.exists()
 
     def test_unknown_group_raises_before_other_errors(
         self,
@@ -131,6 +138,14 @@ class TestChown:
         with pytest.raises(LookupError):
             local_path_method(*args, group=unknown_group)
         assert not path.exists()
+        if method == 'mkdir':
+            user = pwd.getpwuid(os.geteuid()).pw_name
+            with pytest.raises(LookupError):
+                container_path.mkdir(parents=True, user=user, group=unknown_group)
+            assert not parent.exists()
+            with pytest.raises(LookupError):
+                local_path.mkdir(parents=True, user=user, group=unknown_group)
+            assert not parent.exists()
 
 
 @pytest.mark.parametrize(('method', 'data'), [('write_bytes', b'bytes'), ('write_text', 'text')])
@@ -344,3 +359,46 @@ def _rmdirs(path: pathlib.Path, *paths: pathlib.Path):
 def _unlink(path: pathlib.Path):
     os.chmod(path, _constants.DEFAULT_WRITE_MODE)
     path.unlink()
+
+
+def _group_other_than_primary() -> str | None:
+    """Return a group the current user can chown to that isn't their primary group."""
+    user = pwd.getpwuid(os.geteuid())
+    excluded = (user.pw_gid, os.getegid())
+    gids = [g.gr_gid for g in grp.getgrall()] if os.geteuid() == 0 else os.getgroups()
+    for gid in gids:
+        if gid not in excluded:
+            try:
+                return grp.getgrgid(gid).gr_name
+            except KeyError:
+                continue
+    return None
+
+
+@pytest.mark.parametrize('mode', [_constants.DEFAULT_MKDIR_MODE, 0o700])
+def test_mkdir_parents_dont_get_mode_or_ownership(
+    container: ops.Container, tmp_path: pathlib.Path, mode: int
+):
+    group = _group_other_than_primary()
+    if group is None:
+        pytest.skip('current user has no group other than their primary group')
+    user = pwd.getpwuid(os.geteuid()).pw_name
+    results: list[list[tuple[str, str, str]]] = []
+    for name, cls in (('local', LocalPath), ('container', ContainerPath)):
+        base = tmp_path / name
+        base.mkdir()
+        path = base / 'a' / 'b' / 'c'
+        if cls is ContainerPath:
+            ContainerPath(path, container=container).mkdir(
+                mode=mode, parents=True, user=user, group=group
+            )
+        else:
+            LocalPath(path).mkdir(mode=mode, parents=True, user=user, group=group)
+        results.append([
+            (p.group(), p.owner(), _oct(stat.S_IMODE(p.stat().st_mode)))
+            for p in (base / 'a', base / 'a' / 'b', path)
+        ])
+    local, container_ = results
+    assert local == container_
+    assert local[-1] == (group, user, _oct(mode))
+    assert local[0][0] != group
