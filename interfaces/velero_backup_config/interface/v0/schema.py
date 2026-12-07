@@ -2,7 +2,24 @@
 # See LICENSE file for licensing details.
 
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+import json
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
 
 
 class VeleroBackupSpec(BaseModel):
@@ -76,7 +93,7 @@ class VeleroBackupSpec(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_BareStringDatabag):
     """Pydantic model for the provider's app data."""
 
     model_config = ConfigDict(
@@ -116,14 +133,25 @@ class ProviderAppData(BaseModel):
         title="Client Model Name",
         examples=["kubeflow"],
     )
-    spec: Json[VeleroBackupSpec] = Field(
+    spec: VeleroBackupSpec = Field(
         ...,
         description="What to back up, as a JSON object.",
         title="Velero Backup Spec",
         examples=[
-            '{"include_namespaces":["kubeflow"],"include_resources":["profiles.kubeflow.org"]}'
+            {"include_namespaces": ["kubeflow"], "include_resources": ["profiles.kubeflow.org"]}
         ],
     )
+
+    @field_validator("spec", mode="before")
+    @classmethod
+    def _load_spec(cls, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value  # The __init__ argument was already decoded.
+        return json.loads(value)
+
+    @field_serializer("spec")
+    def _dump_spec(self, value: VeleroBackupSpec) -> str:
+        return value.model_dump_json()
 
 
 ProviderUnitData = None
