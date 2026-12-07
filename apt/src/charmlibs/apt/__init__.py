@@ -107,6 +107,7 @@ import glob
 import logging
 import os
 import re
+import string
 import subprocess
 import typing
 from collections.abc import Iterable, Iterator, Mapping
@@ -563,144 +564,63 @@ class Version:
         upstream, debian = version.rsplit('-', 1)
         return upstream, debian
 
-    def _listify(self, revision: str) -> list[str | int]:
-        """Split a revision string into a list.
+    @staticmethod
+    def _char_order(char: str) -> int:
+        """Return the sort weight of a character in a non-digit part, as dpkg does.
 
-        This list is comprised of  alternating between strings and numbers,
-        padded on either end to always be ``"str, int, str, int..."`` and
-        always be of even length.  This allows us to trivially implement the
-        comparison algorithm described.
+        A tilde sorts before anything, even the end of a part, and letters sort before all
+        other characters. A digit (the start of the next digit part) weighs the same as the end.
         """
-        result: list[str | int] = []
-        while revision:
-            rev_1, remains = self._get_alphas(revision)
-            rev_2, remains = self._get_digits(remains)
-            result.extend([rev_1, rev_2])
-            revision = remains
-        return result
-
-    def _get_alphas(self, revision: str) -> tuple[str, str]:
-        """Return a tuple of the first non-digit characters of a revision."""
-        # get the index of the first digit
-        for i, char in enumerate(revision):
-            if char.isdigit():
-                if i == 0:
-                    return '', revision
-                return revision[0:i], revision[i:]
-        # string is entirely alphas
-        return revision, ''
-
-    def _get_digits(self, revision: str) -> tuple[int, str]:
-        """Return a tuple of the first integer characters of a revision."""
-        # If the string is empty, return (0,'')
-        if not revision:
-            return 0, ''
-        # get the index of the first non-digit
-        for i, char in enumerate(revision):
-            if not char.isdigit():
-                if i == 0:
-                    return 0, revision
-                return int(revision[0:i]), revision[i:]
-        # string is entirely digits
-        return int(revision), ''
-
-    def _dstringcmp(self, a: str, b: str) -> Literal[-1, 0, 1]:
-        """Debian package version string section lexical sort algorithm.
-
-        The lexical comparison is a comparison of ASCII values modified so
-        that all the letters sort earlier than all the non-letters and so that
-        a tilde sorts before anything, even the end of a part.
-        """
-        if a == b:
+        if char == '~':
+            return -1
+        if char in string.digits:
             return 0
-        try:
-            for i, char in enumerate(a):
-                if char == b[i]:
-                    continue
-                # "a tilde sorts before anything, even the end of a part"
-                # (emptyness)
-                if char == '~':
-                    return -1
-                if b[i] == '~':
-                    return 1
-                # "all the letters sort earlier than all the non-letters"
-                if char.isalpha() and not b[i].isalpha():
-                    return -1
-                if not char.isalpha() and b[i].isalpha():
-                    return 1
-                # otherwise lexical sort
-                if ord(char) > ord(b[i]):
-                    return 1
-                if ord(char) < ord(b[i]):
-                    return -1
-        except IndexError:
-            # a is longer than b but otherwise equal, greater unless there are tildes
-            # Note: type checker thinks "char" is possibly unbound as it's a loop variable
-            #       but it won't be since the IndexError can only occur inside the loop
-            #       -- I'd like to refactor away this `try ... except` anyway
-            if char == '~':  # pyright: ignore[reportPossiblyUnboundVariable]
-                return -1
-            return 1
-        # if we get here, a is shorter than b but otherwise equal, so check for tildes...
-        if b[len(a)] == '~':
-            return 1
-        return -1
+        if char in string.ascii_letters:
+            return ord(char)
+        return ord(char) + 256
 
     def _compare_revision_strings(self, first: str, second: str) -> Literal[-1, 0, 1]:
-        """Compare two debian revision strings."""
-        if first == second:
-            return 0
+        """Compare two upstream or Debian revision strings.
 
-        # listify pads results so that we will always be comparing ints to ints
-        # and strings to strings (at least until we fall off the end of a list)
-        first_list = self._listify(first)
-        second_list = self._listify(second)
-        if first_list == second_list:
-            return 0
-        try:
-            for i, item in enumerate(first_list):
-                # explicitly raise IndexError if we've fallen off the edge of list2
-                if i >= len(second_list):
-                    raise IndexError
-                other = second_list[i]
-                # if the items are equal, next
-                if item == other:
-                    continue
-                # numeric comparison
-                if isinstance(item, int):
-                    assert isinstance(other, int)
-                    if item > other:
-                        return 1
-                    if item < other:
-                        return -1
-                else:
-                    # string comparison
-                    assert isinstance(other, str)
-                    return self._dstringcmp(item, other)
-        except IndexError:
-            # rev1 is longer than rev2 but otherwise equal, hence greater
-            # ...except for goddamn tildes
-            # bug??: we return 1 in both cases
-            # also: first_list[len(second_list)] should be a string
-            #       why are we indexing to 0 twice?
-            if first_list[len(second_list)][0][0] == '~':  # type: ignore
-                return 1
-            return 1
-        # rev1 is shorter than rev2 but otherwise equal, hence lesser
-        # ...except for goddamn tildes
-        # bug??: we return -1 in both cases
-        # also: first_list[len(second_list)] should be a string, why are we indexing to 0 twice?
-        if second_list[len(first_list)][0][0] == '~':  # type: ignore
-            return -1
-        return -1
+        This is the algorithm of ``verrevcmp`` in dpkg: compare the leading non-digit parts
+        character by character, then the leading digit parts numerically, and repeat.
+        """
+        i = j = 0
+        while i < len(first) or j < len(second):
+            # non-digit part; the end of a string has weight 0
+            while (i < len(first) and first[i] not in string.digits) or (
+                j < len(second) and second[j] not in string.digits
+            ):
+                first_order = self._char_order(first[i]) if i < len(first) else 0
+                second_order = self._char_order(second[j]) if j < len(second) else 0
+                if first_order != second_order:
+                    return -1 if first_order < second_order else 1
+                i += 1
+                j += 1
+            # digit part, compared as numbers
+            first_end = i
+            while first_end < len(first) and first[first_end] in string.digits:
+                first_end += 1
+            second_end = j
+            while second_end < len(second) and second[second_end] in string.digits:
+                second_end += 1
+            first_number = int(first[i:first_end] or '0')
+            second_number = int(second[j:second_end] or '0')
+            if first_number != second_number:
+                return -1 if first_number < second_number else 1
+            i, j = first_end, second_end
+        return 0
 
     def _compare_version(self, other: Version) -> Literal[-1, 0, 1]:
         if (self.number, self.epoch) == (other.number, other.epoch):
             return 0
 
-        if self.epoch < other.epoch:
+        # a missing epoch is 0
+        epoch = int(self.epoch or 0)
+        other_epoch = int(other.epoch or 0)
+        if epoch < other_epoch:
             return -1
-        if self.epoch > other.epoch:
+        if epoch > other_epoch:
             return 1
 
         # If none of these are true, follow the algorithm

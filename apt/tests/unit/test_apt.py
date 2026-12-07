@@ -394,6 +394,53 @@ class TestApt:
         assert new_version >= old_version
         assert new_version != old_version
 
+    @pytest.mark.parametrize(
+        ('lower', 'higher'),
+        (
+            ('1.0~rc1', '1.0'),
+            ('1.0~rc1-1', '1.0-1'),
+            ('1.0-1~bpo1', '1.0-1'),
+            ('1.0~~', '1.0~'),
+            ('1.0~', '1.0'),
+            ('1.0', '1.0a'),
+            ('1.0a', '1.0+'),
+            ('1.0', '1.0.1'),
+            ('1.9', '1.10'),
+            ('1.0-1', '1.0-1ubuntu1'),
+            ('1.0-1ubuntu1', '1.0-1ubuntu1.1'),
+            ('2.0-1ubuntu0.22.04.1', '2.0-1ubuntu0.24.04.1'),
+            ('9:1.0', '10:1.0'),
+            ('1.0', '1:0.1'),
+            ('2-5z', '2-.'),
+        ),
+    )
+    def test_versions_compare_like_dpkg(self, lower: str, higher: str):
+        low, high = self._version(lower), self._version(higher)
+        assert low < high
+        assert high > low
+        assert low != high
+
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('0:1.0', '1.0'),
+            ('1.0', '1.0-0'),
+            ('1.01', '1.1'),
+        ),
+    )
+    def test_equal_versions_compare_like_dpkg(self, first: str, second: str):
+        assert self._version(first) == self._version(second)
+
+    def test_non_numeric_epoch_raises(self):
+        # dpkg rejects versions like this, and our own parsing never produces one.
+        with pytest.raises(ValueError):
+            _ = apt.Version('1.0', 'x') < apt.Version('2.0', '')
+
+    @staticmethod
+    def _version(version: str) -> apt.Version:
+        epoch, number = apt.DebianPackage._get_epoch_from_version(version)
+        return apt.Version(number, epoch)
+
     def test_can_parse_epoch_and_version(self):
         assert apt.DebianPackage._get_epoch_from_version('1.0.0') == (None, '1.0.0')
         assert apt.DebianPackage._get_epoch_from_version('2:9.8-7ubuntu6') == ('2', '9.8-7ubuntu6')
