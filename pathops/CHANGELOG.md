@@ -1,3 +1,8 @@
+# 1.4.3 - 7 December 2026
+
+`ContainerPath.glob` now treats `?` and `[...]` in any component of the pattern as wildcards, not only `*`, so `a?/*.txt` and `[ab]c/*.txt` match like they do with `pathlib`. Previously, a non-final component without `*` was matched as a literal directory name. If you glob through a directory whose name contains `?` or `[`, escape those characters as `[?]` and `[[]`.
+`ContainerPath.glob` now raises `ValueError` for a pattern that Pebble can't parse, such as one with an unmatched `[`, instead of `pebble.APIError`.
+
 # 1.4.2 - 1 December 2026
 
 `LocalPath.write_bytes` and `LocalPath.write_text` now set the ownership and permissions on the open file before writing any content, so content is never briefly exposed with the default permissions or owner.

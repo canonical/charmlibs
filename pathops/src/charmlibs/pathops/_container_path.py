@@ -415,7 +415,13 @@ class ContainerPath:
             yield from ()
             return
         if not pattern_parents:
-            file_infos = self._container.list_files(self._path, pattern=pattern_itself)
+            try:
+                file_infos = self._container.list_files(self._path, pattern=pattern_itself)
+            except pebble.APIError as e:
+                # Pebble rejects a pattern that Go's path.Match can't parse, such as 'a[b'.
+                if e.code == 400 and 'syntax error in pattern' in e.message:
+                    raise ValueError(f'Invalid pattern: {pattern_itself!r}') from e
+                raise
             for f in file_infos:
                 yield self.with_segments(f.path)
             return
@@ -425,7 +431,7 @@ class ContainerPath:
             for container_path in self.iterdir():
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)
-        elif '*' in first:
+        elif any(char in first for char in '*?['):  # same check as glob.has_magic
             for container_path in self._glob(first):
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)

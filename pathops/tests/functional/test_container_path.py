@@ -171,6 +171,8 @@ class TestGlob:
             f'*{utils.NESTED_DIR_NAME}/*.txt',
             f'{utils.NESTED_DIR_PATTERN}/*.txt',
             '*/*.txt',
+            f'{utils.NESTED_DIR_NAME[:-1]}?/*.txt',
+            f'[{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
         ),
     )
     def test_ok(self, container: ops.Container, session_dir: pathlib.Path, pattern: str):
@@ -254,6 +256,15 @@ class TestGlob:
         pattern = ''
         with pytest.raises(ValueError):
             list(session_dir.glob(pattern))
+        container_path = ContainerPath(session_dir, container=container)
+        with pytest.raises(ValueError):
+            list(container_path.glob(pattern))
+
+    @pytest.mark.parametrize('pattern', ['[', 'a[b', 'a[b/*.txt', f'{utils.NESTED_DIR_NAME}/a[b'])
+    def test_bad_bracket_pattern(
+        self, container: ops.Container, session_dir: pathlib.Path, pattern: str
+    ):
+        assert list(session_dir.glob(pattern)) == []  # pathlib treats an unmatched '[' literally
         container_path = ContainerPath(session_dir, container=container)
         with pytest.raises(ValueError):
             list(container_path.glob(pattern))
