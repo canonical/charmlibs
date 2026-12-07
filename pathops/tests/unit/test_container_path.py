@@ -26,6 +26,7 @@ from ops import pebble
 
 import utils
 from charmlibs.pathops import ContainerPath, LocalPath, RelativePathError, _constants, _fileinfo
+from charmlibs.pathops._container_path import _translate_pattern
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -250,6 +251,41 @@ class TestMatch:
         # string pattern, the same as a pathlib.PurePosixPath would be.
         container_path = ContainerPath('/foo/bar.txt', container=container)
         assert container_path.match(LocalPath('*.txt'))
+
+
+@pytest.mark.parametrize(
+    ('pattern', 'expected'),
+    (
+        # Patterns that mean the same in fnmatch and Go are unchanged.
+        ('*.txt', '*.txt'),
+        ('a?c', 'a?c'),
+        ('ab]', 'ab]'),
+        ('[ab]', '[ab]'),
+        ('[a-c]', '[a-c]'),
+        ('[a^]', '[a^]'),
+        # Translations that also mean the same to fnmatch (used by the ops.testing mock).
+        ('a\\b', 'a[\\\\]b'),
+        ('[\\]', '[\\\\]'),
+        ('[^n]x', '[n^]x'),
+        ('[', '[[]'),
+        ('a[b', 'a[[]b'),
+        ('[!', '[[]!'),
+        ('[]', '[[]]'),
+        ('[a][', '[a][[]'),
+        # Translations that only Go understands.
+        ('[!n]x', '[^n]x'),
+        ('[]a]', '[\\]a]'),
+        ('[!]a]', '[^\\]a]'),
+        ('[-a]', '[\\-a]'),
+        ('[a-]', '[a\\-]'),
+        ('[a-c-e]', '[a-c\\-e]'),
+        ('[--a]', '[\\--a]'),
+        ('[^-a]', '[\\^-a]'),
+        ('[^!]', '[\\^!]'),
+    ),
+)
+def test_translate_pattern(pattern: str, expected: str):
+    assert _translate_pattern(pattern) == expected
 
 
 def test_with_name(container: ops.Container):
