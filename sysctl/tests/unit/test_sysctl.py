@@ -187,6 +187,68 @@ class TestSysctlConfig(unittest.TestCase):
         with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
             assert f.read() == TEST_OTHER_CHARM_MERGED
 
+    def _set_up_configured_charm(self) -> tuple[sysctl.Config, str]:
+        with open(self.tmp_dir / '90-juju-test', 'w') as f:
+            f.write('# test\nvm.max_map_count=262144\n')
+        with open(self.tmp_dir / '90-juju-othercharm', 'w') as f:
+            f.write('# othercharm\nvm.swappiness=10\n')
+        config = sysctl.Config('test')
+        config._merge()
+        with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
+            merged = f.read()
+        assert 'vm.max_map_count=262144' in merged
+        return config, merged
+
+    def _assert_configured_charm_kept(self, config: sysctl.Config, merged: str):
+        with open(self.tmp_dir / '95-juju-sysctl.conf') as f:
+            assert f.read() == merged
+        with open(self.tmp_dir / '90-juju-test') as f:
+            assert f.read() == '# test\nvm.max_map_count=262144\n'
+        assert config['vm.max_map_count'] == '262144'
+        assert config['vm.swappiness'] == '10'
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_again_with_validation_error_keeps_merged_file(self, mock_output: MagicMock):
+        config, merged = self._set_up_configured_charm()
+
+        with self.assertRaises(sysctl.ValidationError) as e:
+            config.configure({'vm.max_map_count': '262144', 'vm.swappiness': '20'})
+
+        self.assertEqual(e.exception.message, "Validation error for keys: ['vm.swappiness']")
+        mock_output.assert_not_called()
+        self._assert_configured_charm_kept(config, merged)
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_again_with_apply_error_keeps_merged_file(self, mock_output: MagicMock):
+        config, merged = self._set_up_configured_charm()
+        mock_output.side_effect = [
+            '262144\n0',  # snapshot
+            'vm.max_map_count = 300000\n'
+            'sysctl: permission denied on key "vm.dirty_ratio", ignoring',  # apply
+            '',  # restore
+        ]
+
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config.configure({'vm.max_map_count': '300000', 'vm.dirty_ratio': '5'})
+
+        self.assertEqual(e.exception.message, "Unable to set params: ['vm.dirty_ratio']")
+        self.assertEqual(mock_output.call_count, 3)
+        self._assert_configured_charm_kept(config, merged)
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_again_with_command_error_keeps_merged_file(self, mock_output: MagicMock):
+        config, merged = self._set_up_configured_charm()
+        mock_output.side_effect = [
+            '262144',  # snapshot
+            CalledProcessError(returncode=255, cmd='sysctl', output='sysctl: error'),  # apply
+        ]
+
+        with self.assertRaises(sysctl.CommandError):
+            config.configure({'vm.max_map_count': '300000'})
+
+        self.assertEqual(mock_output.call_count, 2)
+        self._assert_configured_charm_kept(config, merged)
+
     @patch.object(_sysctl.Config, '_load_data')
     def test_validate_different_keys(self, mock_load: MagicMock):
         mock_load.return_value = self.loaded_values
