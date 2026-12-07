@@ -132,6 +132,8 @@ class TestSysctlConfig(unittest.TestCase):
         )
         self.assertFalse((self.tmp_dir / '90-juju-test').exists())
         self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
+        self.assertFalse((self.tmp_dir / '90-juju-test').exists())
+        self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
 
     @patch('pathlib.Path.unlink')
     @patch.object(_sysctl.Config, '_merge')
