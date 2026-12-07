@@ -205,19 +205,27 @@ def check(argv: list[str]) -> int:
 
 @_register
 def format(argv: list[str]) -> int:  # noqa: A001
-    """Run `ruff check --fix` and `ruff format`, modifying files in place."""
+    """Run `ruff format`, then `ruff check --fix` unless `--format-only`. Edits files in place."""
     parser = _parser(format)
     parser.add_argument(
         'path', nargs='?', default='.', help='Path to format, defaults to the repo.'
     )
-    parser.add_argument(
+    fixes = parser.add_mutually_exclusive_group()
+    fixes.add_argument(
         '--unsafe-fixes',
         action='store_true',
         help='Forward `--unsafe-fixes` to `ruff check`, applying fixes marked as unsafe.',
     )
+    fixes.add_argument(
+        '--format-only',
+        action='store_true',
+        help='Skip `ruff check --fix`, only running `ruff format`.',
+    )
     args = parser.parse_args(argv)
     ruff = ['uv', 'run', '--only-group=fast-lint', 'ruff']
     _run([*ruff, 'format', args.path])
+    if args.format_only:
+        return 0
     check = [*ruff, 'check', '--fix']
     if args.unsafe_fixes:
         check.append('--unsafe-fixes')
@@ -465,6 +473,20 @@ def interfaces_json(argv: list[str]) -> int:
 
 
 @_register
+def interface_schemas(argv: list[str]) -> int:
+    """Check that interface schemas comply with the documented format."""
+    parser = _parser(interface_schemas)
+    parser.add_argument(
+        'interface', nargs='*', help='Interfaces to check, defaults to all of them.'
+    )
+    args = parser.parse_args(argv)
+    return _run(
+        ['.scripts/check_interface_schemas.py', *args.interface],
+        check=False,
+    )
+
+
+@_register
 def check_codeowners(argv: list[str]) -> int:
     """Check every package and interface has a CODEOWNERS entry, and no entries are bad."""
     _parser(check_codeowners).parse_args(argv)  # supports `-h`
@@ -477,6 +499,8 @@ def _scripts_unit(argv: list[str]) -> int:
     _parser(_scripts_unit).parse_args(argv)
     _run([
         *('uv', 'run', '--with-requirements', TEST_REQUIREMENTS, '--python', '3.12'),
+        # For check_interface_schemas.py.
+        *('--with', 'pydantic', '--with', 'ops[testing]', '--with', 'polyfactory'),
         *('pytest', '--tb=native', '-vv', '.scripts/tests', *(argv or ['-rA'])),
     ])
     return 0
@@ -491,7 +515,10 @@ def _scripts_static(argv: list[str]) -> int:
         'run',
         '--no-project',
         f'--with-requirements={TEST_REQUIREMENTS}',
-        '--with=pyyaml',
+        '--with=pyyaml',  # for ls.py
+        '--with=pydantic',  # for check_interface_schemas.py
+        '--with=ops[testing]',  # for check_interface_schemas.py
+        '--with=polyfactory',  # for check_interface_schemas.py
         '--python=3.12',
         'pyright',
     ]

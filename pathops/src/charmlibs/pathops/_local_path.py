@@ -20,7 +20,6 @@ import grp
 import os
 import pathlib
 import pwd
-import shutil
 import typing
 
 from . import _constants
@@ -65,12 +64,12 @@ class LocalPath(pathlib.PosixPath):
                 :class:`bytearray` or :class:`memoryview`.
             mode: The permissions to set on the file. Defaults to 0o644 (-rw-r--r--) for new files.
                 If the file already exists, its permissions will be changed, using
-                :meth:`pathlib.PosixPath.chmod`, unless ``mode`` is ``None`` (default).
-            user: The name of the user to set for the file using :func:`shutil.chown`.
+                :func:`os.fchmod`, unless ``mode`` is ``None`` (default).
+            user: The name of the user to set for the file using :func:`os.fchown`.
                 Validated to be an existing user before writing.
                 If the file already exists, its user and group will be changed,
                 unless ``user`` is ``None`` (default).
-            group: The name of the group to set for the file using :func:`shutil.chown`.
+            group: The name of the group to set for the file using :func:`os.fchown`.
                 Validated to be an existing group before writing.
                 If the file already exists, its group will be changed,
                 unless ``user`` and ``group`` are ``None`` (default).
@@ -85,16 +84,11 @@ class LocalPath(pathlib.PosixPath):
             PermissionError: if the local user does not have permissions for the operation.
         """
         _validate_user_and_group(user=user, group=group)
-        if mode is None:
-            # create the file with Pebble's default write mode if it doesn't exist
-            # doesn't change the mode if the file already exists
-            self.touch(mode=_constants.DEFAULT_WRITE_MODE)
-        bytes_written = super().write_bytes(data)
-        _chown_if_needed(self, user=user, group=group)
-        if mode is not None:
-            # explicitly set the mode if the user requested it
-            self.chmod(mode)
-        return bytes_written
+        view = memoryview(data)  # Type check for buffer interface before truncation.
+        fd = self._open_fd_for_write(mode=mode, user=user, group=group)
+        # open() owns the descriptor from here, and closes it itself if it fails.
+        with open(fd, 'wb') as f:
+            return f.write(view)
 
     def write_text(
         self,
@@ -129,12 +123,12 @@ class LocalPath(pathlib.PosixPath):
                 then ``'\n'`` will be replaced with ``newline`` in memory before writing.
             mode: The permissions to set on the file. Defaults to 0o644 (-rw-r--r--) for new files.
                 If the file already exists, its permissions will be changed, using
-                :meth:`pathlib.PosixPath.chmod`, unless ``mode`` is ``None`` (default).
-            user: The name of the user to set for the file using :func:`shutil.chown`.
+                :func:`os.fchmod`, unless ``mode`` is ``None`` (default).
+            user: The name of the user to set for the file using :func:`os.fchown`.
                 Validated to be an existing user before writing.
                 If the file already exists, its user and group will be changed,
                 unless ``user`` is ``None`` (default).
-            group: The name of the group to set for the file using :func:`shutil.chown`.
+            group: The name of the group to set for the file using :func:`os.fchown`.
                 Validated to be an existing group before writing.
                 If the file already exists, its group will be changed,
                 unless ``user`` and ``group`` are ``None`` (default).
@@ -150,19 +144,44 @@ class LocalPath(pathlib.PosixPath):
             ValueError: if ``newline`` is any value other than those documented above.
         """
         _validate_user_and_group(user=user, group=group)
+        # Type check before truncation, following pathlib.
+        if not isinstance(data, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(f'data must be str, not {data.__class__.__name__}')
         if newline in ('\r', '\r\n'):
             data = data.replace('\n', newline)
         elif newline not in ('', '\n', None):
             raise ValueError(f'illegal newline value: {newline!r}')
-        if mode is None:
-            # create the file with Pebble's default write mode
-            self.touch(mode=_constants.DEFAULT_WRITE_MODE)
-        bytes_written = super().write_text(data, encoding=encoding, errors=errors)
-        _chown_if_needed(self, user=user, group=group)
-        if mode is not None:
-            # explicitly set the mode if the user requested it
-            self.chmod(mode)
-        return bytes_written
+        fd = self._open_fd_for_write(mode=mode, user=user, group=group)
+        # open() owns the descriptor from here, and closes it itself if it fails.
+        # newline='' because newlines were already handled above.
+        with open(fd, 'w', encoding=encoding, errors=errors, newline='') as f:
+            return f.write(data)
+
+    def _open_fd_for_write(self, *, mode: int | None, user: str | None, group: str | None) -> int:
+        """Open the file for writing, with its owner and mode set, and return the file descriptor.
+
+        The caller owns the returned file descriptor and must close it.
+
+        Call to set the permissions and ownership on a file before any content is written to it,
+        so the new content is never readable with the wrong permissions or owner. This works for
+        non-writable modes because the file descriptor is opened first. The file is emptied with
+        O_TRUNC first, so its old content isn't readable with the new permissions or owner either.
+        If setting the owner or mode fails, the descriptor is closed and the file is left empty.
+        """
+        # A new file is created with 0o600 (only the owner can read/write) if a mode was specified.
+        # Otherwise Pebble's default write mode is used. The umask only ever removes permissions.
+        # If the file already exists, its permissions aren't changed by os.open.
+        create_mode = _constants.DEFAULT_WRITE_MODE if mode is None else 0o600
+        fd = os.open(self, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, create_mode)
+        try:
+            _fchown_if_needed(fd, user=user, group=group)
+            if mode is not None:
+                # explicitly set the mode if the user requested it
+                os.fchmod(fd, mode)
+        except BaseException:
+            os.close(fd)
+            raise
+        return fd
 
     def glob(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, pattern: str | os.PathLike[str]
@@ -196,10 +215,10 @@ class LocalPath(pathlib.PosixPath):
             exist_ok: Whether to raise an error if the directory already exists.
                 If ``False`` (default) and the directory already exists,
                 a :class:`FileExistsError` will be raised.
-            user: The name of the user to set for the directory using :func:`shutil.chown`.
+            user: The name of the user to set for the directory using :func:`os.chown`.
                 Validated to be an existing user before writing.
                 The user and group are not changed if the directory already exists.
-            group: The name of the group to set for the directory using :func:`shutil.chown`.
+            group: The name of the group to set for the directory using :func:`os.chown`.
                 Validated to be an existing group before writing.
                 The user and group are not changed if the directory already exists.
 
@@ -224,11 +243,26 @@ def _validate_user_and_group(user: str | None, group: str | None):
         grp.getgrnam(group)
 
 
-def _chown_if_needed(path: pathlib.Path, user: str | int | None, group: str | int | None) -> None:
+def _resolve_uid_gid(user: str | None, group: str | None) -> tuple[int, int]:
+    """Return the uid and gid to pass to chown, with -1 meaning unchanged."""
+    uid = -1
+    gid = -1
     if user is not None:
-        if group is None:  # use the user's group, following Pebble
-            info = pwd.getpwnam(user) if isinstance(user, str) else pwd.getpwuid(user)
-            group = info.pw_gid
-        shutil.chown(path, user=user, group=group)
-    elif group is not None:
-        shutil.chown(path, group=group)
+        info = pwd.getpwnam(user)
+        uid = info.pw_uid
+        gid = info.pw_gid  # use the user's group, following Pebble
+    if group is not None:
+        gid = grp.getgrnam(group).gr_gid
+    return uid, gid
+
+
+def _fchown_if_needed(fd: int, user: str | None, group: str | None) -> None:
+    if user is None and group is None:
+        return
+    os.fchown(fd, *_resolve_uid_gid(user, group))
+
+
+def _chown_if_needed(path: pathlib.Path, user: str | None, group: str | None) -> None:
+    if user is None and group is None:
+        return
+    os.chown(path, *_resolve_uid_gid(user, group))

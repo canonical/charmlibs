@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Ensure package uv.lock is up-to-date
         working-directory: ${{ inputs.package }}
@@ -136,7 +136,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Run static analysis and other checks
         env:
@@ -157,7 +157,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Run unit tests
         env:
@@ -191,7 +191,7 @@ jobs:
         run: go install "github.com/canonical/pebble/cmd/$PEBBLE"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Run functional tests
         if: matrix.sudo == 'no-sudo'
@@ -219,11 +219,11 @@ jobs:
       - name: Install concierge
         run: sudo snap install --classic concierge
 
-      - name: Prepare Juju for microk8s
+      - name: Prepare Juju for Canonical K8s
         if: ${{ matrix.substrate == 'k8s' }}
         env:
           JUJU_MAJOR: ${{ matrix.juju }}
-        run: sudo concierge prepare --verbose --juju-channel="$JUJU_MAJOR/stable" -p microk8s
+        run: sudo concierge prepare --verbose --juju-channel="$JUJU_MAJOR/stable" -p k8s
 
       - name: Prepare Juju for machine
         if: ${{ matrix.substrate == 'machine' }}
@@ -232,7 +232,7 @@ jobs:
         run: sudo concierge prepare --verbose --juju-channel="$JUJU_MAJOR/stable" -p machine
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Pack charms
         if: ${{ hashFiles(format('{0}/tests/integration/pack.sh', inputs.package)) != '' }}
@@ -252,7 +252,7 @@ jobs:
 
       - name: Upload Charmcraft logs
         if: ${{ !cancelled() && (steps.pack.conclusion != 'skipped' || steps.integration.conclusion != 'skipped') }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ${{ needs.init.outputs.package-name }}-charmcraft-logs-${{ matrix.substrate }}-${{ matrix.tag }}-juju-${{ matrix.juju }}
           path: /home/runner/.local/state/charmcraft/log/charmcraft-*.log
