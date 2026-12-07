@@ -173,6 +173,10 @@ class TestGlob:
             '*/*.txt',
             f'{utils.NESTED_DIR_NAME[:-1]}?/*.txt',
             f'[{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
+            f'[!{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
+            f'[^{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
+            '[!b]*.txt',
+            '[^b]*.txt',
         ),
     )
     def test_ok(self, container: ops.Container, session_dir: pathlib.Path, pattern: str):
@@ -260,14 +264,59 @@ class TestGlob:
         with pytest.raises(ValueError):
             list(container_path.glob(pattern))
 
-    @pytest.mark.parametrize('pattern', ['[', 'a[b', 'a[b/*.txt', f'{utils.NESTED_DIR_NAME}/a[b'])
-    def test_bad_bracket_pattern(
-        self, container: ops.Container, session_dir: pathlib.Path, pattern: str
+    @pytest.mark.parametrize(
+        'pattern',
+        (
+            '[!n]x',
+            '[^n]x',
+            '[]a]',
+            '[!]a]',
+            '[-a]',
+            '[a-]',
+            '[a-c-e]',
+            'a\\*',
+            '[\\]*',
+            '[',
+            'a[b',
+            '*[*',
+            'a[b/*',
+            'a[b/[x]',
+            '[a]][b/x',
+            '[^-a]',
+            '[^!]',
+        ),
+    )
+    def test_matches_like_pathlib(
+        self, container: ops.Container, tmp_path: pathlib.Path, pattern: str
     ):
-        assert list(session_dir.glob(pattern)) == []  # pathlib treats an unmatched '[' literally
-        container_path = ContainerPath(session_dir, container=container)
-        with pytest.raises(ValueError):
-            list(container_path.glob(pattern))
+        # Pebble matches with Go's path.Match, whose syntax differs from fnmatch's.
+        names = (
+            '[',
+            '^',
+            '!',
+            'nx',
+            '^x',
+            '!x',
+            'bx',
+            'a',
+            ']',
+            '-',
+            'a*',
+            'ab',
+            'a\\b',
+            '\\c',
+            'd',
+        )
+        for name in names:
+            (tmp_path / name).touch()
+        for name in ('a[b', 'a][b'):
+            (tmp_path / name).mkdir()
+            (tmp_path / name / 'x').touch()
+        pathlib_result = sorted(str(p) for p in tmp_path.glob(pattern))
+        assert pathlib_result
+        container_path = ContainerPath(tmp_path, container=container)
+        container_result = sorted(str(p) for p in container_path.glob(pattern))
+        assert container_result == pathlib_result
 
 
 @pytest.mark.parametrize('filename', utils.FILENAMES_PLUS)

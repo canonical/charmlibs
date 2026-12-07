@@ -1,3 +1,9 @@
+# 1.4.4 - 7 December 2026
+
+`ContainerPath.glob` now matches bracket expressions and backslashes the way `pathlib` does. Previously, Pebble matched the pattern with Go's syntax: `[!...]` didn't negate (Go negates with `[^...]`), `[]...]` and `[-...]` raised `ValueError`, and `\` escaped the next character instead of matching a literal backslash.
+An unmatched `[` in a `ContainerPath.glob` pattern now matches a literal `[`, as with `pathlib`, instead of raising `ValueError`.
+Under the `ops.testing` mock of `list_files`, patterns using `*`, `?`, `\`, an unmatched `[`, or classes such as `[ab]`, `[a-c]` and `[^...]` still match as before. Patterns with a `[!...]` class, a `]` first in a class, or a `-` that isn't part of a range now match differently there than with a real Pebble.
+
 # 1.4.3 - 7 December 2026
 
 `ContainerPath.glob` now treats `?` and `[...]` in any component of the pattern as wildcards, not only `*`, so `a?/*.txt` and `[ab]c/*.txt` match like they do with `pathlib`. Previously, a non-final component without `*` was matched as a literal directory name. If you glob through a directory whose name contains `?` or `[`, escape those characters as `[?]` and `[[]`.

@@ -416,9 +416,11 @@ class ContainerPath:
             return
         if not pattern_parents:
             try:
-                file_infos = self._container.list_files(self._path, pattern=pattern_itself)
+                file_infos = self._container.list_files(
+                    self._path, pattern=_translate_pattern(pattern_itself)
+                )
             except pebble.APIError as e:
-                # Pebble rejects a pattern that Go's path.Match can't parse, such as 'a[b'.
+                # Not expected: _translate_pattern produces patterns that Go's path.Match accepts.
                 if e.code == 400 and 'syntax error in pattern' in e.message:
                     raise ValueError(f'Invalid pattern: {pattern_itself!r}') from e
                 raise
@@ -805,3 +807,75 @@ class ContainerPath:
         The same is true of :class:`pathlib.Path` in Python 3.12+.
         """
         return type(self)(*pathsegments, container=self._container)
+
+
+def _translate_pattern(pattern: str) -> str:
+    r"""Translate an fnmatch pattern component to Go's path.Match syntax, used by Pebble.
+
+    The syntaxes differ in bracket expressions and backslashes: fnmatch (used by pathlib) negates
+    a class with ``[!...]`` and treats ``^`` literally, matches a ``]`` or ``-`` at the start of a
+    class literally, treats ``\`` as an ordinary character, and treats an unclosed ``[`` literally.
+    Go's path.Match negates with ``[^...]`` and treats ``!`` literally, needs ``]`` and ``-`` to be
+    escaped in a class, treats ``\`` as an escape character, and rejects an unclosed ``[``.
+
+    Where possible, the result also means the same thing to fnmatch, which the ops.testing mock of
+    ``list_files`` uses, so that charm unit tests see the same matches. This isn't possible for
+    a negated class, a ``]`` at the start of a class, or a ``-`` that isn't part of a range.
+    """
+    result: list[str] = []
+    i, n = 0, len(pattern)
+    while i < n:
+        c = pattern[i]
+        i += 1
+        if c == '\\':
+            # A class containing an escaped backslash. fnmatch reads it as a class listing a
+            # backslash twice, which also matches a single backslash.
+            result.append('[\\\\]')
+        elif c == '[':
+            # Find the end of the class the way fnmatch does.
+            j = i
+            if j < n and pattern[j] == '!':
+                j += 1
+            if j < n and pattern[j] == ']':
+                j += 1
+            while j < n and pattern[j] != ']':
+                j += 1
+            if j >= n:
+                # There's no closing ']', so fnmatch treats '[' literally.
+                result.append('[[]')
+            else:
+                result.append(_translate_class(pattern[i:j]))
+                i = j + 1
+        else:
+            result.append(c)
+    return ''.join(result)
+
+
+def _translate_class(body: str) -> str:
+    """Translate the body of an fnmatch bracket expression to a Go path.Match class."""
+    negated = body.startswith('!')
+    if negated:
+        body = body[1:]
+    # Split the body into single characters and ranges, as fnmatch does.
+    members: list[str] = []
+    k = 0
+    while k < len(body):
+        if k + 2 < len(body) and body[k + 1] == '-':
+            members.append(f'{_escape_class_char(body[k])}-{_escape_class_char(body[k + 2])}')
+            k += 3
+        else:
+            members.append(_escape_class_char(body[k]))
+            k += 1
+    if not negated and members[0].startswith('^'):
+        # Go would read a leading '^' as negation. Moving it later keeps it literal for both Go
+        # and fnmatch, unless that would leave a '!' first, which fnmatch reads as negation.
+        if len(members) > 1 and not members[1].startswith('!'):
+            members.append(members.pop(0))
+        else:
+            members[0] = '\\' + members[0]
+    return '[' + ('^' if negated else '') + ''.join(members) + ']'
+
+
+def _escape_class_char(c: str) -> str:
+    """Escape a character that Go's path.Match doesn't accept literally in a class."""
+    return '\\' + c if c in '\\]-' else c
