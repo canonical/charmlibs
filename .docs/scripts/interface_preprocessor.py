@@ -324,8 +324,8 @@ def _load_schemas(
 ) -> dict[str, _RelationData | _SchemaError]:
     """Return the relation data JSON Schemas for each schema.py, keyed by path relative to root.
 
-    The schemas are imported in a separate environment with the dependencies from
-    schema-requirements.txt, so that pydantic isn't needed in the docs environment.
+    The schemas are imported in a separate environment with pydantic, so that pydantic
+    isn't needed in the docs environment.
     A schema that can't be loaded maps to a _SchemaError with the reason. If the schemas
     can't be loaded at all, the result is empty, with a warning.
     """
@@ -335,8 +335,8 @@ def _load_schemas(
         'uv',
         'run',
         '--no-project',
-        '--with-requirements',
-        str(root / 'schema-requirements.txt'),
+        '--with',
+        'pydantic',
         str(_SCHEMA_SCRIPT),
         *schema_paths,
     ]

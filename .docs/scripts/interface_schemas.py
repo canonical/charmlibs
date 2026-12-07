@@ -15,9 +15,9 @@
 
 r"""Print the JSON Schema of the relation data defined by interface schema.py files.
 
-Run this with the dependencies in ``schema-requirements.txt`` available, for example::
+Run this with pydantic available, for example::
 
-    uv run --no-project --with-requirements schema-requirements.txt \
+    uv run --no-project --with pydantic \
         .docs/scripts/interface_schemas.py interfaces/smtp/interface/v0/schema.py
 
 Prints a JSON object mapping each schema path given on the command line to either

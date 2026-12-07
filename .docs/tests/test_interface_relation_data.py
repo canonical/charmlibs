@@ -314,8 +314,11 @@ def _run_schema_script(*paths: pathlib.Path) -> dict[str, typing.Any]:
             'uv',
             'run',
             '--no-project',
-            '--with-requirements',
-            str(_ROOT / 'schema-requirements.txt'),
+            '--with',
+            'pydantic',
+            # For the tests of schemas that subclass DataBagSchema.
+            '--with',
+            'pytest-interface-tester',
             str(_ROOT / '.docs' / 'scripts' / 'interface_schemas.py'),
             *(str(p) for p in paths),
         ],
@@ -327,7 +330,7 @@ def _run_schema_script(*paths: pathlib.Path) -> dict[str, typing.Any]:
 def test_schema_script_handles_both_conventions(tmp_path: pathlib.Path):
     """Run the schema script for real, as the docs build does.
 
-    This needs `uv`, and network access unless uv already has schema-requirements.txt cached.
+    This needs `uv`, and network access unless uv already has the dependencies cached.
     """
     new_style = tmp_path / 'new.py'
     new_style.write_text(
@@ -385,7 +388,7 @@ def test_schema_script_handles_both_conventions(tmp_path: pathlib.Path):
 def test_schema_script_handles_dataclass_models(tmp_path: pathlib.Path):
     """Dataclass models for app and unit data render like Pydantic ones.
 
-    This needs `uv`, and network access unless uv already has schema-requirements.txt cached.
+    This needs `uv`, and network access unless uv already has the dependencies cached.
     """
     stdlib = tmp_path / 'stdlib.py'
     stdlib.write_text(
