@@ -48,11 +48,10 @@ logger = logging.getLogger(str(pathlib.Path(__file__).relative_to(_REPO_ROOT)))
 
 def _main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('category', choices=('packages', 'interfaces'))
     parser.add_argument('git_base_ref', nargs='?', default='')
     parser.add_argument('--name-only', action='store_true')
     args = parser.parse_args()
-    cmd = ['.scripts/ls.py', args.category]
+    cmd = ['.scripts/ls.py', 'packages']
     if not args.git_base_ref:
         logger.info('Using all packages because no git base ref was provided:')
     elif global_changes := _get_global_changes(args.git_base_ref):

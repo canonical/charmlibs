@@ -1,13 +1,10 @@
 """This file defines the schemas for the provider and requirer sides of the `fiveg_core_gnb` relation interface."""
 
-from dataclasses import dataclass
-
 from pydantic import BaseModel, ConfigDict, Field, Json
 
 
-@dataclass
-class PLMNConfig:
-    """Dataclass representing the configuration for a PLMN."""
+class PLMNConfig(BaseModel):
+    """Model representing the configuration for a PLMN."""
 
     mcc: str = Field(
         description="The Mobile Country Code.",
