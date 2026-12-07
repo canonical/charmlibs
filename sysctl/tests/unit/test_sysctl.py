@@ -15,7 +15,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from subprocess import CalledProcessError
+from subprocess import STDOUT, CalledProcessError
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -69,6 +69,10 @@ def check_output_side_effects(*args: Any, **kwargs: Any):
         return permission_failure_output
     elif args[0] == ['sysctl', 'vm.swappiness=0', 'net.ipv4.tcp_max_syn_backlog=4096']:
         return partial_permission_failure_output
+    elif args[0] == ['sysctl', '-n', 'vm.swappiness', 'net.ipv4.tcp_max_syn_backlog']:
+        return '60\n1024'
+    elif args[0] == ['sysctl', 'vm.swappiness=60', 'net.ipv4.tcp_max_syn_backlog=1024']:
+        return 'vm.swappiness = 60\nnet.ipv4.tcp_max_syn_backlog = 1024'
     elif args[0] == ['sysctl', 'exception']:
         raise CalledProcessError(returncode=1, cmd=args[0], output='error on command')
 
@@ -112,13 +116,24 @@ class TestSysctlConfig(unittest.TestCase):
 
         self.assertEqual(e.exception.message, "Validation error for keys: ['vm.max_map_count']")
 
-    def test_update_with_permission_error(self):
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_permission_error(self, mock_output: MagicMock):
+        mock_output.side_effect = check_output_side_effects
         config = sysctl.Config('test')
 
         with self.assertRaises(sysctl.ApplyError) as e:
             config.configure({'vm.swappiness': '0', 'net.ipv4.tcp_max_syn_backlog': '4096'})
 
         self.assertEqual(e.exception.message, "Unable to set params: ['vm.swappiness']")
+        mock_output.assert_called_with(
+            ['sysctl', 'vm.swappiness=60', 'net.ipv4.tcp_max_syn_backlog=1024'],
+            stderr=STDOUT,
+            universal_newlines=True,
+        )
+        self.assertFalse((self.tmp_dir / '90-juju-test').exists())
+        self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
+        self.assertFalse((self.tmp_dir / '90-juju-test').exists())
+        self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
 
     @patch('pathlib.Path.unlink')
     @patch.object(_sysctl.Config, '_merge')
@@ -372,6 +387,30 @@ class TestSysctlConfig(unittest.TestCase):
 
         mock_sysctl.assert_called_with(['vm.swappiness=0', 'net.ipv4.tcp_max_syn_backlog=4096'])
         self.assertEqual(e.exception.message, "Unable to set params: ['vm.swappiness']")
+
+    @patch.object(_sysctl.Config, '_sysctl')
+    @patch.object(_sysctl.Config, '_load_data')
+    def test_apply_with_failed_values_with_digits_in_key(
+        self, mock_load: MagicMock, mock_sysctl: MagicMock
+    ):
+        mock_load.return_value = self.loaded_values
+        mock_sysctl.return_value = [
+            'sysctl: permission denied on key "net.ipv4.ip_forward", ignoring',
+            'sysctl: permission denied on key "net.ipv6.conf.enp0s3.disable_ipv6", ignoring',
+        ]
+        config = sysctl.Config('test')
+
+        config._desired_config = {
+            'net.ipv4.ip_forward': '1',
+            'net.ipv6.conf.enp0s3.disable_ipv6': '1',
+        }
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config._apply()
+
+        self.assertEqual(
+            e.exception.message,
+            "Unable to set params: ['net.ipv4.ip_forward', 'net.ipv6.conf.enp0s3.disable_ipv6']",
+        )
 
     @patch.object(_sysctl.Config, '_load_data')
     def test_parse_config(self, _):

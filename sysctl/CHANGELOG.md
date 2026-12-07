@@ -1,3 +1,7 @@
+# Unreleased
+
+`configure()` now raises `ApplyError` when a write to a key with digits or `-` in its name (such as any `net.ipv4.*` key) is denied. Previously, the denied write was treated as applied, so the snapshot wasn't restored and the value was written to the charm and merged files.
+
 # 1.0.1 - 7 December 2026
 
 If `configure()` fails, the merged file and the `Config` mapping keep this charm's current values, instead of the merged file being rewritten without them.
