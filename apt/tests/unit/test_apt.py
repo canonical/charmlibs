@@ -188,6 +188,16 @@ class TestApt:
         assert str(vim.version) == '2:8.1.2269-1ubuntu5'
 
     @patch.object(apt, 'check_output')
+    def test_can_load_from_installed_package_with_none_version(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', dpkg_output_vim]
+
+        vim = apt.DebianPackage.from_installed_package('vim', version=None)
+        assert vim.epoch == '2'
+        assert vim.arch == 'amd64'
+        assert vim.fullversion == '2:8.1.2269-1ubuntu5.amd64'
+        assert str(vim.version) == '2:8.1.2269-1ubuntu5'
+
+    @patch.object(apt, 'check_output')
     def test_can_load_from_dpkg_with_version(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = ['amd64', dpkg_output_zsh]
 
@@ -272,6 +282,16 @@ class TestApt:
         assert tester.epoch == '1'
         assert tester.arch == 'i386'
         assert tester.fullversion == '1:1.2.3-4.i386'
+        assert str(tester.version) == '1:1.2.3-4'
+
+    @patch.object(apt, 'check_output')
+    def test_can_load_from_apt_cache_with_none_version(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', apt_cache_mocktester]
+
+        tester = apt.DebianPackage.from_apt_cache('mocktester', version=None)
+        assert tester.epoch == '1'
+        assert tester.arch == 'amd64'
+        assert tester.fullversion == '1:1.2.3-4.amd64'
         assert str(tester.version) == '1:1.2.3-4'
 
     @patch.object(apt, 'check_output')
