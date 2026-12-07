@@ -19,7 +19,6 @@
 /justfile @canonical/charmlibs-maintainers
 /LICENSE @canonical/charmlibs-maintainers
 /pyproject.toml @canonical/charmlibs-maintainers
-/schema-requirements.txt @canonical/charmlibs-maintainers
 /SECURITY.md @canonical/charmlibs-maintainers
 /test-requirements.txt @canonical/charmlibs-maintainers
 /uv.lock @canonical/charmlibs-maintainers
