@@ -20,6 +20,7 @@ has been moved to the package docstring.
 
 import logging
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from subprocess import STDOUT, CalledProcessError, check_output
 
@@ -61,7 +62,7 @@ class ValidationError(Error):
 class Config(dict[str, str]):
     """Represents the state of the config that a charm wants to enforce."""
 
-    _apply_re = re.compile(r'sysctl: permission denied on key \"([a-z_\.]+)\", ignoring$')
+    _apply_re = re.compile(r'sysctl: permission denied on key "([^"]+)", ignoring$')
 
     def __init__(self, name: str) -> None:
         self.name = name
@@ -97,10 +98,14 @@ class Config(dict[str, str]):
         self._parse_config(config)
 
         # NOTE: case where own charm calls configure() more than once.
+        # Validate against the other charms' values only. Don't write the merged file or
+        # change self._data yet, so both still have this charm's current values if
+        # configure() fails.
+        merged = self._data
         if self.charm_filepath.exists():
-            self._merge(add_own_charm=False)
+            merged = self._parse_lines(self._merged_lines(add_own_charm=False))
 
-        conflict = self._validate()
+        conflict = self._validate(merged)
         if conflict:
             raise ValidationError(f'Validation error for keys: {conflict}')
 
@@ -125,16 +130,22 @@ class Config(dict[str, str]):
         logger.info('Charm config file %s was removed', self.charm_filepath)
         self._merge()
 
-    def _validate(self) -> list[str]:
-        """Validate the desired config params against merged ones."""
-        common_keys = set(self._data.keys()) & set(self._desired_config.keys())
+    def _validate(self, merged: dict[str, str] | None = None) -> list[str]:
+        """Validate the desired config params against merged ones.
+
+        Args:
+            merged: the values to check against. Defaults to the loaded merged config.
+        """
+        if merged is None:
+            merged = self._data
+        common_keys = set(merged.keys()) & set(self._desired_config.keys())
         conflict_keys: list[str] = []
         for key in common_keys:
-            if self._data[key] != self._desired_config[key]:
+            if merged[key] != self._desired_config[key]:
                 logger.warning(
                     "Values for key '%s' are different: %s != %s",
                     key,
-                    self._data[key],
+                    merged[key],
                     self._desired_config[key],
                 )
                 conflict_keys.append(key)
@@ -148,8 +159,8 @@ class Config(dict[str, str]):
             for key, value in self._desired_config.items():
                 f.write(f'{key}={value}\n')
 
-    def _merge(self, add_own_charm: bool = True) -> None:
-        """Create the merged sysctl file.
+    def _merged_lines(self, add_own_charm: bool = True) -> list[str]:
+        """Return the lines of the merged sysctl file.
 
         Args:
             add_own_charm : bool, if false it will skip the charm file from the merge.
@@ -163,6 +174,15 @@ class Config(dict[str, str]):
         for path in paths:
             with open(path) as f:
                 data += f.readlines()
+        return data
+
+    def _merge(self, add_own_charm: bool = True) -> None:
+        """Create the merged sysctl file.
+
+        Args:
+            add_own_charm : bool, if false it will skip the charm file from the merge.
+        """
+        data = self._merged_lines(add_own_charm=add_own_charm)
         with open(SYSCTL_FILENAME, 'w') as f:
             f.writelines(data)
 
@@ -209,16 +229,21 @@ class Config(dict[str, str]):
 
     def _load_data(self) -> dict[str, str]:
         """Get merged config."""
-        config: dict[str, str] = {}
         if not SYSCTL_FILENAME.exists():
-            return config
+            return {}
 
         with open(SYSCTL_FILENAME) as f:
-            for line in f:
-                if line.startswith(('#', ';')) or not line.strip() or '=' not in line:
-                    continue
+            return self._parse_lines(f)
 
-                key, _, value = line.partition('=')
-                config[key.strip()] = value.strip()
+    @staticmethod
+    def _parse_lines(lines: Iterable[str]) -> dict[str, str]:
+        """Parse the lines of a sysctl config file."""
+        config: dict[str, str] = {}
+        for line in lines:
+            if line.startswith(('#', ';')) or not line.strip() or '=' not in line:
+                continue
+
+            key, _, value = line.partition('=')
+            config[key.strip()] = value.strip()
 
         return config

@@ -14,6 +14,9 @@
 
 """Functional tests for the `passwd` charm library."""
 
+import pathlib
+import shutil
+
 from charmlibs import passwd
 
 
@@ -21,6 +24,36 @@ def test_add_remove_user() -> None:
     """Verify we can add and remove a user."""
     assert passwd.add_user(username='bob')
     assert passwd.remove_user(user='bob')
+
+
+def test_remove_user_remove_home() -> None:
+    """Verify that removing a user with remove_home=True removes their home directory."""
+    username = 'remove-home-test'
+    try:
+        user = passwd.add_user(username=username, create_home=True)
+        home = pathlib.Path(user.pw_dir)
+        assert home.is_dir()
+        assert home.stat().st_uid == user.pw_uid
+        assert passwd.remove_user(user=username, remove_home=True)
+        assert passwd.user_exists(user=username) is None
+        assert not home.exists()
+    finally:
+        passwd.remove_user(user=username, remove_home=True)
+
+
+def test_remove_user_keeps_home() -> None:
+    """Verify that removing a user without remove_home keeps their home directory."""
+    username = 'keep-home-test'
+    user = passwd.add_user(username=username, create_home=True)
+    home = pathlib.Path(user.pw_dir)
+    try:
+        assert home.is_dir()
+        assert passwd.remove_user(user=username)
+        assert passwd.user_exists(user=username) is None
+        assert home.is_dir()
+    finally:
+        passwd.remove_user(user=username)
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def test_add_remove_group() -> None:
