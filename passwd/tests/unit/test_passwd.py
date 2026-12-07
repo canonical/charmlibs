@@ -307,7 +307,7 @@ def test_remove_user_that_exists_remove_homedir(
     result = passwd.remove_user(username, remove_home=True)
 
     assert result is True
-    check_output_mock.assert_called_with(['userdel', '-f', username], stderr=-2)
+    check_output_mock.assert_called_with(['userdel', '--remove', username], stderr=-2)
 
 
 @patch('charmlibs.passwd._passwd.check_output')
