@@ -98,12 +98,14 @@ class Config(dict[str, str]):
         self._parse_config(config)
 
         # NOTE: case where own charm calls configure() more than once.
-        # Validate against the other charms' values only, but don't write the merged file
-        # yet, so that it still has this charm's current values if configure() fails.
+        # Validate against the other charms' values only. Don't write the merged file or
+        # change self._data yet, so both still have this charm's current values if
+        # configure() fails.
+        merged = self._data
         if self.charm_filepath.exists():
-            self._data = self._parse_lines(self._merged_lines(add_own_charm=False))
+            merged = self._parse_lines(self._merged_lines(add_own_charm=False))
 
-        conflict = self._validate()
+        conflict = self._validate(merged)
         if conflict:
             raise ValidationError(f'Validation error for keys: {conflict}')
 
@@ -128,16 +130,22 @@ class Config(dict[str, str]):
         logger.info('Charm config file %s was removed', self.charm_filepath)
         self._merge()
 
-    def _validate(self) -> list[str]:
-        """Validate the desired config params against merged ones."""
-        common_keys = set(self._data.keys()) & set(self._desired_config.keys())
+    def _validate(self, merged: dict[str, str] | None = None) -> list[str]:
+        """Validate the desired config params against merged ones.
+
+        Args:
+            merged: the values to check against. Defaults to the loaded merged config.
+        """
+        if merged is None:
+            merged = self._data
+        common_keys = set(merged.keys()) & set(self._desired_config.keys())
         conflict_keys: list[str] = []
         for key in common_keys:
-            if self._data[key] != self._desired_config[key]:
+            if merged[key] != self._desired_config[key]:
                 logger.warning(
                     "Values for key '%s' are different: %s != %s",
                     key,
-                    self._data[key],
+                    merged[key],
                     self._desired_config[key],
                 )
                 conflict_keys.append(key)
