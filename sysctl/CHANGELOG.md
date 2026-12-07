@@ -1,3 +1,7 @@
+# Unreleased
+
+`configure()` now raises `ApplyError` when a write to a key with digits or `-` in its name (such as any `net.ipv4.*` key) is denied. Previously, the denied write was treated as applied, so the snapshot wasn't restored and the value was written to the charm and merged files.
+
 # 1.0.0.post0 - 16 June 2026
 
 Update project URLs.
