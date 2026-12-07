@@ -58,6 +58,9 @@ interfaces-json *args:
 lowest-direct *args:
     @.scripts/just.py lowest-direct "$@"
 
+interface-schemas *args:
+    @.scripts/just.py interface-schemas "$@"
+
 check-codeowners *args:
     @.scripts/just.py check-codeowners "$@"
 
