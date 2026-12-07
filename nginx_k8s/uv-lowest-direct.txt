@@ -3,7 +3,7 @@
 # installed by `just unit --resolution lowest-direct nginx_k8s`.
 # exclude-newer: 2026-11-16T18:45:09Z
 -e .
-crossplane==0.1.0
+crossplane==0.5.4
     # via charmlibs-nginx-k8s
 importlib-metadata==9.0.1 ; python_full_version < '3.11'
     # via ops
@@ -23,7 +23,7 @@ pyyaml==6.0.3
     # via
     #   ops
     #   ops-scenario
-typing-extensions==4.5.0
+typing-extensions==4.6.0
     # via opentelemetry-api
 websocket-client==1.9.2
     # via ops
