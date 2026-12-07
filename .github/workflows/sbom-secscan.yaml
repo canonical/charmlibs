@@ -101,7 +101,7 @@ jobs:
                 service_url: https://sbom-request.canonical.com
                 department: charm_engineering
                 email: tony.meyer@canonical.com
-                team: charm_tech
+                team: charm_collection
             secscan: {}
 
           artifacts:
