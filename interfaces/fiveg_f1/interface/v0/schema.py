@@ -1,6 +1,31 @@
 """This file defines the schemas for the provider and requirer sides of the `fiveg_f1` interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, Json, conlist
+import json
+from typing import Any
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    IPvAnyAddress,
+    conlist,
+    field_serializer,
+    field_validator,
+)
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
 
 
 class PLMNConfig(BaseModel):
@@ -31,7 +56,7 @@ class PLMNConfig(BaseModel):
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -59,10 +84,25 @@ class ProviderAppData(BaseModel):
         ge=1,
         le=16777215,
     )
-    plmns: Json[conlist(PLMNConfig, min_length=1)] = Field(
+    plmns: conlist(PLMNConfig, min_length=1) = Field(
         description="The PLMNs (Public Land Mobile Networks) that the CU serves, as a JSON list.",
-        examples=['[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]'],
+        examples=[[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]],
     )
+
+    @field_validator("plmns", mode="before")
+    @classmethod
+    def _load_plmns(cls, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value  # The __init__ argument was already decoded.
+        return json.loads(value)
+
+    @field_serializer("plmns")
+    def _dump_plmns(self, value: list[PLMNConfig]) -> str:
+        return json.dumps([plmn.model_dump() for plmn in value])
+
+    @field_serializer("f1_ip_address", "f1_port", "tac")
+    def _dump_str(self, value: object) -> str:
+        return str(value)
 
 
 class RequirerAppData(BaseModel):

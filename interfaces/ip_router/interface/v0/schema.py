@@ -1,6 +1,6 @@
 """This file defines the schemas for the provider and requirer sides of the `ip_router` interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, IPvAnyNetwork, Json
+from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, IPvAnyNetwork
 
 
 class Route(BaseModel):
@@ -41,10 +41,13 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    networks: Json[dict[str, IPNetwork]] = Field(
+    networks: dict[str, IPNetwork] = Field(
         description="The routing table: every network that any requirer has requested, keyed by network name, as a JSON object.",
         examples=[
-            '{"access": {"network": "192.168.250.0/24", "gateway": "192.168.250.1"}, "core": {"network": "192.168.251.0/24", "gateway": "192.168.251.1"}}'
+            {
+                "access": {"network": "192.168.250.0/24", "gateway": "192.168.250.1"},
+                "core": {"network": "192.168.251.0/24", "gateway": "192.168.251.1"},
+            }
         ],
     )
 
@@ -60,9 +63,9 @@ class RequirerAppData(BaseModel):
         }
     )
 
-    networks: Json[dict[str, IPNetwork]] = Field(
+    networks: dict[str, IPNetwork] = Field(
         description="The networks that the requirer requests, keyed by network name, as a JSON object.",
-        examples=['{"access": {"network": "192.168.250.0/24", "gateway": "192.168.250.1"}}'],
+        examples=[{"access": {"network": "192.168.250.0/24", "gateway": "192.168.250.1"}}],
     )
 
 

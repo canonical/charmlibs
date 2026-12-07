@@ -1,6 +1,20 @@
 """This file defines the schemas for the provider and requirer sides of the `fiveg_core_gnb` relation interface."""
 
-from pydantic import BaseModel, ConfigDict, Field, Json
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class _BareStringDatabag(BaseModel):
+    """Base class for relation data models that don't JSON encode all entries."""
+
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Pass Juju's string through unmodified to be decoded by individual field validators."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Convert `None` to "", erasing the value; Ops will error on a non-string."""
+        return "" if value is None else value
 
 
 class PLMNConfig(BaseModel):
@@ -53,13 +67,13 @@ class ProviderAppData(BaseModel):
         ge=1,
         le=16777215,
     )
-    plmns: Json[list[PLMNConfig]] = Field(
+    plmns: list[PLMNConfig] = Field(
         description="The PLMNs (Public Land Mobile Networks) that the gNodeB serves, as a JSON list.",
-        examples=['[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]'],
+        examples=[[{"mcc": "001", "mnc": "01", "sst": 1, "sd": 1}]],
     )
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(_BareStringDatabag):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
