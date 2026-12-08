@@ -375,7 +375,7 @@ def _group_other_than_primary() -> str | None:
     return None
 
 
-@pytest.mark.parametrize('mode', [_constants.DEFAULT_MKDIR_MODE, 0o700])
+@pytest.mark.parametrize('mode', [_constants.DEFAULT_MKDIR_MODE, 0o700], ids=oct)
 def test_mkdir_parents_dont_get_mode_or_ownership(
     container: ops.Container, tmp_path: pathlib.Path, mode: int
 ):

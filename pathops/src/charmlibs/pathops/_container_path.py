@@ -746,10 +746,10 @@ class ContainerPath:
         if exist_ok and not parents and not self.parent.exists():
             _errors.raise_file_not_found(repr(self.parent))
         if parents and (mode != _constants.DEFAULT_MKDIR_MODE or user is not None):
-            # Create parents with default permissions and ownership, following pathlib,
-            # as Pebble would otherwise apply mode, user and group to them too.
             # Try the target alone first: Pebble looks up the user and group before creating
-            # anything, and the parents usually exist already.
+            # anything, and the parents usually exist already. If a parent is missing, create
+            # the parents with default permissions and ownership, following pathlib, as Pebble
+            # would otherwise apply mode, user and group to them too.
             try:
                 self._mkdir_target(mode, exist_ok, user=user, group=group)
                 return

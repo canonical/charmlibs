@@ -1,3 +1,7 @@
+# Unreleased
+
+`ContainerPath.mkdir(parents=True)` no longer applies `mode`, `user` and `group` to the parent directories it creates, matching `pathlib.Path.mkdir` and the docstring. Created parents now get the default permissions and Pebble's user and group. If your workload writes into a parent created this way, it may now get a `PermissionError`.
+
 # 1.4.3 - 7 December 2026
 
 `ContainerPath.glob` now treats `?` and `[...]` in any component of the pattern as wildcards, not only `*`, so `a?/*.txt` and `[ab]c/*.txt` match like they do with `pathlib`. Previously, a non-final component without `*` was matched as a literal directory name. If you glob through a directory whose name contains `?` or `[`, escape those characters as `[?]` and `[[]`.
