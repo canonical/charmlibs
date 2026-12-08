@@ -470,6 +470,23 @@ def test_write_bytes_retries_without_kept_group_on_permission_error(
     assert calls[1]['source'] == b'data'
 
 
+def test_write_bytes_doesnt_retry_kept_group_on_other_errors(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def push(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'write: no space left on device')
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    with pytest.raises(pebble.PathError):
+        ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert len(calls) == 1
+    assert calls[0]['group'] == 'daemon'
+
+
 def test_write_bytes_doesnt_retry_explicit_group_on_permission_error(
     monkeypatch: pytest.MonkeyPatch, container: ops.Container
 ):
