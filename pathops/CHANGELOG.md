@@ -1,3 +1,7 @@
+# Unreleased
+
+`ContainerPath.write_bytes` and `ContainerPath.write_text` now keep the group of an existing file when neither `user` nor `group` is given, as `LocalPath` does and the docstring says. Previously, the group was changed to the owner's default group. If Pebble can't name the file's owner or group, or isn't allowed to keep the group, the owner's default group is still used.
+
 # 1.4.3 - 7 December 2026
 
 `ContainerPath.glob` now treats `?` and `[...]` in any component of the pattern as wildcards, not only `*`, so `a?/*.txt` and `[ab]c/*.txt` match like they do with `pathlib`. Previously, a non-final component without `*` was matched as a literal directory name. If you glob through a directory whose name contains `?` or `[`, escape those characters as `[?]` and `[[]`.
