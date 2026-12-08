@@ -327,6 +327,16 @@ def _run_schema_script(*paths: pathlib.Path) -> dict[str, typing.Any]:
     return json.loads(output)
 
 
+def test_load_schemas_loads_a_data_bag_schema_interface():
+    """The docs build can load a schema that subclasses DataBagSchema.
+
+    This needs `uv`, and network access unless uv already has the dependencies cached.
+    """
+    path = 'interfaces/tracing/interface/v1/schema.py'
+    schemas = ip._load_schemas(_ROOT, [path])
+    assert not isinstance(schemas[path], ip._SchemaError), schemas[path]
+
+
 def test_schema_script_handles_both_conventions(tmp_path: pathlib.Path):
     """Run the schema script for real, as the docs build does.
 
