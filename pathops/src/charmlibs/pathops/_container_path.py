@@ -617,7 +617,9 @@ class ContainerPath:
             group: The name of the group to set for the directory.
                 It is an error to provide ``group`` if ``user`` isn't provided.
                 If the file already exists, its group will be changed,
-                unless ``user`` and ``group`` are ``None`` (default).
+                unless ``user`` and ``group`` are ``None`` (default). In that case, if
+                Pebble isn't permitted to keep the existing group, the user's default
+                group is used instead.
 
         Returns: The number of bytes written.
 
@@ -631,6 +633,7 @@ class ContainerPath:
         if isinstance(data, (bytearray, memoryview)):
             # TODO: update ops to correctly test for bytearray and memoryview in push
             data = bytes(data)
+        kept_group = False
         if mode is None or user is None:
             # if the file already exists, don't change owner or mode unless explicitly requested
             try:
@@ -642,15 +645,33 @@ class ContainerPath:
                     mode = info.permissions
                 if user is None:
                     user = info.user
+                    # Pebble would otherwise use the user's default group. If it can't name the
+                    # user (user == ''), it can't take a group either, so leave both unset.
+                    if group is None and user:
+                        group = info.group or None
+                        kept_group = group is not None
         try:
-            self._container.push(
-                path=self._path,
-                source=data,
-                make_dirs=False,
-                permissions=mode,
-                user=user,
-                group=group,
-            )
+            try:
+                self._container.push(
+                    path=self._path,
+                    source=data,
+                    make_dirs=False,
+                    permissions=mode,
+                    user=user,
+                    group=group,
+                )
+            except pebble.PathError as e:
+                if not (kept_group and e.kind == 'permission-denied'):
+                    raise
+                # Pebble may not be allowed to chown to the existing group. Changing the group,
+                # as before, is better than losing the write.
+                self._container.push(
+                    path=self._path,
+                    source=data,
+                    make_dirs=False,
+                    permissions=mode,
+                    user=user,
+                )
         except pebble.PathError as e:
             _errors.raise_if_matches_lookup(e, msg=e.message)
             msg = repr(self)
@@ -687,7 +708,9 @@ class ContainerPath:
             group: The name of the group to set for the directory.
                 It is an error to provide ``group`` if ``user`` isn't provided.
                 If the file already exists, its group will be changed,
-                unless ``user`` and ``group`` are ``None`` (default).
+                unless ``user`` and ``group`` are ``None`` (default). In that case, if
+                Pebble isn't permitted to keep the existing group, the user's default
+                group is used instead.
 
         Returns: The number of bytes written.
 

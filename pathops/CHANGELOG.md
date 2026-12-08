@@ -1,6 +1,7 @@
 # Unreleased
 
 `ContainerPath.mkdir(parents=True)` no longer applies `mode`, `user` and `group` to the parent directories it creates, matching `pathlib.Path.mkdir` and the docstring. Created parents now get the default permissions and Pebble's user and group. If your workload writes into a parent created this way, it may now get a `PermissionError`.
+`ContainerPath.write_bytes` and `ContainerPath.write_text` now keep the group of an existing file when neither `user` nor `group` is given, as `LocalPath` does and the docstring says. Previously, the group was changed to the owner's default group. If Pebble can't name the file's owner or group, or isn't allowed to keep the group, the owner's default group is still used.
 
 # 1.4.3 - 7 December 2026
 
