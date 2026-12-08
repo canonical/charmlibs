@@ -377,6 +377,155 @@ def test_exists_reraises_unhandled_os_error(
         ContainerPath('/', container=container).exists()
 
 
+_MODE_OR_OWNER_CASES = (
+    (_constants.DEFAULT_MKDIR_MODE, 'user', None),
+    (_constants.DEFAULT_MKDIR_MODE, 'user', 'group'),
+    (0o700, None, None),
+    (0o700, 'user', 'group'),
+)
+
+
+def _target_call(mode: int, user: str | None, group: str | None) -> dict[str, object]:
+    return {
+        'path': pathlib.PurePosixPath('/a/b/c'),
+        'make_parents': False,
+        'permissions': mode,
+        'user': user,
+        'group': group,
+    }
+
+
+def _not_exists(self: ContainerPath) -> bool:
+    return False
+
+
+@pytest.mark.parametrize(('mode', 'user', 'group'), _MODE_OR_OWNER_CASES)
+def test_mkdir_parents_tries_target_first(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    mode: int,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=mode, parents=True, user=user, group=group
+    )
+    assert calls == [_target_call(mode, user, group)]
+
+
+@pytest.mark.parametrize(('mode', 'user', 'group'), _MODE_OR_OWNER_CASES)
+def test_mkdir_parents_dont_get_mode_or_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    mode: int,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise pebble.PathError('not-found', 'mkdir /a/b/c: no such file or directory')
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=mode, parents=True, user=user, group=group
+    )
+    assert calls == [
+        _target_call(mode, user, group),
+        {
+            'path': pathlib.PurePosixPath('/a/b'),
+            'make_parents': True,
+            'permissions': _constants.DEFAULT_MKDIR_MODE,
+            'user': None,
+            'group': None,
+        },
+        _target_call(mode, user, group),
+    ]
+
+
+def test_mkdir_parents_exist_ok_existing_directory(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'mkdir /a/b/c: file exists')
+
+    def is_dir(self: ContainerPath) -> bool:
+        return True
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'is_dir', is_dir)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=0o700, parents=True, exist_ok=True, user='user'
+    )
+    assert calls == [_target_call(0o700, 'user', None)]
+
+
+def test_mkdir_parents_exist_ok_existing_file_raises(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'mkdir /a/b/c: file exists')
+
+    def is_dir(self: ContainerPath) -> bool:
+        return False
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'is_dir', is_dir)
+    with pytest.raises(FileExistsError):
+        ContainerPath('/a/b/c', container=container).mkdir(
+            mode=0o700, parents=True, exist_ok=True, user='user'
+        )
+    assert calls == [_target_call(0o700, 'user', None)]
+
+
+@pytest.mark.parametrize(
+    ('user', 'group'),
+    (
+        (None, None),  # default mode, no owner
+        (None, 'group'),  # Pebble rejects a group without a user before creating anything
+    ),
+)
+def test_mkdir_parents_single_call(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(parents=True, user=user, group=group)
+    assert calls == [
+        {
+            'path': pathlib.PurePosixPath('/a/b/c'),
+            'make_parents': True,
+            'permissions': _constants.DEFAULT_MKDIR_MODE,
+            'user': user,
+            'group': group,
+        }
+    ]
+
+
 @pytest.mark.parametrize(
     ('user', 'group', 'expected_user', 'expected_group'),
     (
