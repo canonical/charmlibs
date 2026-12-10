@@ -51,6 +51,15 @@ dpkg_output_not_installed = """Desired=Unknown/Install/Remove/Purge/Hold
 rc  ubuntu-advantage-tools            27.2.2~16.04.1        amd64                 management tools for Ubuntu Advantage
 """
 
+dpkg_output_not_installed_then_installed = """Desired=Unknown/Install/Remove/Purge/Hold
+| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend
+|/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)
+||/ Name                              Version               Architecture          Description
++++-=================================-=====================-=====================-========================================================================
+rc  foo:i386                          1.0-1                 i386                  an example package
+ii  foo:amd64                         1.0-1                 amd64                 an example package
+"""
+
 apt_cache_mocktester = """
 Package: mocktester
 Architecture: amd64
@@ -253,6 +262,16 @@ class TestApt:
 
         assert exc_info.type == apt.PackageNotFoundError
         assert 'Package ubuntu-advantage-tools.amd64 is not installed!' in exc_info.value.message
+
+    @patch.object(apt, 'check_output')
+    def test_can_load_from_dpkg_installed_after_not_installed(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', dpkg_output_not_installed_then_installed]
+
+        foo = apt.DebianPackage.from_installed_package('foo')
+        assert foo.name == 'foo'
+        assert foo.arch == 'amd64'
+        assert foo.state == apt.PackageState.Present
+        assert str(foo.version) == '1.0-1'
 
     @patch.object(apt, 'check_output')
     def test_can_load_from_apt_cache(self, mock_subprocess: MagicMock):
