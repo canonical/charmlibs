@@ -898,6 +898,18 @@ interfaces:
   description: Transfer catalogue data for display by the provider.
   tags:
   - observability
+- name: charmlibs.interfaces.certificate_transfer
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-certificate-transfer
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/certificate-transfer
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/certificate_transfer
+  kind: PyPI
+  rel_name: certificate_transfer
+  rel_url_charmhub: https://charmhub.io/integrations/certificate_transfer
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/certificate_transfer/interface/v1
+  description: Transfer certificates between charms.
+  tags:
+  - security
 - name: charms.certificate_transfer_interface.certificate_transfer
   status: ''
   url: https://charmhub.io/certificate-transfer-interface/libraries/certificate_transfer
@@ -1741,6 +1753,18 @@ interfaces:
   description: Library to manage the integration with the SMTP Integrator charm.
   tags:
   - operations
+- name: charms.spark_integration_hub_k8s.spark_service_account
+  status: ''
+  url: https://charmhub.io/spark-integration-hub-k8s/libraries/spark_service_account
+  docs: ''
+  src: https://github.com/canonical/spark-integration-hub-k8s-operator
+  kind: Charmhub
+  rel_name: spark_service_account
+  rel_url_charmhub: https://charmhub.io/integrations/spark_service_account
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/spark_service_account/v0/
+  description: Request a Kubernetes service account for Spark jobs from the Spark Integration Hub.
+  tags:
+  - data
 - name: charms.tempo_coordinator_k8s.tempo_api
   status: ''
   url: https://charmhub.io/tempo-coordinator-k8s/libraries/tempo_api
@@ -1789,11 +1813,23 @@ interfaces:
   description: Provide and consume tracing data.
   tags:
   - observability
+- name: charms.pyroscope_coordinator_k8s.profiling
+  status: ''
+  url: https://charmhub.io/pyroscope-coordinator-k8s/libraries/profiling
+  docs: ''
+  src: https://github.com/canonical/pyroscope-operators
+  kind: Charmhub
+  rel_name: profiling
+  rel_url_charmhub: https://charmhub.io/integrations/profiling
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/profiling/interface/v0
+  description: Send profiles to a profiling backend, such as Pyroscope.
+  tags:
+  - observability
 - name: charms.tempo_k8s.tracing
   status: legacy
   url: https://charmhub.io/tempo-k8s/libraries/tracing
   docs: ''
-  src: https://github.com/canonical/tempo-coordinator-k8s-operator
+  src: https://github.com/canonical/tempo-k8s-operator
   kind: Charmhub
   rel_name: tracing
   rel_url_charmhub: https://charmhub.io/integrations/tracing
@@ -2004,6 +2040,18 @@ interfaces:
   description: Manage S3 (and Azure Blob Storage / GCS) credentials and metadata.
   tags:
   - data
+- name: object-storage-charmlib
+  status: recommended
+  url: https://pypi.org/project/object-storage-charmlib
+  docs: https://github.com/canonical/object-storage-integrator/blob/main/lib/README.md
+  src: https://github.com/canonical/object-storage-integrator/tree/main/lib
+  kind: PyPI
+  rel_name: azure_storage
+  rel_url_charmhub: https://charmhub.io/integrations/azure_storage
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_storage/v0/
+  description: Manage S3 (and Azure Blob Storage / GCS) credentials and metadata.
+  tags:
+  - data
 - name: charmlibs.interfaces.k8s_backup_target
   status: recommended
   url: https://pypi.org/project/charmlibs-interfaces-k8s-backup-target
@@ -2028,6 +2076,20 @@ interfaces:
   rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/v0/
   description: Database charms from the Data Platform Team recommend using the generic
     ``data_platform_libs.data_interfaces`` library to implement the interface.
+  tags:
+  - data
+  - identity-auth
+- name: charms.azure_auth_integrator.azure_service_principal
+  status: ''
+  url: https://charmhub.io/azure-auth-integrator/libraries/azure_service_principal
+  docs: ''
+  src: https://github.com/canonical/azure-auth-integrator
+  kind: Charmhub
+  rel_name: azure_service_principal
+  rel_url_charmhub: https://charmhub.io/integrations/azure_service_principal
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/v0/
+  description: Get Microsoft Entra ID service principal credentials from the Azure auth
+    integrator.
   tags:
   - data
   - identity-auth

@@ -18,6 +18,7 @@ Then run `just` or `just help` from anywhere in the repository for usage.
 # Adding a new library
 
 Run `just init` to create a new general library, or `just init --interface` for a new interface library.
+`just init --interface` also writes an interface definition in `interface/v0/`.
 We recommend following the [tutorial](https://canonical.com/juju/docs/charmlibs/tutorial) to learn how to add your library to the `charmlibs` monorepo.
 If you're migrating a library that was published elsewhere, read the [how-to guide for migrating an existing library to this repository](https://canonical.com/juju/docs/charmlibs/how-to/migrate/).
 See the pull request templates for [writing a new library](.github/PULL_REQUEST_TEMPLATE/adding-a-new-library.md) and [migrating an existing library](.github/PULL_REQUEST_TEMPLATE/migrating-a-library.md) for checklists.
@@ -116,7 +117,7 @@ just docs html -           # build the site with no package reference docs (fast
 
 The build is intentionally multi-pass, because different libraries can have conflicting dependencies and we can't install them all into a single Sphinx environment:
 
-1. **Preprocessing.** The `.docs/scripts/diataxis_preprocessor.py`, `.docs/scripts/interface_preprocessor.py`, and `.docs/scripts/package_docs_preprocessor.py` scripts run first. The first walks every library, copies any `docs/` pages into the Sphinx source tree, and generates the `_lib-*.md` toctree include files that the category index pages pull in. The second generates the interface specification pages: it reads the interface `README.md` files, rewrites relative links to point at the repo on GitHub, and writes the pages under `reference/interfaces/`. The third writes a placeholder page for each package's reference docs, which the per-package passes fill in.
+1. **Preprocessing.** The `.docs/scripts/diataxis_preprocessor.py`, `.docs/scripts/interface_preprocessor.py`, and `.docs/scripts/package_docs_preprocessor.py` scripts run first. The first walks every library, copies any `docs/` pages into the Sphinx source tree, and generates the `_lib-*.md` toctree include files that the category index pages pull in. The second generates the interface specification pages: it reads the interface `README.md` files, adds a header generated from each version's `interface.yaml` and a relation data section generated from its `schema.py`, rewrites relative links to point at the repo on GitHub, and writes the pages under `reference/interfaces/`. The third writes a placeholder page for each package's reference docs, which the per-package passes fill in.
 2. **Per-package reference passes.** `sphinx-build` is invoked once per package, in parallel, each time with that package installed into an isolated `uvx` environment and the `package=<name>` config option set. Each pass has its own output and doctree directories, runs autodoc against a single library, and saves its resolved doctree and index information to disk. Reference warnings are suppressed during these passes because cross-references to other libraries aren't available yet.
 3. **Final combined pass.** A final `sphinx-build` runs with no `package` set. It restores the per-package reference docs saved in step 2, combines everything with the hand-written and preprocessed pages, and produces the complete HTML site (and `llms.txt`).
 

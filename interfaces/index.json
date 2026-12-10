@@ -6,53 +6,55 @@
     "lib_url": "https://pypi.org/project/charmlibs-interfaces-auth-proxy",
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/auth-proxy",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/auth_proxy/",
-    "summary": "Configure an Identity and Access Proxy.",
-    "description": "The `auth_proxy` interface allows charms to configure an Identity and Access Proxy.\nThe requirer supplies the configuration, such as protected URLs, allowed endpoints, and headers.\nThe provider is responsible for transforming the configuration into access rules and forwarding relevant configuration to the proxy.",
+    "summary": "Protect an application with an Identity and Access Proxy.",
+    "description": "The `auth_proxy` interface allows a charm to ask an Identity and Access Proxy to require authentication for requests to it.\nThe requirer supplies the URLs to protect, the endpoints that don't need authentication, and the headers to set on authenticated requests.\nThe provider turns these into access rules, and passes the names of the applications to protect to an ingress over the `forward_auth` interface.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "azure_service_principal",
     "version": "0",
-    "lib": "charms.data_platform_libs.data_interfaces",
-    "lib_url": "https://charmhub.io/data-platform-libs/libraries/data_interfaces",
+    "lib": "charms.azure_auth_integrator.azure_service_principal",
+    "lib_url": "https://charmhub.io/azure-auth-integrator/libraries/azure_service_principal",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/",
-    "summary": "Interact with Microsoft Entra ID using service principal credentials.",
-    "description": "The `azure_service_principal` interface allows charms to receive the service principal credential needed to access Entra ID objects such as Azure storage.\nRequirer charms can specify which fields should be transferred as Juju secrets, and the provider charm will deliver the credentials as requested.",
+    "summary": "Get Microsoft Entra ID service principal credentials.",
+    "description": "The `azure_service_principal` interface allows charms to get the service principal credentials that they need to access Microsoft Entra ID objects, such as Azure storage.\nThe provider charm supplies the subscription and tenant IDs, and a Juju secret that contains the client ID and client secret.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "azure_storage",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
-    "lib_docs_url": "",
+    "lib": "object-storage-charmlib",
+    "lib_url": "https://pypi.org/project/object-storage-charmlib",
+    "lib_docs_url": "https://github.com/canonical/object-storage-integrator/blob/main/lib/README.md",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_storage/",
     "summary": "Access Azure Blob Storage and Data Lake Storage (Gen 2).",
-    "description": "The `azure_storage` interface allows charms to access Azure Blob Storage and Data Lake Storage (Gen 2) with appropriate credentials and connection details.\nThe provider charm supplies storage account credentials and configuration, while the requirer charm specifies the container to access.",
-    "tags": [],
-    "status": "draft"
+    "description": "The `azure_storage` interface allows charms to access Azure Blob Storage and Data Lake Storage (Gen 2) with appropriate credentials and connection details.\nThe provider charm supplies the storage account, container, connection details, and a Juju secret that contains the storage account key, while the requirer charm can request the container to use.",
+    "tags": [
+      "data"
+    ],
+    "status": "published"
   },
   {
     "name": "certificate_transfer",
     "version": "1",
-    "lib": "charms.certificate_transfer_interface.certificate_transfer",
-    "lib_url": "https://charmhub.io/certificate-transfer-interface/libraries/certificate_transfer",
-    "lib_docs_url": "",
+    "lib": "charmlibs.interfaces.certificate_transfer",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-certificate-transfer",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/certificate-transfer",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/certificate_transfer/",
     "summary": "Receive public or CA certificates.",
-    "description": "The `certificate_transfer` interface allows charms to receive public and/or CA certificates.\nThe provider charm shares its certificates with the requirer.",
+    "description": "The `certificate_transfer` interface allows charms to receive public certificates, such as CA certificates, to trust.\nThe provider charm shares a set of certificates, and the requirer uses them to authenticate TLS communications.\nIt is not for charms that need certificates for themselves, which use the `tls-certificates` interface.",
     "tags": [
       "security"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "cloudflared_route",
@@ -62,12 +64,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/cloudflared_route/",
     "summary": "Configure a cloudflared tunnel.",
-    "description": "The `cloudflared_route` interface allows information to be exchanged between the cloudflared tunnel configurator charm and the cloudflared tunnel charm.",
+    "description": "The `cloudflared-route` interface allows a charm that holds the configuration for a cloudflared tunnel to pass it to a charm that runs the tunnel.\nThe provider charm shares the tunnel token, in a Juju secret, and optionally a DNS nameserver for the tunnel to use.",
     "tags": [
       "ingress",
       "networking"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "connect_client",
@@ -77,12 +79,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/connect_client/",
     "summary": "Interact with Kafka Connect clusters.",
-    "description": "The `connect_client` interface allows charms to interact with Kafka Connect clusters for connector plugin and task management.\nThe provider charm manages the Kafka Connect cluster and deploys connector plugins from URLs supplied by the requirer, while the requirer charm manages its connectors and tasks using the provider's REST endpoints.",
+    "description": "The `connect_client` interface allows charms, usually called integrators, to interact with Kafka Connect clusters to manage connectors and tasks.\nAn integrator might need a connector plugin, which is a bundle of JAR files that implement the Kafka Connect connector interface. Some integrators, such as a MirrorMaker integrator, don't need one.\nThe requirer charm gives the URL of its plugin, and the provider charm installs it on every Kafka Connect worker and shares credentials and REST endpoints, which the requirer uses to manage its connectors.\nRequirer charms can also use the [`kafkacl`](https://github.com/canonical/kafkacl) library, which has reusable code for Kafka Connect integrators.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "cos_agent",
@@ -91,8 +93,8 @@
     "lib_url": "https://charmhub.io/grafana-agent/libraries/cos_agent",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/cos_agent/",
-    "summary": "Machine-charm-specific interface for managing multiple observability-related data streams.",
-    "description": "The `cos_agent` interface allows machine charms to send telemetry \u2014 such as metrics, logs, dashboards, and alert rules \u2014 to Opentelemetry Colector or Grafana Agent charms.\n\nThis interface is designed specifically for machine charms, where the requirer is typically the [grafana-agent](https://charmhub.io/grafana-agent) and the [opentelemetry-collector](https://github.com/canonical/opentelemetry-collector-operator/) subordinate charms.",
+    "summary": "Send several kinds of telemetry from a machine charm to a subordinate telemetry agent.",
+    "description": "The `cos_agent` interface allows machine charms to send telemetry, such as metrics, logs, dashboards, and alert rules, to the [opentelemetry-collector](https://charmhub.io/opentelemetry-collector) or [grafana-agent](https://charmhub.io/grafana-agent) subordinate charms, over a single relation.\nThe provider is the principal charm, and describes what to scrape, which snap log slots to read, and its alert rules and dashboards.\nThe requirer is the subordinate charm, which forwards all of that to COS, and replies with the tracing receivers that the provider requested.",
     "tags": [
       "observability"
     ],
@@ -106,19 +108,19 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/database_backup/",
     "summary": "Manage database backup and restore operations.",
-    "description": "The `database_backup` interface allows a database backup manager charm to coordinate backup and restore operations with database charms.\nThe provider charm (database) executes backup and restore jobs based on requirer requests and reports their status, while the requirer charm (backup manager) requests jobs, manages storage configuration, and stores backup artifacts.",
+    "description": "The `database_backup` interface allows a database backup manager charm to coordinate backup and restore operations with database charms.\nThe requirer charm (the backup manager) requests backup and restore jobs, with the storage to use for each, and the provider charm (the database) runs them and reports their status.\nThe Juju admin triggers a backup or restore with an action on the backup manager, and will eventually be able to schedule periodic backups there.",
     "tags": [],
     "status": "draft"
   },
   {
     "name": "dns_record",
     "version": "0",
-    "lib": "",
+    "lib": "charms.bind.dns_record",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/dns_record/",
     "summary": "Create and manage DNS records.",
-    "description": "",
+    "description": "The `dns_record` interface allows charms to request the creation of DNS records.\nThe requirer charm specifies the records, and the provider charm is responsible for creating and managing them and reports the status of each request.\nA provider can also allocate a domain for the requirer that resolves to the requirer's addresses.",
     "tags": [],
     "status": "draft"
   },
@@ -135,7 +137,7 @@
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "filesystem_info",
@@ -145,11 +147,11 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/filesystem_info/",
     "summary": "Export mount information about shared filesystems.",
-    "description": "The `filesystem_info` interface allows charms that export shared filesystems to expose the required mount information.\nThe provider charm exports mount information for the requirer charm.",
+    "description": "The `filesystem_info` interface allows charms that export shared filesystems to expose the information needed to mount them.\nThe provider charm exports the mount information for a shared filesystem as an endpoint URI, and the requirer charm uses it to mount the filesystem.",
     "tags": [
       "data"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "fiveg_core_gnb",
@@ -158,36 +160,36 @@
     "lib_url": "https://charmhub.io/sdcore-nms-k8s/libraries/fiveg_core_gnb",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_core_gnb/",
-    "summary": "",
-    "description": "",
+    "summary": "Configure a CU or gNodeB with the TAC and PLMNs of a 5G core network.",
+    "description": "Within 5G, the CU (Central Unit) of a RAN (Radio Access Network), or a gNodeB, needs to be configured according to the parameters of the 5G network.\nThe `fiveg_core_gnb` interface allows a CU or gNodeB to get its configuration from the 5G core, typically from the NMS (Network Management System).\nThe requirer (the CU or gNodeB) provides its unique name, and the provider (the core) provides the TAC (Tracking Area Code) and list of PLMNs (Public Land Mobile Networks) for that name.",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_f1",
     "version": "0",
-    "lib": "",
+    "lib": "charms.oai_ran_cu_k8s.fiveg_f1",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_f1/",
-    "summary": "",
-    "description": "",
+    "summary": "Connect a 5G DU to a CU over the F1 interface.",
+    "description": "Within 5G RAN (Radio Access Network) architecture, the Functional Split (F1) interface carries the communication between the Central Unit (CU) and the Distributed Unit (DU).\nThe `fiveg_f1` interface allows a DU to connect to a CU over F1.\nThe provider (the CU) provides the IP address and port that it uses for F1 traffic, and the TAC (Tracking Area Code) and PLMNs (Public Land Mobile Networks) that it is configured with.\nThe requirer (the DU) provides the port that it uses for F1 traffic.",
     "tags": [],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_gnb_identity",
     "version": "0",
-    "lib": "",
+    "lib": "charms.sdcore_gnbsim_k8s.fiveg_gnb_identity",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_gnb_identity/",
-    "summary": "",
-    "description": "",
+    "summary": "Share the name and TAC of a 5G gNodeB.",
+    "description": "Within 5G, the identity of the gNodeB (a 5G base station) needs to be known by other components.\nThe `fiveg_gnb_identity` interface allows a gNodeB to share its name and TAC (Tracking Area Code).\nIn a typical 5G network, the provider of this interface would be a gNodeB, and the requirer would be the NMS (Network Management System).\nThe charms that used this interface have replaced it with `fiveg_core_gnb`.",
     "tags": [],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_n2",
@@ -196,24 +198,24 @@
     "lib_url": "https://charmhub.io/sdcore-amf-k8s/libraries/fiveg_n2",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_n2/",
-    "summary": "",
-    "description": "",
+    "summary": "Connect a 5G radio to the N2 interface of the AMF.",
+    "description": "Within 5G, the Access and Mobility Management Function (AMF) is responsible for managing access and mobility for 5G devices.\nThe 5G radio (gNodeB) communicates with the core's control plane, specifically the AMF, using the N2 interface and the Next Generation Application Protocol (NGAP).\nThe `fiveg_n2` interface allows a gNodeB, or the CU (Central Unit) of a RAN, to get the IP address, hostname, and port of the AMF's N2 interface.",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_n3",
     "version": "0",
-    "lib": "",
+    "lib": "charms.sdcore_upf_k8s.fiveg_n3",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_n3/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the IP address of a 5G UPF for the N3 interface.",
+    "description": "Within 5G, the User Plane Function (UPF) supports features and capabilities to facilitate user plane operation, such as packet routing and forwarding, interconnection to the Data Network, policy enforcement, and data buffering.\nThe `fiveg_n3` interface allows a charm to get the UPF's IP address, so that it can communicate with the UPF over the N3 interface.\nIn a typical 5G network, the requirer of this interface would be a gNodeB (a 5G base station).",
     "tags": [],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_n4",
@@ -222,12 +224,12 @@
     "lib_url": "https://charmhub.io/sdcore-upf-k8s/libraries/fiveg_n4",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_n4/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the hostname and port of the N4 interface of a 5G UPF.",
+    "description": "Within 5G, the User Plane Function (UPF) supports features and capabilities to facilitate user plane operation, such as packet routing and forwarding, interconnection to the Data Network, policy enforcement, and data buffering.\nThe `fiveg_n4` interface allows a charm to get the hostname and port of the UPF's N4 interface, so that it can communicate with the UPF over that interface.\nIn a typical 5G network, the N4 interface is used between the UPF and the SMF.",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_nrf",
@@ -236,24 +238,24 @@
     "lib_url": "https://charmhub.io/sdcore-nrf-k8s/libraries/fiveg_nrf",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_nrf/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the URL of a 5G NRF.",
+    "description": "Within 5G, the Network Repository Function (NRF) is responsible for providing information about discovered network function instances.\nThe `fiveg_nrf` interface allows a network function to get the NRF's URL, so that it can register itself or learn about registered network functions.",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "fiveg_rfsim",
     "version": "0",
-    "lib": "",
+    "lib": "charms.oai_ran_du_k8s.fiveg_rfsim",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/fiveg_rfsim/",
-    "summary": "",
-    "description": "",
+    "summary": "Connect a simulated 5G UE to the RF simulator of a DU.",
+    "description": "Within 5G RAN (Radio Access Network) architecture, the OAI DU charm can act as both the DU and the RU through its RF simulator.\nThe `fiveg_rfsim` interface allows a simulated UE, such as the OAI UE charm, to get the RF simulator's address and the network slice and radio settings that it needs to connect.\nThe provider of this interface would be the OAI DU charm, and the requirer would be the OAI UE charm.\nThe charms that used this interface have replaced it with `fiveg_rf_config`.",
     "tags": [],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "forward_auth",
@@ -262,12 +264,12 @@
     "lib_url": "https://pypi.org/project/charmlibs-interfaces-forward-auth",
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/forward-auth",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/forward_auth/",
-    "summary": "",
-    "description": "",
+    "summary": "Forward authentication from an ingress to an Identity and Access Proxy.",
+    "description": "The `forward_auth` interface allows an ingress to delegate authentication to an Identity and Access Proxy.\nThe provider supplies the address that decides whether a request is authenticated, the names of the applications to protect, and the headers to pass on.\nThe requirer, an ingress, supplies the names of the applications it provides ingress to.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "grafana_auth",
@@ -277,7 +279,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/grafana_auth/",
     "summary": "Provide authentication configuration for Grafana.",
-    "description": "The `grafana_auth` interface supports configuring Grafana authentication.\nThe provider sends the authentication mode and its configuration.\nThe requirer configures authentication with Grafana and replies with its publicly reachable URLs.",
+    "description": "The `grafana_auth` interface supports configuring Grafana authentication.\nThe provider sends the authentication mode and its configuration.\nThe requirer configures authentication with Grafana and replies with the URLs at which Grafana can be reached.",
     "tags": [
       "identity-auth",
       "observability"
@@ -291,8 +293,8 @@
     "lib_url": "https://charmhub.io/grafana-k8s/libraries/grafana_source",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/grafana_datasource/",
-    "summary": "Provide Grafana data source servers.",
-    "description": "The `grafana_source` interface supports exposing servers implementing the Grafana source HTTP API.\nThe provider publishes the endpoint URL for the servers, one per unit.\nThe requirer replies with unique IDs for the Grafana application and a mapping of unique IDs for the units.",
+    "summary": "Provide Grafana datasources.",
+    "description": "The `grafana_datasource` interface supports adding servers that Grafana can query as datasources, such as Prometheus, Loki, or Tempo.\nThe provider publishes the type of the datasource, and the URL of each unit's server, a single URL for the whole application, or both.\nThe requirer adds the datasources to Grafana, and replies with a unique ID for the Grafana application and the UIDs of the datasources, which the provider can share with other charms for correlation.",
     "tags": [
       "observability"
     ],
@@ -306,12 +308,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/grafana_datasource_exchange/",
     "summary": "Share UIDs for Grafana datasources between charms.",
-    "description": "The `grafana_datasource_exchange` interface allows charms that generate telemetry and have a reference to the datasources where said telemetry is queriable, to share those references to other charms for correlation and cross-referencing purposes.\n\nThis is a symmetrical relation, where implementers broadcast the same information regardless of whether they are the provider or requirer.\nTo avoid constraints on integration topology, charms should implement both a requirer and provider endpoint for this interface.",
+    "description": "The `grafana_datasource_exchange` interface allows charms that generate telemetry and have a reference to the datasources where said telemetry is queryable, to share those references with other charms for correlation and cross-referencing purposes.\n\nThis is a symmetrical relation, where implementers send the same information whether they are the provider or the requirer.\nThe datasource UIDs come from Grafana, over the `grafana_datasource` interface.",
     "tags": [
       "internal",
       "observability"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "hydra_endpoints",
@@ -320,12 +322,12 @@
     "lib_url": "https://charmhub.io/hydra/libraries/hydra_endpoints",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/hydra_endpoints/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the admin and public API endpoints of Ory Hydra.",
+    "description": "The `hydra_endpoints` interface allows the charms of the Identity Platform to get the URLs of the admin and public APIs of Ory Hydra.\nThe provider, the Hydra charm, supplies both URLs, and the requirer doesn't write anything.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "ingress",
@@ -334,8 +336,8 @@
     "lib_url": "https://charmhub.io/traefik-k8s/libraries/ingress",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/ingress/",
-    "summary": "",
-    "description": "",
+    "summary": "Route external traffic to an application, load-balanced across its units.",
+    "description": "The `ingress` interface lets a charm request ingress for its application.\nThe requirer sends the port to expose and the address of each of its units, and the provider configures an ingress that load-balances across those units and returns the URL at which the application is reachable.",
     "tags": [
       "ingress",
       "networking"
@@ -349,8 +351,8 @@
     "lib_url": "https://charmhub.io/traefik-k8s/libraries/ingress_per_unit",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/ingress_per_unit/",
-    "summary": "",
-    "description": "",
+    "summary": "Request and provide ingress for each unit of an application.",
+    "description": "The `ingress_per_unit` interface allows a charm to request ingress for each of its units separately, rather than for the application as a whole.\nEach requirer unit gives the host and port at which it can be reached, and the provider gives back a URL (or, in TCP mode, a host and port) for each unit.",
     "tags": [
       "ingress",
       "networking"
@@ -360,14 +362,14 @@
   {
     "name": "ip_router",
     "version": "0",
-    "lib": "",
+    "lib": "charms.ip_router_interface.ip_router_interface",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/ip_router/",
-    "summary": "",
-    "description": "",
+    "summary": "Request networks and routes from a router, and share them with other charms.",
+    "description": "The `ip_router` interface allows charms to request IP networks and routes from a router, and to learn about the networks that other charms have requested.\nEach requirer provides the networks that it needs, each with a gateway and optional routes.\nThe provider (the router) combines the requests from every requirer into a single routing table, and provides that table to every requirer.",
     "tags": [],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "istio_metadata",
@@ -381,7 +383,7 @@
     "tags": [
       "networking"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "jwt",
@@ -391,9 +393,9 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/jwt/",
     "summary": "Provide and consume JSON Web Token configuration.",
-    "description": "The `jwt` interface allows charms to provide or require JSON Web Token configuration for secure token validation.\nThe provider charm supplies signing keys and optional validation parameters, while the requirer charm applies these settings to validate incoming JWTs in its workload.",
+    "description": "The `jwt` interface allows charms to provide or require the configuration for validating self-contained JSON Web Tokens (JWTs).\nSelf-contained JWTs include everything needed to validate them, so an API can verify them without making external calls: it takes the key information from the JWT header and passes it to a JWT validation library.\nThe provider charm supplies the validation settings and a Juju secret that contains the signing keys, and the requirer charm applies them to validate incoming JWTs in its workload.",
     "tags": [],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "k8s-service",
@@ -402,8 +404,8 @@
     "lib_url": "https://charmhub.io/mlops-libs/libraries/k8s_service_info",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/k8s-service/",
-    "summary": "",
-    "description": "",
+    "summary": "Share the name and port of a Kubernetes Service.",
+    "description": "The `k8s-service` interface allows a charm to tell another charm how to reach a Kubernetes [Service](https://kubernetes.io/docs/concepts/services-networking/service/).\nThe provider charm shares the name and port of the Service, and the requirer charm connects to it.\nMost charms that use the interface do so with the deprecated `serialized-data-interface` (SDI), which has its own format; new charms use the library.",
     "tags": [
       "networking"
     ],
@@ -416,8 +418,8 @@
     "lib_url": "https://pypi.org/project/charmlibs-interfaces-k8s-backup-target",
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/k8s-backup-target",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/k8s_backup_target/",
-    "summary": "Configure Kubernetes backup target specifications.",
-    "description": "The `k8s_backup_target` interface allows client charms to specify Kubernetes backup requirements to a backup integrator charm.\nThe provider charm (client) provides backup specifications including namespaces, resource types, and retention policies, while the requirer charm (backup integrator) receives these specifications and forwards them to a backup operator.",
+    "summary": "Tell a backup charm what Kubernetes data to back up.",
+    "description": "The `k8s_backup_target` interface allows a client charm to tell a backup charm or backup integrator charm what Kubernetes data to back up, without the client needing elevated permissions in the cluster.\nThe provider charm (the client) provides a backup specification, including the namespaces and resource kinds to include or exclude, and the requirer charm (the backup charm or integrator) uses it to have the backup made, or forwards it to a backup operator.",
     "tags": [
       "operations"
     ],
@@ -431,35 +433,40 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/kafka_client/",
     "summary": "Interact with Kafka clusters as a client.",
-    "description": "The `kafka_client` interface allows charms to interact with Kafka clusters as producers, consumers, or admin clients.\nThe provider charm creates Kafka users with appropriate ACLs and permissions based on requested roles, while the requirer charm specifies its desired topic and role.",
+    "description": "The `kafka_client` interface allows charms to interact with Apache Kafka clusters as producers, consumers, or admin clients.\nThe requirer charm asks for access to a topic with a set of roles, and the provider charm creates a Kafka user with the matching ACLs and shares the credentials and broker addresses.\nProducers can then create their own topics with whichever client library they like, setting any topic-level configuration such as `replication-factor` and `partitions`.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "karapace_client",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "charms.data_platform_libs.data_interfaces",
+    "lib_url": "https://charmhub.io/data-platform-libs/libraries/data_interfaces",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/karapace_client/",
     "summary": "Access Karapace schema registry services.",
-    "description": "The `karapace_client` interface allows charms to access Karapace schema registry services with user-specific credentials.\nThe provider charm manages Karapace users and subject access controls, while the requirer charm requests access to specific subjects with desired role permissions.",
-    "tags": [],
-    "status": "draft"
+    "description": "The `karapace_client` interface allows charms to access a Karapace schema registry with credentials of their own.\nThe requirer charm asks for access to a subject as a `user` or an `admin` client, and the provider charm creates a Karapace user with the matching access and shares the credentials and server addresses.\nUsers are granted read access to the subjects whose names start with the one that they asked for, and admins are granted full access to every subject.",
+    "tags": [
+      "data",
+      "identity-auth"
+    ],
+    "status": "published"
   },
   {
     "name": "kratos_external_idp",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "charms.kratos_external_idp_integrator.kratos_external_provider",
+    "lib_url": "https://charmhub.io/kratos-external-idp-integrator/libraries/kratos_external_provider",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/kratos_external_idp/",
-    "summary": "",
-    "description": "",
-    "tags": [],
+    "summary": "Configure an external identity provider for Ory Kratos.",
+    "description": "The `kratos_external_idp` interface allows Ory Kratos to let users log in with an OpenID Connect provider outside the Juju model.\nThe provider charm passes Kratos the client credentials that an administrator created on the external identity provider.\nThe requirer, the Kratos charm, passes back the redirect URI for the administrator to register on the external identity provider.",
+    "tags": [
+      "identity-auth"
+    ],
     "status": "draft"
   },
   {
@@ -469,8 +476,8 @@
     "lib_url": "https://charmhub.io/kratos/libraries/kratos_info",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/kratos_info/",
-    "summary": "",
-    "description": "",
+    "summary": "Get information about an Ory Kratos deployment.",
+    "description": "The `kratos_info` interface allows the charms of the Identity Platform to get information about an Ory Kratos deployment.\nThe provider, the Kratos charm, supplies its API endpoints, the names and namespace of the Kubernetes ConfigMaps that hold its identity providers and identity schemas, and which features are enabled.\nThe requirer doesn't write anything.",
     "tags": [
       "identity-auth"
     ],
@@ -483,12 +490,12 @@
     "lib_url": "https://charmhub.io/kubeflow-dashboard/libraries/kubeflow_dashboard_links",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/kubeflow_dashboard_links/",
-    "summary": "",
-    "description": "",
+    "summary": "Add links to the Kubeflow Dashboard.",
+    "description": "The `kubeflow_dashboard_links` interface allows charms to add links to the Kubeflow Dashboard, in the format that the dashboard needs.\nThe requirer charm sends zero or more links, and the provider charm, the dashboard, shows them in its menu, quick links, external links, or documentation.",
     "tags": [
       "operations"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "ldap",
@@ -498,11 +505,11 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/ldap",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/ldap/",
     "summary": "Configure and connect to a Lightweight Directory Access Protocol (LDAP) server.",
-    "description": "The `ldap` interface supports sharing configuration and connection information for a Lightweight Directory Access Protocol (LDAP) server.\nThe provider is responsible for sharing the LDAP URL and other information needed for the requirer to connect and perform LDAP operations.",
+    "description": "The `ldap` interface supports sharing configuration and connection information for a Lightweight Directory Access Protocol (LDAP) server.\nThe requirer can ask for a bind account with a user and group name.\nThe provider is responsible for sharing the LDAP URLs, the base DN, and a bind account, with its password in a Juju secret, so that the requirer can connect and perform LDAP operations.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "litmus_auth",
@@ -512,12 +519,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/litmus_auth/",
     "summary": "Exchange gRPC server endpoints for communication between Litmus auth and backend charms.",
-    "description": "The `litmus_auth` interface enables communication between Litmus auth and Litmus backend charms.\nBoth the provider and requirer publish their respective gPRC server's endpoint.",
+    "description": "The `litmus_auth` interface enables communication between the Litmus auth and Litmus backend charms.\nThe provider (the auth server) and the requirer (the backend server) each publish their gRPC server's endpoint, and whether it accepts TLS connections.",
     "tags": [
       "internal",
       "operations"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "login_ui_endpoints",
@@ -526,12 +533,12 @@
     "lib_url": "https://charmhub.io/identity-platform-login-ui-operator/libraries/login_ui_endpoints",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/login_ui_endpoints/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the page URLs of the Identity Platform Login UI.",
+    "description": "The `login_ui_endpoints` interface allows Ory Hydra and Ory Kratos to send users to the pages of the Identity Platform Login UI.\nThe provider, the Login UI charm, supplies the URL of each page, such as the login, consent, error, and settings pages.\nThe requirer doesn't write anything.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "milter",
@@ -541,21 +548,24 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/milter/",
     "summary": "Provide or consume a mail filter.",
-    "description": "The `milter` interface allows charms to connect to a charm serving as a mail filter (milter).\nThe provider charm shares the information needed to connect.",
+    "description": "The `milter` interface allows charms to connect to a charm serving as a mail filter (milter).\nEach provider unit shares the port that its milter listens on, and the requirer combines it with that unit's address to connect.",
     "tags": [],
     "status": "published"
   },
   {
     "name": "mimir_cluster",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "coordinated-workers",
+    "lib_url": "https://pypi.org/project/coordinated-workers/",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/mimir_cluster/",
     "summary": "Mimir coordinator and worker charm communication.",
-    "description": "The `mimir_cluster` interface supports communication between the [mimir-coordinator-k8s](https://charmhub.io/mimir-coordinator-k8s) and [mimir-worker-k8s](https://charmhub.io/mimir-worker-k8s) charms.",
-    "tags": [],
-    "status": "draft"
+    "description": "The `mimir_cluster` interface supports communication between the [mimir-coordinator-k8s](https://charmhub.io/mimir-coordinator-k8s) and [mimir-worker-k8s](https://charmhub.io/mimir-worker-k8s) charms in a distributed Mimir deployment.\nEach worker application publishes its roles, and each worker unit its address and topology, so that they can join the cluster.\nThe coordinator replies with the Mimir configuration that the workers must run with, and other configuration for the worker charm.",
+    "tags": [
+      "internal",
+      "observability"
+    ],
+    "status": "published"
   },
   {
     "name": "mongodb_client",
@@ -565,12 +575,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/mongodb_client/",
     "summary": "Access MongoDB databases with unique credentials.",
-    "description": "The `mongodb_client` interface allows charms to access MongoDB databases with unique, relation-specific credentials transmitted via Juju Secrets.\nThe provider charm creates database users and provides connection details, while the requirer charm requests a database name and optional custom entities with specific role permissions.",
+    "description": "The `mongodb_client` interface allows charms to access MongoDB databases with unique, relation-specific credentials transmitted via Juju Secrets.\nThe provider charm creates database users and provides connection details, while the requirer charm requests a database name and optional custom entities with specific role permissions.\nIt follows the same pattern as the other `<database>_client` interfaces, such as `postgresql_client` and `mysql_client`.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "mysql_client",
@@ -580,7 +590,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/mysql_client/",
     "summary": "Access MySQL databases with unique credentials.",
-    "description": "The `mysql_client` interface allows charms to access MySQL databases with unique, relation-specific credentials transmitted via Juju Secrets.\nThe provider charm creates database users and provides connection details, while the requirer charm requests a database name and optional custom entities with specific role permissions.",
+    "description": "The `mysql_client` interface allows charms to access MySQL databases with unique, relation-specific credentials transmitted via Juju Secrets.\nThe provider charm creates a database and a database user and provides connection details, while the requirer charm requests a database name, and optionally extra roles or a custom entity.\nIt follows the same pattern as the other `<database>_client` interfaces, such as `postgresql_client` and `mongodb_client`.",
     "tags": [
       "data",
       "identity-auth"
@@ -595,12 +605,12 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/nginx-route/",
     "summary": "Create an Nginx ingress resource in a Kubernetes cluster.",
-    "description": "The `nginx_route` interface allows charms to request the creation of an Nginx ingress resource in the Kubernetes cluster.\nThe requirer charm supplies the configuration for the ingress resources.\nThe provider charm creates the resource as requested.",
+    "description": "The `nginx-route` interface allows charms to request the creation of an Nginx ingress resource in the Kubernetes cluster.\nThe requirer charm supplies the configuration for the ingress resource, using the same option names as the Nginx Ingress Integrator charm's configuration.\nThe provider charm creates the resource as requested, and does not send anything back.",
     "tags": [
       "ingress",
       "networking"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "oauth",
@@ -610,11 +620,11 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/oauth",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/oauth/",
     "summary": "Connect to an OAuth2/OIDC Provider.",
-    "description": "The `oauth` interface allows charms to interface with an OAuth2/OIDC Provider.\nThe requirer acts as an OAuth2 client.\nThe provider exposes an OAuth2/OIDC Provider.",
+    "description": "The `oauth` interface allows charms to interface with an OAuth2/OIDC Provider.\nThe requirer acts as an OAuth2 client, and supplies the client configuration, such as its redirect URIs, grant types, and scopes.\nThe provider exposes an OAuth2/OIDC Provider, registers a client for each relation, and supplies its endpoints and the client's credentials.",
     "tags": [
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "opencti_connector",
@@ -623,8 +633,8 @@
     "lib_url": "https://charmhub.io/opencti/libraries/opencti_connector",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/opencti_connector/",
-    "summary": "Connect a single OpenCTI provider to one or more OpenCTI connectors.",
-    "description": "The `opencti_connector` interface supports connecting an OpenCTI provider charm to one or more OpenCTI connectors.\nThe provider charm specifies the expected connector type for each connector relation.\nEach requirer charm shares its OpenCTI URL (and token) for the provider to connect to.",
+    "summary": "Connect OpenCTI connectors to an OpenCTI instance.",
+    "description": "The `opencti_connector` interface connects OpenCTI connector charms to an OpenCTI charm.\nEach provider is a connector, and shares its name and connector type.\nThe requirer is OpenCTI, which creates an OpenCTI user for each connector and shares the OpenCTI URL and a Juju secret with that user's API token.",
     "tags": [
       "security"
     ],
@@ -638,7 +648,7 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/openfga",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/openfga/",
     "summary": "Set up and connect to an OpenFGA store.",
-    "description": "The `openfga` interface supports setting up an OpenFGA store and connecting to it.\nThe requirer specifies the store name, while the provider creates the store and shares the data needed to connect.",
+    "description": "The `openfga` interface supports setting up an OpenFGA store and connecting to it.\nThe requirer specifies the store name, while the provider creates the store and shares the data needed to connect, with the token in a Juju secret.",
     "tags": [
       "identity-auth"
     ],
@@ -651,13 +661,13 @@
     "lib_url": "https://charmhub.io/data-platform-libs/libraries/data_interfaces",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/opensearch_client/",
-    "summary": "Access OpenSearch and ElasticSearch clusters.",
-    "description": "The `opensearch_client` interface allows charms to access OpenSearch and ElasticSearch clusters with user-specific credentials and index permissions transmitted via Juju Secrets.\nThe provider charm creates users and manages index access controls, while the requirer charm requests access to specific indices with optional role permissions.",
+    "summary": "Access OpenSearch and Elasticsearch clusters.",
+    "description": "The `opensearch_client` interface allows charms to access OpenSearch and Elasticsearch clusters with user-specific credentials and index permissions transmitted via Juju Secrets.\nThe provider charm creates users and manages index access controls, while the requirer charm requests access to specific indices with optional role permissions.\nIt's likely to suit any application that uses the Elasticsearch API.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "postgresql_client",
@@ -667,24 +677,26 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/postgresql_client/",
     "summary": "Access PostgreSQL databases with unique credentials.",
-    "description": "The `postgresql_client` interface allows charms to access PostgreSQL databases with unique, relation-specific credentials.\nThe provider charm creates database users and provides connection details, while the requirer charm requests a database name and optional custom entities with specific role permissions. Supports subordinate charms that provide external connectivity.",
+    "description": "The `postgresql_client` interface allows charms to access PostgreSQL databases with unique, relation-specific credentials, transmitted via Juju secrets when both sides support them.\nThe requirer charm requests a database (or a prefix that matches several databases), and optionally extra roles; the provider charm creates a database user, and the database if needed, and provides the credentials and connection details.\nSome providers, such as PgBouncer on machines, are subordinate charms that offer a local service within a principal unless the requirer asks for external connectivity.\nIt follows the same pattern as the other `<database>_client` interfaces, such as `mysql_client` and `mongodb_client`.",
     "tags": [
       "data",
       "identity-auth"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "profiling",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "charms.pyroscope_coordinator_k8s.profiling",
+    "lib_url": "https://charmhub.io/pyroscope-coordinator-k8s/libraries/profiling",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/profiling/",
-    "summary": "",
-    "description": "",
-    "tags": [],
-    "status": "draft"
+    "summary": "Expose a profiling ingestion endpoint.",
+    "description": "The `profiling` interface lets an application that ingests profiling data, such as Pyroscope, expose its ingestion endpoint to applications that push profiles to it.\nThe provider is the server (the profile ingester) and the requirer is the source of the profiles.\nThe provider publishes its OTLP gRPC endpoint, and whether it uses TLS; the requirer publishes nothing.",
+    "tags": [
+      "observability"
+    ],
+    "status": "published"
   },
   {
     "name": "prometheus_remote_write",
@@ -693,8 +705,8 @@
     "lib_url": "https://charmhub.io/prometheus-k8s/libraries/prometheus_remote_write",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/prometheus_remote_write/",
-    "summary": "Write Prometheus metrics to remote endpoint.",
-    "description": "The `prometheus_remote_write` endpoint supports writing Prometheus metrics to a remote endpoint.\nThe provider publishes one or more endpoints, and emits alerts per rule files.\nThe requirer pushes metrics to the provided endpoints, and sends rule files to the provider.",
+    "summary": "Send Prometheus metrics to a remote write endpoint.",
+    "description": "The `prometheus_remote_write` interface supports sending metrics to a server that accepts the Prometheus remote write protocol.\nThe provider publishes the remote write endpoint of each of its units, and the alert rule encodings that it can read.\nThe requirer sends metrics to every endpoint, and publishes its alert and recording rules, which the provider evaluates.",
     "tags": [
       "observability"
     ],
@@ -708,7 +720,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/prometheus_scrape/",
     "summary": "Configure Prometheus scraping jobs.",
-    "description": "The `prometheus_scrape` interface supports configuring Prometheus scrape jobs and recording and alerting rules.\nThe provider specifies one or more scrape compatible metrics endpoints, and rule files.\nThe requirer then scrapes the provider's metrics and emits alerts per rule files.",
+    "description": "The `prometheus_scrape` interface supports configuring Prometheus scrape jobs and alerting and recording rules.\nThe provider publishes scrape jobs for its metrics endpoints, the address of each of its units, and its rules.\nThe requirer scrapes the provider's metrics, evaluates the rules, and reports any jobs or rules that it can't use.",
     "tags": [
       "observability"
     ],
@@ -717,14 +729,17 @@
   {
     "name": "pyroscope_cluster",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "coordinated-workers",
+    "lib_url": "https://pypi.org/project/coordinated-workers/",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/pyroscope_cluster/",
     "summary": "Pyroscope coordinator and worker charm communication.",
-    "description": "The `pyroscope_cluster` interface supports communication between the [pyroscope-coordinator-k8s](https://charmhub.io/pyroscope-coordinator-k8s) and [pyroscope-worker-k8s](https://charmhub.io/pyroscope-worker-k8s) charms.",
-    "tags": [],
-    "status": "draft"
+    "description": "The `pyroscope_cluster` interface supports communication between the [pyroscope-coordinator-k8s](https://charmhub.io/pyroscope-coordinator-k8s) and [pyroscope-worker-k8s](https://charmhub.io/pyroscope-worker-k8s) charms in a distributed Pyroscope deployment.\nEach worker application publishes its role, and each worker unit its address and topology, so that they can join the cluster.\nThe coordinator replies with the Pyroscope configuration that the workers must run with, and other configuration for the worker charm.",
+    "tags": [
+      "internal",
+      "observability"
+    ],
+    "status": "published"
   },
   {
     "name": "s3",
@@ -733,12 +748,12 @@
     "lib_url": "https://pypi.org/project/object-storage-charmlib",
     "lib_docs_url": "https://github.com/canonical/object-storage-integrator/blob/main/lib/README.md",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/s3/",
-    "summary": "",
-    "description": "",
+    "summary": "Access S3-compatible object storage providers.",
+    "description": "The `s3` interface allows charms to access S3-compatible object storage, such as AWS S3, MinIO, Ceph, or Rook, with bucket-specific credentials and connection details.\nThe provider charm shares the configuration for a bucket, with the credentials in a Juju secret, while the requirer charm can ask for a bucket and a path, which the provider might ignore.",
     "tags": [
       "data"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "saml",
@@ -748,7 +763,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/saml/",
     "summary": "Authenticate users with SAML.",
-    "description": "The `saml` interface allows charms to connect to a SAML Identity Provider for authenticating users.\nThe provider charm is the SAML Identity Provider, and shares the necessary data with requirer charms (SAML Service Providers).",
+    "description": "The `saml` interface allows charms to connect to a SAML Identity Provider (IdP) for authenticating users.\nThe provider charm represents the IdP, and shares its entity ID, certificates, and single sign-on and single logout endpoints with requirer charms (SAML Service Providers).",
     "tags": [
       "identity-auth"
     ],
@@ -761,12 +776,12 @@
     "lib_url": "https://charmhub.io/sdcore-nms-k8s/libraries/sdcore_config",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/sdcore_config/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the gRPC address of the SD-Core configuration service.",
+    "description": "Within SD-Core, the network functions need to connect to the configuration service (Webui) to get the configuration of the SD-Core network.\nThe address of the service is its hostname, which is the application name, and a fixed gRPC port.\nThe `sdcore_config` interface allows a network function to get that address.\nIn an SD-Core network, the provider of this interface would be the charm that runs the configuration service, such as the NMS (Network Management System), and the requirers would be the control plane network functions (AMF, AUSF, NRF, NSSF, PCF, SMF, UDM, and UDR).",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "sdcore_management",
@@ -775,22 +790,22 @@
     "lib_url": "https://charmhub.io/sdcore-webui-k8s/libraries/sdcore_management",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/sdcore_management/",
-    "summary": "",
-    "description": "",
+    "summary": "Get the address of the SD-Core configuration and management service.",
+    "description": "Within Charmed 5G, the components that make configuration changes to the network need access to the configuration and management service.\nThe `sdcore_management` interface allows a charm to get the address of the endpoint of the configuration service in SD-Core.\nA typical provider is the SD-Core Webui charm, which is responsible for the configuration of the SD-Core network, and a typical requirer is the SD-Core NMS (Network Management System) charm, which provides a user interface to manage and configure the network.\nThe SD-Core NMS charm has since taken over the role of the Webui charm, and no longer uses this interface.",
     "tags": [
       "telco"
     ],
-    "status": "draft"
+    "status": "retired"
   },
   {
     "name": "smtp",
     "version": "0",
-    "lib": "charms.smtp_integrator.smtp",
-    "lib_url": "https://charmhub.io/smtp-integrator/libraries/smtp",
-    "lib_docs_url": "",
+    "lib": "charmlibs.interfaces.smtp",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-smtp",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/smtp",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/smtp/",
-    "summary": "Connect to a SMTP server.",
-    "description": "The `smtp` interface allows charms to connect to a SMTP server.\nThe provider charm provides the SMTP details so that the requirer can connect.",
+    "summary": "Connect to an SMTP server.",
+    "description": "The `smtp` interface allows charms to connect to an SMTP server.\nThe provider charm provides the SMTP details, including a password or a secret that contains one, so that the requirer can connect.",
     "tags": [
       "operations"
     ],
@@ -799,25 +814,30 @@
   {
     "name": "spark_service_account",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "charms.spark_integration_hub_k8s.spark_service_account",
+    "lib_url": "https://charmhub.io/spark-integration-hub-k8s/libraries/spark_service_account",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/spark_service_account/",
-    "summary": "",
-    "description": "",
-    "tags": [],
-    "status": "draft"
+    "summary": "Get a Kubernetes service account that is configured to run Spark jobs.",
+    "description": "The `spark_service_account` interface allows charms that are part of, or work with, the Charmed Apache Spark solution to get a Kubernetes service account for running Spark jobs.\nThe requirer charm asks for a service account, and the provider charm creates it (unless the requirer asks it not to) and shares the Spark properties and Kubernetes resource manifest for it in a Juju secret.",
+    "tags": [
+      "data"
+    ],
+    "status": "published"
   },
   {
     "name": "tempo_cluster",
     "version": "1",
-    "lib": "",
-    "lib_url": "",
+    "lib": "coordinated-workers",
+    "lib_url": "https://pypi.org/project/coordinated-workers/",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/tempo_cluster/",
     "summary": "Tempo coordinator and worker charm communication.",
-    "description": "The `tempo_cluster` interface supports communication between the [tempo-coordinator-k8s](https://charmhub.io/tempo-coordinator-k8s) and [tempo-worker-k8s](https://charmhub.io/tempo-worker-k8s) charms.",
-    "tags": [],
+    "description": "The `tempo_cluster` interface supports communication between the [tempo-coordinator-k8s](https://charmhub.io/tempo-coordinator-k8s) and [tempo-worker-k8s](https://charmhub.io/tempo-worker-k8s) charms in a distributed Tempo deployment.\nEach worker application publishes its role, and each worker unit its address and topology, so that they can join the cluster.\nThe coordinator replies with the Tempo configuration that the workers must run with, and other configuration for the worker charm.",
+    "tags": [
+      "internal",
+      "observability"
+    ],
     "status": "published"
   },
   {
@@ -828,7 +848,7 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/tls-certificates",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/tls-certificates/",
     "summary": "Securely request TLS certificates.",
-    "description": "The `tls-certificates` interface allows charms to securely request and receive TLS certificates. The requirer charm is responsible for its private key and defining its certificate signing requests (CSRs). The provider charm delivers the certificate for each request, including the CA chain and CA certificate.",
+    "description": "The `tls-certificates` interface allows charms to securely request and receive TLS certificates.\nThe requirer charm is responsible for its private key and defining its certificate signing requests (CSRs).\nThe provider charm delivers the certificate for each request, including the CA chain and CA certificate, or an error that explains why it couldn't.",
     "tags": [
       "security"
     ],
@@ -842,7 +862,7 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/tracing",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/tracing/",
     "summary": "Request endpoints for pushing trace data.",
-    "description": "The `tracing` interface supports push-based tracing.\nThe requirer publishes the list of protocols it wants to use to send traces.\nThe provider replies with an API URL and an endpoint for each protocol, omitting those it does not support.",
+    "description": "The `tracing` interface supports push-based tracing.\nThe requirer publishes the list of protocols it wants to use to send traces.\nThe provider replies with an endpoint for each requested protocol that it supports, and may also list others.",
     "tags": [
       "observability"
     ],
@@ -856,7 +876,7 @@
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/valkey_client/",
     "summary": "Access Valkey databases with credentials and TLS configuration.",
-    "description": "The `valkey_client` interface allows charms to access Valkey databases with user-specific credentials and TLS configuration.\nThe provider charm creates Valkey users and permissions based on requirer requests, while the requirer charm shares the desired key access prefix.",
+    "description": "The `valkey_client` interface allows charms to access Valkey databases with user-specific credentials and TLS configuration.\nThe provider charm creates Valkey users and permissions based on requirer requests, while the requirer charm shares the keys and Pub/Sub channels it wants to access.",
     "tags": [
       "data"
     ],
@@ -869,10 +889,10 @@
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/vault-autounseal/",
-    "summary": "",
-    "description": "",
+    "summary": "Auto-unseal a Vault with another Vault's transit backend.",
+    "description": "The `vault-autounseal` interface allows a Vault charm to auto-unseal using the transit backend of another Vault.\nThe provider charm creates an encryption key and AppRole credentials for the requirer, and shares them, with the credentials in a Juju secret.\nThe requirer configures its Vault to use them to unseal.",
     "tags": [],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "vault-kv",
@@ -882,46 +902,49 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/vault-kv",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/vault-kv/",
     "summary": "Securely share Vault credentials to interact with the Vault Key-Value (KV) backend.",
-    "description": "The `vault-kv` interface allows the charms to securely request and receive the credentials needed to interact with the Key-Value (KV) backend of Vault.\nThe requirer charm requests credentials, and the provider charm supplies them.",
+    "description": "The `vault-kv` interface allows charms to securely request and receive the credentials needed to interact with the Key-Value (KV) backend of Vault.\nThe requirer charm requests a KV mount and credentials for each unit, and the provider charm creates them and shares them, with the credentials in Juju secrets.",
     "tags": [
       "security"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "velero_backup_config",
     "version": "0",
-    "lib": "",
+    "lib": "charms.velero_libs.velero_backup_config",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/velero_backup_config/",
-    "summary": "Configure Kubernetes backup requirements for Velero.",
-    "description": "The `velero_backup_config` interface allows client charms to specify Kubernetes backup requirements to a Velero Operator charm.\nThe requirer charm (client) provides backup specifications including namespaces, resource types, and retention policies, while the provider charm (Velero Operator) receives these specifications and uses them to execute backup operations.",
+    "summary": "Tell the Velero Operator what Kubernetes data to back up.",
+    "description": "The `velero_backup_config` interface allows a client charm to tell the Velero Operator charm what Kubernetes data to back up, without the client needing elevated permissions in the cluster.\nThe provider charm (the client) provides a backup specification, including the namespaces and resource kinds to include or exclude, and the requirer charm (the Velero Operator) uses it to create Velero backups and schedules.",
     "tags": [],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "wazuh_api_client",
     "version": "0",
-    "lib": "",
+    "lib": "charms.wazuh_server.wazuh_api",
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/wazuh_api_client/",
-    "summary": "The `wazuh_api_client` interface allows charms to connect to a Wazuh server.\nThe provider charm manages access to the server, securely providing credentials and endpoints to the requirer charms.",
-    "description": "Connect to a Wazuh server.",
+    "summary": "Connect to a Wazuh server's REST API.",
+    "description": "The `wazuh_api_client` interface allows charms to connect to the REST API of a Wazuh server.\nThe provider charm manages access to the server, and shares the API endpoint and a Juju secret with the credentials to use.",
     "tags": [],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "zookeeper",
     "version": "0",
-    "lib": "",
-    "lib_url": "",
+    "lib": "charms.data_platform_libs.data_interfaces",
+    "lib_url": "https://charmhub.io/data-platform-libs/libraries/data_interfaces",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/zookeeper/",
-    "summary": "",
-    "description": "",
-    "tags": [],
-    "status": "draft"
+    "summary": "Connect to an Apache ZooKeeper cluster.",
+    "description": "The `zookeeper` interface allows charms to connect to an Apache ZooKeeper cluster with credentials of their own.\nThe requirer charm asks for a zNode, and the provider charm creates a user with access to that zNode and shares the credentials and server addresses.",
+    "tags": [
+      "data",
+      "identity-auth"
+    ],
+    "status": "published"
   }
 ]
