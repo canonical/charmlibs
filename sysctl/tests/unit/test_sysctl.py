@@ -412,6 +412,61 @@ class TestSysctlConfig(unittest.TestCase):
             "Unable to set params: ['net.ipv4.ip_forward', 'net.ipv6.conf.enp0s3.disable_ipv6']",
         )
 
+    @patch.object(_sysctl.Config, '_sysctl')
+    @patch.object(_sysctl.Config, '_load_data')
+    def test_apply_with_keys_not_set_without_exit_code(
+        self, mock_load: MagicMock, mock_sysctl: MagicMock
+    ):
+        mock_load.return_value = self.loaded_values
+        mock_sysctl.return_value = [
+            'vm.swappiness = 0',
+            'sysctl: setting key "fs.inode-nr": Operation not permitted',
+            'sysctl: setting key "net.ipv4.conf": Is a directory',
+            'sysctl: setting key "net.core.somaxconn", ignoring: Read-only file system',
+            'sysctl: setting key "vm.dirty_ratio": Invalid argument',
+            'sysctl: net.ipv4.neigh.default.base_reachable_time is deprecated, value not set',
+        ]
+        config = sysctl.Config('test')
+
+        config._desired_config = {
+            'vm.swappiness': '0',
+            'fs.inode-nr': '1',
+            'net.ipv4.conf': '1',
+            'net.core.somaxconn': '1024',
+            'vm.dirty_ratio': 'x',
+            'net.ipv4.neigh.default.base_reachable_time': '30',
+        }
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config._apply()
+
+        self.assertEqual(
+            e.exception.message,
+            "Unable to set params: ['fs.inode-nr', 'net.ipv4.conf', 'net.core.somaxconn', "
+            "'vm.dirty_ratio', 'net.ipv4.neigh.default.base_reachable_time']",
+        )
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_read_only_key(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            '60\n0',  # snapshot
+            'vm.swappiness = 10\n'
+            'sysctl: setting key "fs.inode-nr": Operation not permitted',  # apply
+            'vm.swappiness = 60',  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config.configure({'vm.swappiness': '10', 'fs.inode-nr': '1'})
+
+        self.assertEqual(e.exception.message, "Unable to set params: ['fs.inode-nr']")
+        mock_output.assert_called_with(
+            ['sysctl', 'vm.swappiness=60', 'fs.inode-nr=0'],
+            stderr=STDOUT,
+            universal_newlines=True,
+        )
+        self.assertFalse((self.tmp_dir / '90-juju-test').exists())
+        self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
+
     @patch.object(_sysctl.Config, '_load_data')
     def test_parse_config(self, _):
         config = sysctl.Config('test')
