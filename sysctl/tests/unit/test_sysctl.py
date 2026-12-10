@@ -243,13 +243,84 @@ class TestSysctlConfig(unittest.TestCase):
         mock_output.side_effect = [
             '262144',  # snapshot
             CalledProcessError(returncode=255, cmd='sysctl', output='sysctl: error'),  # apply
+            'vm.max_map_count = 262144',  # restore
         ]
 
         with self.assertRaises(sysctl.CommandError):
             config.configure({'vm.max_map_count': '300000'})
 
-        self.assertEqual(mock_output.call_count, 2)
+        self.assertEqual(mock_output.call_count, 3)
         self._assert_configured_charm_kept(config, merged)
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_command_error_restores_snapshot(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            '60\n1024',  # snapshot
+            CalledProcessError(
+                returncode=1,
+                cmd='sysctl',
+                output='net.ipv4.tcp_max_syn_backlog = 4096\n'
+                'sysctl: setting key "vm.swappiness": Invalid argument',
+            ),  # apply
+            'vm.swappiness = 60\nnet.ipv4.tcp_max_syn_backlog = 1024',  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertRaises(sysctl.CommandError):
+            config.configure({'vm.swappiness': 'x', 'net.ipv4.tcp_max_syn_backlog': '4096'})
+
+        self.assertEqual(mock_output.call_count, 3)
+        mock_output.assert_called_with(
+            ['sysctl', 'vm.swappiness=60', 'net.ipv4.tcp_max_syn_backlog=1024'],
+            stderr=STDOUT,
+            universal_newlines=True,
+        )
+        self.assertFalse((self.tmp_dir / '90-juju-test').exists())
+        self.assertFalse((self.tmp_dir / '95-juju-sysctl.conf').exists())
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_command_error_and_failed_restore(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            '60',  # snapshot
+            CalledProcessError(returncode=1, cmd='sysctl', output='apply error'),  # apply
+            CalledProcessError(returncode=1, cmd='sysctl', output='restore error'),  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertLogs(_sysctl.logger, 'ERROR') as logs:
+            with self.assertRaises(sysctl.CommandError) as e:
+                config.configure({'vm.swappiness': 'x'})
+
+        self.assertEqual(
+            e.exception.message, "Error executing '['sysctl', 'vm.swappiness=x']': apply error"
+        )
+        self.assertIn(
+            'ERROR:charmlibs.sysctl._sysctl:'
+            "Unable to restore snapshot for keys: ['vm.swappiness']",
+            logs.output,
+        )
+        self.assertEqual(mock_output.call_count, 3)
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_apply_error_and_failed_restore(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            '60',  # snapshot
+            'sysctl: permission denied on key "vm.swappiness", ignoring',  # apply
+            CalledProcessError(returncode=1, cmd='sysctl', output='restore error'),  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertLogs(_sysctl.logger, 'ERROR') as logs:
+            with self.assertRaises(sysctl.ApplyError) as e:
+                config.configure({'vm.swappiness': '0'})
+
+        self.assertEqual(e.exception.message, "Unable to set params: ['vm.swappiness']")
+        self.assertIn(
+            'ERROR:charmlibs.sysctl._sysctl:'
+            "Unable to restore snapshot for keys: ['vm.swappiness']",
+            logs.output,
+        )
+        self.assertEqual(mock_output.call_count, 3)
 
     @patch.object(_sysctl.Config, '_load_data')
     def test_validate_different_keys(self, mock_load: MagicMock):
