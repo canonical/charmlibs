@@ -5,11 +5,14 @@
 
 # pyright: basic, reportArgumentType=false, reportOptionalMemberAccess=false
 
-import importlib
+import importlib.util
 import itertools
 import json
 import secrets
+import sys
+import types
 from ast import literal_eval
+from typing import Any
 
 import ops
 import pydantic
@@ -727,90 +730,33 @@ def test_parse_recipients_when_bracketless_json_items_string_input_then_return_l
     assert parse_recipients('"a@x.com", "b@y.com"') == ["a@x.com", "b@y.com"]
 
 
-def test_smtp_module_imports_without_field_validator(monkeypatch):
+def test_smtp_module_imports_without_field_validator(monkeypatch: pytest.MonkeyPatch):
     """
-    arrange: simulate pydantic v1 where field_validator does not exist.
-    act: reload smtp module.
-    assert: module reload succeeds (v1 fallback path is selected).
+    arrange: simulate pydantic v1, where field_validator does not exist.
+    act: import a fresh copy of the smtp module.
+    assert: the copy selects the v1 path and validates recipients with the v1 validator.
     """
+    validator_calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
 
-    class _FakePydantic:
-        """Minimal pydantic stub missing field_validator
+    def fake_validator(*args: Any, **kwargs: Any):
+        validator_calls.append((args, kwargs))
+        return lambda fn: fn
 
-        Attributes:
-            BaseModel: Minimal BaseModel placeholder.
-            EmailStr: Minimal EmailStr placeholder.
-        """
+    fake_pydantic = types.ModuleType("pydantic")
+    fake_pydantic.BaseModel = object  # type: ignore[attr-defined]
+    fake_pydantic.EmailStr = str  # type: ignore[attr-defined]
+    fake_pydantic.Field = lambda *_args, **_kwargs: None  # type: ignore[attr-defined]
+    fake_pydantic.ValidationError = Exception  # type: ignore[attr-defined]
+    fake_pydantic.validator = fake_validator  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pydantic", fake_pydantic)
 
-        BaseModel = object
-        EmailStr = str
+    # Load the source as a separate module, so the real _smtp is left alone.
+    assert _smtp.__file__ is not None
+    spec = importlib.util.spec_from_file_location("_smtp_pydantic_v1", _smtp.__file__)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
 
-        @staticmethod
-        def Field(*_args, **_kwargs):  # noqa: N802 pylint: disable=invalid-name
-            """Return a placeholder Field value.
-
-            Returns:
-                None: Placeholder value for pydantic Field().
-            """
-            return None
-
-        class ValidationError(Exception):
-            """Minimal ValidationError placeholder."""
-
-            def errors(self):
-                """Return empty structured errors.
-
-                Returns:
-                    list: Empty list of error dicts (pydantic-like shape).
-                """
-                return []
-
-        @staticmethod
-        def validator(*_args, **_kwargs):
-            """Return a decorator that leaves the function unchanged.
-
-            Returns:
-                callable: A decorator function.
-            """
-
-            def decorator(fn):
-                """Return the original function unchanged.
-
-                Args:
-                    fn: Function to decorate.
-
-                Returns:
-                    Any: The original function.
-                """
-                return fn
-
-            return decorator
-
-        @staticmethod
-        def root_validator(*_args, **_kwargs):
-            """Return a decorator that leaves the function unchanged.
-
-            Returns:
-                callable: A decorator function.
-            """
-
-            def decorator(fn):
-                """Return the original function unchanged.
-
-                Args:
-                    fn: Function to decorate.
-
-                Returns:
-                    Any: The original function.
-                """
-                return fn
-
-            return decorator
-
-    monkeypatch.setattr(_smtp, "pydantic", _FakePydantic(), raising=False)
-
-    # smtp.py should choose v1 validators when field_validator isn't available
-    importlib.reload(_smtp)
-
-    # parse_recipients still exists after reload
-    assert callable(_smtp.parse_recipients)
+    assert module._PYDANTIC_V2 is False
+    assert [args for args, _ in validator_calls] == [("recipients",)]
+    assert validator_calls[0][1]["pre"] is True
