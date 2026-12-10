@@ -461,7 +461,10 @@ class DebianPackage:
     def from_apt_cache(
         cls, package: str, version: str | None = '', arch: str | None = ''
     ) -> DebianPackage:
-        """Check whether the package is already installed and return an instance.
+        """Look up a package in the apt cache and return an instance.
+
+        The package is returned with state ``Available``, whether or not it is installed. Use
+        :meth:`from_installed_package` to check whether a package is installed.
 
         Args:
             package: a string representing the package
