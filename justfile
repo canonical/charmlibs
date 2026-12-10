@@ -55,6 +55,9 @@ integration-machine *args:
 interfaces-json *args:
     @.scripts/just.py interfaces-json "$@"
 
+lowest-direct *args:
+    @.scripts/just.py lowest-direct "$@"
+
 interface-schemas *args:
     @.scripts/just.py interface-schemas "$@"
 
