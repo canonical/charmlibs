@@ -215,9 +215,13 @@ class Config(dict[str, str]):
 
     def _create_snapshot(self) -> dict[str, str]:
         """Create a snapshot of config options that are going to be set."""
-        cmd = ['-n', *self._desired_config.keys()]
-        values = self._sysctl(cmd)
-        return dict(zip(list(self._desired_config.keys()), values, strict=False))
+        snapshot: dict[str, str] = {}
+        for key in self._desired_config:
+            values = self._sysctl(['-n', key])
+            # A directory has a line for each key below it, and a write-only key has none.
+            if len(values) == 1:
+                snapshot[key] = values[0]
+        return snapshot
 
     def _restore_snapshot(self, snapshot: dict[str, str]) -> None:
         """Restore a snapshot to the machine."""

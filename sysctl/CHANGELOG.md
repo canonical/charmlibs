@@ -2,7 +2,9 @@
 
 `configure()` now raises `ApplyError` when a write to a key with digits or `-` in its name (such as any `net.ipv4.*` key) is denied. Previously, the denied write was treated as applied, so the snapshot wasn't restored and the value was written to the charm and merged files.
 
-`configure()` now raises `ApplyError` when `sysctl` reports that it didn't set a key but still exits 0, such as for a read-only key or a read-only `/proc/sys`. Previously, only the "permission denied" message was detected, so the snapshot wasn't restored and the value was written to the charm and merged files.
+`configure()` now raises `ApplyError` when `sysctl` reports that it didn't set a key but still exits 0, such as for an invalid value, a read-only key or a read-only `/proc/sys`. Previously, only the "permission denied" message was detected, so the snapshot wasn't restored and the value was written to the charm and merged files. For example, `vm.swappiness=abc` was silently accepted on Ubuntu 22.04 and now raises `ApplyError` (on Ubuntu 24.04, it already raised `CommandError`).
+
+The snapshot that `configure()` restores on failure now reads each key separately. Previously, the values were matched to keys by position, so a directory key (which prints a line for every key below it) or a write-only key (which prints nothing) caused other keys to be restored to the wrong values.
 
 # 1.0.1 - 7 December 2026
 

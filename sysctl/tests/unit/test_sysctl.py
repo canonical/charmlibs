@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 from subprocess import STDOUT, CalledProcessError
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from charmlibs import sysctl
 from charmlibs.sysctl import _sysctl
@@ -59,20 +59,18 @@ vm.max_map_count=25500
 def check_output_side_effects(*args: Any, **kwargs: Any):
     if args[0] == ['sysctl', '-n', 'vm.swappiness']:
         return '1'
-    if args[0] == ['sysctl', '-n', 'vm.swappiness', 'other_value'] or args[0] == [
-        'sysctl',
-        'vm.swappiness=1',
-        'other_value=5',
-    ]:
+    if args[0] == ['sysctl', '-n', 'other_value']:
+        return '5'
+    if args[0] == ['sysctl', 'vm.swappiness=1', 'other_value=5']:
         return '1\n5'
     elif args[0] == ['sysctl', 'vm.swappiness=0']:
         return permission_failure_output
     elif args[0] == ['sysctl', 'vm.swappiness=0', 'net.ipv4.tcp_max_syn_backlog=4096']:
         return partial_permission_failure_output
-    elif args[0] == ['sysctl', '-n', 'vm.swappiness', 'net.ipv4.tcp_max_syn_backlog']:
-        return '60\n1024'
-    elif args[0] == ['sysctl', 'vm.swappiness=60', 'net.ipv4.tcp_max_syn_backlog=1024']:
-        return 'vm.swappiness = 60\nnet.ipv4.tcp_max_syn_backlog = 1024'
+    elif args[0] == ['sysctl', '-n', 'net.ipv4.tcp_max_syn_backlog']:
+        return '1024'
+    elif args[0] == ['sysctl', 'vm.swappiness=1', 'net.ipv4.tcp_max_syn_backlog=1024']:
+        return 'vm.swappiness = 1\nnet.ipv4.tcp_max_syn_backlog = 1024'
     elif args[0] == ['sysctl', 'exception']:
         raise CalledProcessError(returncode=1, cmd=args[0], output='error on command')
 
@@ -126,7 +124,7 @@ class TestSysctlConfig(unittest.TestCase):
 
         self.assertEqual(e.exception.message, "Unable to set params: ['vm.swappiness']")
         mock_output.assert_called_with(
-            ['sysctl', 'vm.swappiness=60', 'net.ipv4.tcp_max_syn_backlog=1024'],
+            ['sysctl', 'vm.swappiness=1', 'net.ipv4.tcp_max_syn_backlog=1024'],
             stderr=STDOUT,
             universal_newlines=True,
         )
@@ -224,7 +222,8 @@ class TestSysctlConfig(unittest.TestCase):
     def test_update_again_with_apply_error_keeps_merged_file(self, mock_output: MagicMock):
         config, merged = self._set_up_configured_charm()
         mock_output.side_effect = [
-            '262144\n0',  # snapshot
+            '262144',  # snapshot of vm.max_map_count
+            '0',  # snapshot of vm.dirty_ratio
             'vm.max_map_count = 300000\n'
             'sysctl: permission denied on key "vm.dirty_ratio", ignoring',  # apply
             '',  # restore
@@ -234,7 +233,7 @@ class TestSysctlConfig(unittest.TestCase):
             config.configure({'vm.max_map_count': '300000', 'vm.dirty_ratio': '5'})
 
         self.assertEqual(e.exception.message, "Unable to set params: ['vm.dirty_ratio']")
-        self.assertEqual(mock_output.call_count, 3)
+        self.assertEqual(mock_output.call_count, 4)
         self._assert_configured_charm_kept(config, merged)
 
     @patch.object(_sysctl, 'check_output')
@@ -300,10 +299,61 @@ class TestSysctlConfig(unittest.TestCase):
         config._desired_config = {'vm.swappiness': '0', 'other_value': '10'}
         snapshot = config._create_snapshot()
 
-        mock_output.assert_called_once_with(
-            ['sysctl', '-n', 'vm.swappiness', 'other_value'], stderr=-2, universal_newlines=True
+        self.assertEqual(
+            mock_output.call_args_list,
+            [
+                call(['sysctl', '-n', 'vm.swappiness'], stderr=-2, universal_newlines=True),
+                call(['sysctl', '-n', 'other_value'], stderr=-2, universal_newlines=True),
+            ],
         )
         assert snapshot == {'vm.swappiness': '1', 'other_value': '5'}
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_directory_key_restores_other_keys(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            # snapshot of net.ipv4.conf: a line for every key below it
+            '1\n0\n1',
+            '60',  # snapshot of vm.swappiness
+            'sysctl: setting key "net.ipv4.conf": Operation not permitted\n'
+            'vm.swappiness = 10',  # apply
+            'vm.swappiness = 60',  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config.configure({'net.ipv4.conf': '1', 'vm.swappiness': '10'})
+
+        self.assertEqual(e.exception.message, "Unable to set params: ['net.ipv4.conf']")
+        mock_output.assert_called_with(
+            ['sysctl', 'vm.swappiness=60'], stderr=STDOUT, universal_newlines=True
+        )
+
+    @patch.object(_sysctl, 'check_output')
+    def test_update_with_write_only_key_restores_other_keys(self, mock_output: MagicMock):
+        mock_output.side_effect = [
+            '',  # snapshot of net.ipv4.route.flush: a write-only key prints nothing
+            '4096',  # snapshot of net.core.somaxconn
+            '15314 0',  # snapshot of fs.inode-nr
+            'net.ipv4.route.flush = 1\n'
+            'net.core.somaxconn = 1024\n'
+            'sysctl: setting key "fs.inode-nr": Operation not permitted',  # apply
+            'net.core.somaxconn = 4096',  # restore
+        ]
+        config = sysctl.Config('test')
+
+        with self.assertRaises(sysctl.ApplyError) as e:
+            config.configure({
+                'net.ipv4.route.flush': '1',
+                'net.core.somaxconn': '1024',
+                'fs.inode-nr': '1',
+            })
+
+        self.assertEqual(e.exception.message, "Unable to set params: ['fs.inode-nr']")
+        mock_output.assert_called_with(
+            ['sysctl', 'net.core.somaxconn=4096', 'fs.inode-nr=15314 0'],
+            stderr=STDOUT,
+            universal_newlines=True,
+        )
 
     @patch.object(_sysctl, 'check_output')
     @patch.object(_sysctl.Config, '_load_data')
@@ -421,7 +471,7 @@ class TestSysctlConfig(unittest.TestCase):
         mock_sysctl.return_value = [
             'vm.swappiness = 0',
             'sysctl: setting key "fs.inode-nr": Operation not permitted',
-            'sysctl: setting key "net.ipv4.conf": Is a directory',
+            'sysctl: setting key "net.ipv4.conf": Operation not permitted',
             'sysctl: setting key "net.core.somaxconn", ignoring: Read-only file system',
             'sysctl: setting key "vm.dirty_ratio": Invalid argument',
             'sysctl: net.ipv4.neigh.default.base_reachable_time is deprecated, value not set',
@@ -448,7 +498,8 @@ class TestSysctlConfig(unittest.TestCase):
     @patch.object(_sysctl, 'check_output')
     def test_update_with_read_only_key(self, mock_output: MagicMock):
         mock_output.side_effect = [
-            '60\n0',  # snapshot
+            '60',  # snapshot of vm.swappiness
+            '0',  # snapshot of fs.inode-nr
             'vm.swappiness = 10\n'
             'sysctl: setting key "fs.inode-nr": Operation not permitted',  # apply
             'vm.swappiness = 60',  # restore
