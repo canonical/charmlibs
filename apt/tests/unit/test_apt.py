@@ -461,6 +461,40 @@ class TestApt:
         epoch, number = apt.DebianPackage._get_epoch_from_version(version)
         return apt.Version(number, epoch)
 
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('1:1.0', '1.0'),
+            ('1.0', '1.0.1'),
+        ),
+    )
+    def test_packages_with_different_versions_are_not_equal(self, first: str, second: str):
+        first_pkg, second_pkg = self._package(first), self._package(second)
+        assert first_pkg != second_pkg
+        assert len({first_pkg, second_pkg}) == 2
+
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('1.0', '1.0'),
+            ('0:1.0', '1.0'),
+            ('1.01', '1.1'),
+        ),
+    )
+    def test_packages_with_equal_versions_are_equal(self, first: str, second: str):
+        first_pkg, second_pkg = self._package(first), self._package(second)
+        assert first_pkg == second_pkg
+        assert hash(first_pkg) == hash(second_pkg)
+        assert len({first_pkg, second_pkg}) == 1
+
+    def test_packages_with_different_names_are_not_equal(self):
+        assert self._package('1.0', name='foo') != self._package('1.0', name='bar')
+
+    @staticmethod
+    def _package(version: str, name: str = 'foo') -> apt.DebianPackage:
+        epoch, number = apt.DebianPackage._get_epoch_from_version(version)
+        return apt.DebianPackage(name, number, epoch or '', 'amd64', apt.PackageState.Present)
+
     def test_can_parse_epoch_and_version(self):
         assert apt.DebianPackage._get_epoch_from_version('1.0.0') == (None, '1.0.0')
         assert apt.DebianPackage._get_epoch_from_version('2:9.8-7ubuntu6') == ('2', '9.8-7ubuntu6')
