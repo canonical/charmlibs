@@ -439,7 +439,7 @@ class DebianPackage:
                     package,
                     package_status,
                 )
-                break
+                continue
 
             epoch, split_version = DebianPackage._get_epoch_from_version(matches['version'])
             pkg = DebianPackage(
