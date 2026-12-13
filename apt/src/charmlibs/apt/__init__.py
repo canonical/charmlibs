@@ -208,10 +208,13 @@ class DebianPackage:
         Returns:
           A Boolean reflecting equality
         """
-        return isinstance(other, self.__class__) and (
-            self._name,
-            self._version,
-        ) == (other._name, other._version)
+        if not isinstance(other, self.__class__):
+            return False
+        try:
+            return (self._name, self._version) == (other._name, other._version)
+        except ValueError:
+            # A version with an epoch that isn't a number can't be compared.
+            return False
 
     def __hash__(self):
         """Return a hash of this package."""

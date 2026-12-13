@@ -487,6 +487,13 @@ class TestApt:
         assert hash(first_pkg) == hash(second_pkg)
         assert len({first_pkg, second_pkg}) == 1
 
+    def test_package_with_non_numeric_epoch_is_not_equal(self):
+        valid = self._package('1.0')
+        invalid = apt.DebianPackage('foo', '1.0', 'x', 'amd64', apt.PackageState.Present)
+        assert valid != invalid
+        assert invalid not in [valid]
+        assert len({valid, invalid}) == 2
+
     def test_packages_with_different_names_are_not_equal(self):
         assert self._package('1.0', name='foo') != self._package('1.0', name='bar')
 
