@@ -56,8 +56,8 @@ dpkg_output_not_installed_then_installed = """Desired=Unknown/Install/Remove/Pur
 |/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)
 ||/ Name                              Version               Architecture          Description
 +++-=================================-=====================-=====================-========================================================================
-rc  foo:i386                          1.0-1                 i386                  an example package
-ii  foo:amd64                         1.0-1                 amd64                 an example package
+rc  foo:amd64                         1.0-1                 amd64                 an example package
+ii  foo:i386                          1.0-1                 i386                  an example package
 """
 
 apt_cache_mocktester = """
@@ -267,9 +267,9 @@ class TestApt:
     def test_can_load_from_dpkg_installed_after_not_installed(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = ['amd64', dpkg_output_not_installed_then_installed]
 
-        foo = apt.DebianPackage.from_installed_package('foo')
+        foo = apt.DebianPackage.from_installed_package('foo', arch='i386')
         assert foo.name == 'foo'
-        assert foo.arch == 'amd64'
+        assert foo.arch == 'i386'
         assert foo.state == apt.PackageState.Present
         assert str(foo.version) == '1.0-1'
 
