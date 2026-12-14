@@ -898,6 +898,18 @@ interfaces:
   description: Transfer catalogue data for display by the provider.
   tags:
   - observability
+- name: charmlibs.interfaces.certificate_transfer
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-certificate-transfer
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/certificate-transfer
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/certificate_transfer
+  kind: PyPI
+  rel_name: certificate_transfer
+  rel_url_charmhub: https://charmhub.io/integrations/certificate_transfer
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/certificate_transfer/interface/v1
+  description: Transfer certificates between charms.
+  tags:
+  - security
 - name: charms.certificate_transfer_interface.certificate_transfer
   status: ''
   url: https://charmhub.io/certificate-transfer-interface/libraries/certificate_transfer
