@@ -79,7 +79,7 @@ class K8sBackupTargetSpec(BaseModel):
     )
     ttl: str | None = Field(
         default=None,
-        description="Optional TTL (time-to-live) for the backup (e.g. '72h' or '30d').",
+        description="Optional TTL (time-to-live) for the backup (e.g. '72h' or '10m10s').",
         title="Backup TTL",
         examples=["24h"],
     )
