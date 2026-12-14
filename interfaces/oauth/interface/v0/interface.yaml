@@ -1,18 +1,17 @@
 name: oauth
 version: 0
-status: draft
+status: published
 lib: charmlibs.interfaces.oauth
 summary: Connect to an OAuth2/OIDC Provider.
 description: |
   The `oauth` interface allows charms to interface with an OAuth2/OIDC Provider.
-  The requirer acts as an OAuth2 client.
-  The provider exposes an OAuth2/OIDC Provider.
+  The requirer acts as an OAuth2 client, and supplies the client configuration, such as its redirect URIs, grant types, and scopes.
+  The provider exposes an OAuth2/OIDC Provider, registers a client for each relation, and supplies its endpoints and the client's credentials.
 
 providers:
-  - name: hydra-operator
-    url: https://www.github.com/canonical/hydra-operator
+  - name: hydra
+    url: https://github.com/canonical/hydra-operator
 
-requirers:
-  []
+requirers: []
 
 maintainer: identity
