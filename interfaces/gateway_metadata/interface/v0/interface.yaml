@@ -1,0 +1,26 @@
+name: gateway_metadata
+version: 0
+status: published
+lib: charmlibs.interfaces.gateway_metadata
+summary: Share the names of a Gateway API workload's Kubernetes resources.
+description: |
+  The `gateway_metadata` interface allows a charm that manages a Kubernetes Gateway API `Gateway` to tell other charms where its Gateway workload is: its namespace, the name of the `Gateway` resource, and the names of the Deployment and ServiceAccount that run it.
+  The provider charm (an ingress gateway charm) publishes the metadata, and requirer charms use it to attach their own resources to the Gateway, such as routes, and to refer to the Gateway workload in authorization policies.
+
+# Each entry has the charm's `name` and its repository's `url`.
+providers:
+  - name: istio-ingress-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/istio-ingress-k8s
+  - name: envoy-ingress-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/envoy-ingress-k8s
+requirers:
+  - name: jupyter-controller
+    url: https://github.com/canonical/notebook-operators/tree/main/charms/jupyter-controller
+  - name: kserve-controller
+    url: https://github.com/canonical/kserve-operators/tree/main/charms/kserve-controller
+  - name: pvcviewer-operator
+    url: https://github.com/canonical/pvcviewer-operator
+  - name: tensorboard-controller
+    url: https://github.com/canonical/kubeflow-tensorboards-operator/tree/main/charms/tensorboard-controller
+
+maintainer: service-mesh
