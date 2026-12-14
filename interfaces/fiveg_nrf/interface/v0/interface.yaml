@@ -2,10 +2,14 @@ name: fiveg_nrf
 internal: true
 
 version: 0
-status: draft
+status: retired
 lib: charms.sdcore_nrf_k8s.fiveg_nrf
+summary: Get the URL of a 5G NRF.
+description: |
+  Within 5G, the Network Repository Function (NRF) is responsible for providing information about discovered network function instances.
+  The `fiveg_nrf` interface allows a network function to get the NRF's URL, so that it can register itself or learn about registered network functions.
 
 providers: []
 requirers: []
 
-maintainer: telco
+maintainer: charmlibs-maintainers
