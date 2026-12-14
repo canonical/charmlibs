@@ -464,7 +464,12 @@ def interfaces_json(argv: list[str]) -> int:
         'tags',
         'status',
     ]
-    cmd: list[str | pathlib.Path] = ['.scripts/ls.py', 'interfaces', '--indent-json']
+    cmd: list[str | pathlib.Path] = [
+        '.scripts/ls.py',
+        'interfaces',
+        '--exclude-examples',
+        '--indent-json',
+    ]
     for output in outputs:
         cmd.extend(['--output', output])
     with (REPO_ROOT / 'interfaces' / 'index.json').open('w') as f:
