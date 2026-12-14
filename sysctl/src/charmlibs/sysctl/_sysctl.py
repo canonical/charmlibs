@@ -62,7 +62,15 @@ class ValidationError(Error):
 class Config(dict[str, str]):
     """Represents the state of the config that a charm wants to enforce."""
 
-    _apply_re = re.compile(r'sysctl: permission denied on key "([^"]+)", ignoring$')
+    # Lines that sysctl prints for a key it didn't set while still exiting 0 (procps 3.3.17 and
+    # 4.0.4, with Ubuntu's ignore_eaccess and ignore_erofs patches): permission denied, a
+    # read-only key, a directory, a read-only /proc/sys, a failed write (3.3.17), and deprecated
+    # keys (3.3.17).
+    _apply_re = re.compile(
+        r'sysctl: (?:permission denied on key "([^"]+)", ignoring$'
+        r'|setting key "([^"]+)"'
+        r'|(\S+) is deprecated, value not set$)'
+    )
 
     def __init__(self, name: str) -> None:
         self.name = name
@@ -193,19 +201,27 @@ class Config(dict[str, str]):
         """Apply values to machine."""
         cmd = [f'{key}={value}' for key, value in self._desired_config.items()]
         result = self._sysctl(cmd)
-        failed_values = [m for line in result if (m := self._apply_re.match(line))]
+        failed_values = [
+            next(key for key in m.groups() if key)
+            for line in result
+            if (m := self._apply_re.match(line))
+        ]
         logger.debug('Failed values: %s', failed_values)
 
         if failed_values:
-            msg = f'Unable to set params: {[f.group(1) for f in failed_values]}'
+            msg = f'Unable to set params: {failed_values}'
             logger.error(msg)
             raise ApplyError(msg)
 
     def _create_snapshot(self) -> dict[str, str]:
         """Create a snapshot of config options that are going to be set."""
-        cmd = ['-n', *self._desired_config.keys()]
-        values = self._sysctl(cmd)
-        return dict(zip(list(self._desired_config.keys()), values, strict=False))
+        snapshot: dict[str, str] = {}
+        for key in self._desired_config:
+            values = self._sysctl(['-n', key])
+            # A directory has a line for each key below it, and a write-only key has none.
+            if len(values) == 1:
+                snapshot[key] = values[0]
+        return snapshot
 
     def _restore_snapshot(self, snapshot: dict[str, str]) -> None:
         """Restore a snapshot to the machine."""
