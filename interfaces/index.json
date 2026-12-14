@@ -43,16 +43,16 @@
   {
     "name": "certificate_transfer",
     "version": "1",
-    "lib": "charms.certificate_transfer_interface.certificate_transfer",
-    "lib_url": "https://charmhub.io/certificate-transfer-interface/libraries/certificate_transfer",
-    "lib_docs_url": "",
+    "lib": "charmlibs.interfaces.certificate_transfer",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-certificate-transfer",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/certificate-transfer",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/certificate_transfer/",
     "summary": "Receive public or CA certificates.",
-    "description": "The `certificate_transfer` interface allows charms to receive public and/or CA certificates.\nThe provider charm shares its certificates with the requirer.",
+    "description": "The `certificate_transfer` interface allows charms to receive public certificates, such as CA certificates, to trust.\nThe provider charm shares a set of certificates, and the requirer uses them to authenticate TLS communications.\nIt is not for charms that need certificates for themselves, which use the `tls-certificates` interface.",
     "tags": [
       "security"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "cloudflared_route",
@@ -828,7 +828,7 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/tls-certificates",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/tls-certificates/",
     "summary": "Securely request TLS certificates.",
-    "description": "The `tls-certificates` interface allows charms to securely request and receive TLS certificates. The requirer charm is responsible for its private key and defining its certificate signing requests (CSRs). The provider charm delivers the certificate for each request, including the CA chain and CA certificate.",
+    "description": "The `tls-certificates` interface allows charms to securely request and receive TLS certificates.\nThe requirer charm is responsible for its private key and defining its certificate signing requests (CSRs).\nThe provider charm delivers the certificate for each request, including the CA chain and CA certificate, or an error that explains why it couldn't.",
     "tags": [
       "security"
     ],
@@ -869,10 +869,10 @@
     "lib_url": "",
     "lib_docs_url": "",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/vault-autounseal/",
-    "summary": "",
-    "description": "",
+    "summary": "Auto-unseal a Vault with another Vault's transit backend.",
+    "description": "The `vault-autounseal` interface allows a Vault charm to auto-unseal using the transit backend of another Vault.\nThe provider charm creates an encryption key and AppRole credentials for the requirer, and shares them, with the credentials in a Juju secret.\nThe requirer configures its Vault to use them to unseal.",
     "tags": [],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "vault-kv",
@@ -882,11 +882,11 @@
     "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/vault-kv",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/vault-kv/",
     "summary": "Securely share Vault credentials to interact with the Vault Key-Value (KV) backend.",
-    "description": "The `vault-kv` interface allows the charms to securely request and receive the credentials needed to interact with the Key-Value (KV) backend of Vault.\nThe requirer charm requests credentials, and the provider charm supplies them.",
+    "description": "The `vault-kv` interface allows charms to securely request and receive the credentials needed to interact with the Key-Value (KV) backend of Vault.\nThe requirer charm requests a KV mount and credentials for each unit, and the provider charm creates them and shares them, with the credentials in Juju secrets.",
     "tags": [
       "security"
     ],
-    "status": "draft"
+    "status": "published"
   },
   {
     "name": "velero_backup_config",
