@@ -58,14 +58,14 @@ def test_multiple_configure():
 
 
 def test_configure_with_read_only_key_restores_snapshot():
-    original = check_output(['sysctl', '-n', 'vm.swappiness'], text=True).strip()
-    new = '11' if original == '10' else '10'
+    original = check_output(['sysctl', '-n', 'net.core.somaxconn'], text=True).strip()
+    new = '1025' if original == '1024' else '1024'
     cfg = sysctl.Config('test-read-only')
 
     with pytest.raises(sysctl.ApplyError):
-        cfg.configure({'vm.swappiness': new, 'fs.inode-nr': '1'})
+        cfg.configure({'net.core.somaxconn': new, 'fs.inode-nr': '1'})
 
-    assert check_output(['sysctl', '-n', 'vm.swappiness'], text=True).strip() == original
+    assert check_output(['sysctl', '-n', 'net.core.somaxconn'], text=True).strip() == original
     assert not Path('/etc/sysctl.d/90-juju-test-read-only').exists()
 
 
