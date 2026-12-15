@@ -437,10 +437,14 @@ class ProviderAppData(BaseModel):
         default=None,
         description=(
             'The external address of the gateway, without a scheme: a hostname or IP address, '
-            'which can include a port. Written as a bare string. '
-            'Not set while the provider has no external address.'
+            'which can include a port, and a path if the gateway is behind another ingress. '
+            'Written as a bare string. Not set while the provider has no external address.'
         ),
-        examples=['ingress.example.com', '10.43.8.34'],
+        examples=[
+            'ingress.example.com',
+            '10.43.8.34',
+            'ingress.example.com/istio-system-istio-ingress-k8s',
+        ],
     )
     tls_enabled: typing.Literal['True', 'False'] | None = Field(
         default=None,

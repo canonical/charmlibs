@@ -29,6 +29,7 @@ Keywords are as in RFC 2119.
 - MUST attach each route to a listener that is also in its `listeners`.
 - SHOULD give each route a name that is unique among its own routes, since the provider uses it in the names of the resources it creates.
 - SHOULD treat the ingress as not ready while `external_host` is unset, and build its URL with `https` when `tls_enabled` is `True` and `http` otherwise.
+- SHOULD allow for `external_host` including a port and a path, rather than treating it as only a hostname.
 - SHOULD, on the standard ports, listen on 443 when `tls_enabled` is `True` and on 80 otherwise.
 
 ## Limitations
