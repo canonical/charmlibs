@@ -201,6 +201,23 @@ class MeshPolicy(pydantic.BaseModel):
         ],
     )
 
+    @pydantic.model_validator(mode='after')
+    def _check_target(self) -> MeshPolicy:
+        """Check that the target fields are ones that the target type allows."""
+        if self.target_type == 'app':
+            if not self.target_app_name and not self.target_service:
+                raise ValueError('an app policy needs target_app_name or target_service')
+            if self.target_selector_labels:
+                raise ValueError('an app policy cannot set target_selector_labels')
+        else:
+            if self.target_app_name and self.target_selector_labels:
+                raise ValueError(
+                    'a unit policy cannot set both target_app_name and target_selector_labels'
+                )
+            if self.target_service:
+                raise ValueError('a unit policy cannot set target_service')
+        return self
+
 
 class RequirerAppData(pydantic.BaseModel):
     """The requirer's app data."""
