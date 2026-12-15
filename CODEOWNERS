@@ -80,6 +80,9 @@
 /interfaces/cos_agent/interface/ @canonical/observability
 /interfaces/cos_agent/ruff.toml @canonical/observability
 
+# /interfaces/cross_model_mesh/
+/interfaces/cross_model_mesh/interface/ @canonical/service-mesh
+
 # /interfaces/database_backup/
 /interfaces/database_backup/interface/ @canonical/data
 /interfaces/database_backup/ruff.toml @canonical/data
