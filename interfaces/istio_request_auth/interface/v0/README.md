@@ -18,4 +18,4 @@ Keywords are as in RFC 2119.
 - MUST write its rules to its app data from the leader unit.
 - MUST write all of its rules as a single `jwt_rules` list, replacing any list it wrote before.
 - SHOULD write its rules as soon as the relation is created, and again whenever they change.
-- SHOULD map each request header from only one claim, since Istio requires the headers in `claim_to_headers` to be unique.
+- SHOULD map each request header from only one claim, since Istio's API reference says that the headers in `claim_to_headers` must be unique, although Istio doesn't check this.
