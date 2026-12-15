@@ -48,6 +48,7 @@ _BEARER_RULE = {
     'claim_to_headers': [{'header': 'kubeflow-userid', 'claim': 'email'}],
     'from_headers': [{'name': 'Authorization', 'prefix': 'Bearer '}],
 }
+# A made-up rule, to show `audiences` and a header that holds the JWT with no prefix.
 _AUDIENCES_RULE = {
     'issuer': 'https://accounts.example.org',
     'jwks_uri': None,
