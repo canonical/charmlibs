@@ -51,6 +51,15 @@ dpkg_output_not_installed = """Desired=Unknown/Install/Remove/Purge/Hold
 rc  ubuntu-advantage-tools            27.2.2~16.04.1        amd64                 management tools for Ubuntu Advantage
 """
 
+dpkg_output_not_installed_then_installed = """Desired=Unknown/Install/Remove/Purge/Hold
+| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend
+|/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)
+||/ Name                              Version               Architecture          Description
++++-=================================-=====================-=====================-========================================================================
+rc  foo:amd64                         1.0-1                 amd64                 an example package
+ii  foo:i386                          1.0-1                 i386                  an example package
+"""
+
 apt_cache_mocktester = """
 Package: mocktester
 Architecture: amd64
@@ -188,6 +197,16 @@ class TestApt:
         assert str(vim.version) == '2:8.1.2269-1ubuntu5'
 
     @patch.object(apt, 'check_output')
+    def test_can_load_from_installed_package_with_none_version(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', dpkg_output_vim]
+
+        vim = apt.DebianPackage.from_installed_package('vim', version=None)
+        assert vim.epoch == '2'
+        assert vim.arch == 'amd64'
+        assert vim.fullversion == '2:8.1.2269-1ubuntu5.amd64'
+        assert str(vim.version) == '2:8.1.2269-1ubuntu5'
+
+    @patch.object(apt, 'check_output')
     def test_can_load_from_dpkg_with_version(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = ['amd64', dpkg_output_zsh]
 
@@ -245,6 +264,16 @@ class TestApt:
         assert 'Package ubuntu-advantage-tools.amd64 is not installed!' in exc_info.value.message
 
     @patch.object(apt, 'check_output')
+    def test_can_load_from_dpkg_installed_after_not_installed(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', dpkg_output_not_installed_then_installed]
+
+        foo = apt.DebianPackage.from_installed_package('foo', arch='i386')
+        assert foo.name == 'foo'
+        assert foo.arch == 'i386'
+        assert foo.state == apt.PackageState.Present
+        assert str(foo.version) == '1.0-1'
+
+    @patch.object(apt, 'check_output')
     def test_can_load_from_apt_cache(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = ['amd64', apt_cache_mocktester]
 
@@ -275,6 +304,16 @@ class TestApt:
         assert str(tester.version) == '1:1.2.3-4'
 
     @patch.object(apt, 'check_output')
+    def test_can_load_from_apt_cache_with_none_version(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = ['amd64', apt_cache_mocktester]
+
+        tester = apt.DebianPackage.from_apt_cache('mocktester', version=None)
+        assert tester.epoch == '1'
+        assert tester.arch == 'amd64'
+        assert tester.fullversion == '1:1.2.3-4.amd64'
+        assert str(tester.version) == '1:1.2.3-4'
+
+    @patch.object(apt, 'check_output')
     def test_will_throw_apt_cache_errors(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = [
             'amd64',
@@ -291,6 +330,17 @@ class TestApt:
         assert exc_info.type == apt.PackageError
         assert 'Could not list packages in apt-cache' in exc_info.value.message
         assert 'Unable to locate package' in exc_info.value.message
+
+    @patch.object(apt, 'check_output')
+    def test_from_apt_cache_virtual_package(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = [
+            'amd64',
+            "N: Can't select versions from package 'amavis' as it is purely virtual\n"
+            'N: No packages found\n',
+        ]
+
+        with pytest.raises(apt.PackageNotFoundError):
+            apt.DebianPackage.from_apt_cache('amavis')
 
     @patch.object(apt, 'check_output')
     @patch.object(apt.subprocess, 'run')
@@ -382,6 +432,94 @@ class TestApt:
         assert new_version <= new_epoch
         assert new_version >= old_version
         assert new_version != old_version
+
+    @pytest.mark.parametrize(
+        ('lower', 'higher'),
+        (
+            ('1.0~rc1', '1.0'),
+            ('1.0~rc1-1', '1.0-1'),
+            ('1.0-1~bpo1', '1.0-1'),
+            ('1.0~~', '1.0~'),
+            ('1.0~', '1.0'),
+            ('1.0', '1.0a'),
+            ('1.0a', '1.0+'),
+            ('1.0', '1.0.1'),
+            ('1.9', '1.10'),
+            ('1.0-1', '1.0-1ubuntu1'),
+            ('1.0-1ubuntu1', '1.0-1ubuntu1.1'),
+            ('2.0-1ubuntu0.22.04.1', '2.0-1ubuntu0.24.04.1'),
+            ('9:1.0', '10:1.0'),
+            ('1.0', '1:0.1'),
+            ('2-5z', '2-.'),
+        ),
+    )
+    def test_versions_compare_like_dpkg(self, lower: str, higher: str):
+        low, high = self._version(lower), self._version(higher)
+        assert low < high
+        assert high > low
+        assert low != high
+
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('0:1.0', '1.0'),
+            ('1.0', '1.0-0'),
+            ('1.01', '1.1'),
+        ),
+    )
+    def test_equal_versions_compare_like_dpkg(self, first: str, second: str):
+        assert self._version(first) == self._version(second)
+
+    def test_non_numeric_epoch_raises(self):
+        # dpkg rejects versions like this, and our own parsing never produces one.
+        with pytest.raises(ValueError):
+            _ = apt.Version('1.0', 'x') < apt.Version('2.0', '')
+
+    @staticmethod
+    def _version(version: str) -> apt.Version:
+        epoch, number = apt.DebianPackage._get_epoch_from_version(version)
+        return apt.Version(number, epoch)
+
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('1:1.0', '1.0'),
+            ('1.0', '1.0.1'),
+        ),
+    )
+    def test_packages_with_different_versions_are_not_equal(self, first: str, second: str):
+        first_pkg, second_pkg = self._package(first), self._package(second)
+        assert first_pkg != second_pkg
+        assert len({first_pkg, second_pkg}) == 2
+
+    @pytest.mark.parametrize(
+        ('first', 'second'),
+        (
+            ('1.0', '1.0'),
+            ('0:1.0', '1.0'),
+            ('1.01', '1.1'),
+        ),
+    )
+    def test_packages_with_equal_versions_are_equal(self, first: str, second: str):
+        first_pkg, second_pkg = self._package(first), self._package(second)
+        assert first_pkg == second_pkg
+        assert hash(first_pkg) == hash(second_pkg)
+        assert len({first_pkg, second_pkg}) == 1
+
+    def test_package_with_non_numeric_epoch_is_not_equal(self):
+        valid = self._package('1.0')
+        invalid = apt.DebianPackage('foo', '1.0', 'x', 'amd64', apt.PackageState.Present)
+        assert valid != invalid
+        assert invalid not in [valid]
+        assert len({valid, invalid}) == 2
+
+    def test_packages_with_different_names_are_not_equal(self):
+        assert self._package('1.0', name='foo') != self._package('1.0', name='bar')
+
+    @staticmethod
+    def _package(version: str, name: str = 'foo') -> apt.DebianPackage:
+        epoch, number = apt.DebianPackage._get_epoch_from_version(version)
+        return apt.DebianPackage(name, number, epoch or '', 'amd64', apt.PackageState.Present)
 
     def test_can_parse_epoch_and_version(self):
         assert apt.DebianPackage._get_epoch_from_version('1.0.0') == (None, '1.0.0')

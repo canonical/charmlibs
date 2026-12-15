@@ -415,7 +415,13 @@ class ContainerPath:
             yield from ()
             return
         if not pattern_parents:
-            file_infos = self._container.list_files(self._path, pattern=pattern_itself)
+            try:
+                file_infos = self._container.list_files(self._path, pattern=pattern_itself)
+            except pebble.APIError as e:
+                # Pebble rejects a pattern that Go's path.Match can't parse, such as 'a[b'.
+                if e.code == 400 and 'syntax error in pattern' in e.message:
+                    raise ValueError(f'Invalid pattern: {pattern_itself!r}') from e
+                raise
             for f in file_infos:
                 yield self.with_segments(f.path)
             return
@@ -425,7 +431,7 @@ class ContainerPath:
             for container_path in self.iterdir():
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)
-        elif '*' in first:
+        elif any(char in first for char in '*?['):  # same check as glob.has_magic
             for container_path in self._glob(first):
                 if container_path.is_dir():
                     yield from container_path._glob(next_pattern, skip_is_dir=True)
@@ -611,7 +617,9 @@ class ContainerPath:
             group: The name of the group to set for the directory.
                 It is an error to provide ``group`` if ``user`` isn't provided.
                 If the file already exists, its group will be changed,
-                unless ``user`` and ``group`` are ``None`` (default).
+                unless ``user`` and ``group`` are ``None`` (default). In that case, if
+                Pebble isn't permitted to keep the existing group, the user's default
+                group is used instead.
 
         Returns: The number of bytes written.
 
@@ -625,6 +633,7 @@ class ContainerPath:
         if isinstance(data, (bytearray, memoryview)):
             # TODO: update ops to correctly test for bytearray and memoryview in push
             data = bytes(data)
+        kept_group = False
         if mode is None or user is None:
             # if the file already exists, don't change owner or mode unless explicitly requested
             try:
@@ -636,15 +645,33 @@ class ContainerPath:
                     mode = info.permissions
                 if user is None:
                     user = info.user
+                    # Pebble would otherwise use the user's default group. If it can't name the
+                    # user (user == ''), it can't take a group either, so leave both unset.
+                    if group is None and user:
+                        group = info.group or None
+                        kept_group = group is not None
         try:
-            self._container.push(
-                path=self._path,
-                source=data,
-                make_dirs=False,
-                permissions=mode,
-                user=user,
-                group=group,
-            )
+            try:
+                self._container.push(
+                    path=self._path,
+                    source=data,
+                    make_dirs=False,
+                    permissions=mode,
+                    user=user,
+                    group=group,
+                )
+            except pebble.PathError as e:
+                if not (kept_group and e.kind == 'permission-denied'):
+                    raise
+                # Pebble may not be allowed to chown to the existing group. Changing the group,
+                # as before, is better than losing the write.
+                self._container.push(
+                    path=self._path,
+                    source=data,
+                    make_dirs=False,
+                    permissions=mode,
+                    user=user,
+                )
         except pebble.PathError as e:
             _errors.raise_if_matches_lookup(e, msg=e.message)
             msg = repr(self)
@@ -681,7 +708,9 @@ class ContainerPath:
             group: The name of the group to set for the directory.
                 It is an error to provide ``group`` if ``user`` isn't provided.
                 If the file already exists, its group will be changed,
-                unless ``user`` and ``group`` are ``None`` (default).
+                unless ``user`` and ``group`` are ``None`` (default). In that case, if
+                Pebble isn't permitted to keep the existing group, the user's default
+                group is used instead.
 
         Returns: The number of bytes written.
 
@@ -739,13 +768,23 @@ class ContainerPath:
             _errors.raise_file_exists(repr(self))
         if exist_ok and not parents and not self.parent.exists():
             _errors.raise_file_not_found(repr(self.parent))
-        if parents and mode != _constants.DEFAULT_MKDIR_MODE:
-            # create parents with default permissions, following pathlib
+        if parents and (mode != _constants.DEFAULT_MKDIR_MODE or user is not None):
+            # Try the target alone first: Pebble looks up the user and group before creating
+            # anything, and the parents usually exist already. If a parent is missing, create
+            # the parents with default permissions and ownership, following pathlib, as Pebble
+            # would otherwise apply mode, user and group to them too.
+            try:
+                self._mkdir_target(mode, exist_ok, user=user, group=group)
+                return
+            except FileNotFoundError:
+                pass  # a parent is missing
             self._mkdir(
                 path=self._path.parent,
                 make_parents=True,
                 permissions=_constants.DEFAULT_MKDIR_MODE,
             )
+            self._mkdir_target(mode, exist_ok, user=user, group=group)
+            return
         self._mkdir(
             path=self._path,
             make_parents=exist_ok or parents,
@@ -753,6 +792,23 @@ class ContainerPath:
             user=user,
             group=group,
         )
+
+    def _mkdir_target(
+        self, mode: int, exist_ok: bool, *, user: str | None, group: str | None
+    ) -> None:
+        """Create just this directory, treating an existing directory as success if exist_ok."""
+        try:
+            self._mkdir(
+                path=self._path,
+                make_parents=False,
+                permissions=mode,
+                user=user,
+                group=group,
+            )
+        except FileExistsError:
+            if exist_ok and self.is_dir():
+                return
+            raise
 
     def _mkdir(
         self,

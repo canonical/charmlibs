@@ -144,6 +144,7 @@ from ._ldap import (
     LdapRequestedEvent,
     LdapRequirer,
     LdapRequirerData,
+    LdapSchema,
     LdapUnavailableEvent,
 )
 from ._version import __version__ as __version__
@@ -156,5 +157,6 @@ __all__ = [
     'LdapRequestedEvent',
     'LdapRequirer',
     'LdapRequirerData',
+    'LdapSchema',
     'LdapUnavailableEvent',
 ]

@@ -19,6 +19,7 @@ from __future__ import annotations
 import errno
 import getpass
 import grp
+import os
 import pathlib
 import pwd
 import sys
@@ -171,6 +172,8 @@ class TestGlob:
             f'*{utils.NESTED_DIR_NAME}/*.txt',
             f'{utils.NESTED_DIR_PATTERN}/*.txt',
             '*/*.txt',
+            f'{utils.NESTED_DIR_NAME[:-1]}?/*.txt',
+            f'[{utils.NESTED_DIR_NAME[0]}]{utils.NESTED_DIR_NAME[1:]}/*.txt',
         ),
     )
     def test_ok(self, container: ops.Container, session_dir: pathlib.Path, pattern: str):
@@ -254,6 +257,15 @@ class TestGlob:
         pattern = ''
         with pytest.raises(ValueError):
             list(session_dir.glob(pattern))
+        container_path = ContainerPath(session_dir, container=container)
+        with pytest.raises(ValueError):
+            list(container_path.glob(pattern))
+
+    @pytest.mark.parametrize('pattern', ['[', 'a[b', 'a[b/*.txt', f'{utils.NESTED_DIR_NAME}/a[b'])
+    def test_bad_bracket_pattern(
+        self, container: ops.Container, session_dir: pathlib.Path, pattern: str
+    ):
+        assert list(session_dir.glob(pattern)) == []  # pathlib treats an unmatched '[' literally
         container_path = ContainerPath(session_dir, container=container)
         with pytest.raises(ValueError):
             list(container_path.glob(pattern))
@@ -581,6 +593,46 @@ class TestWrite:
         with pytest.raises(LookupError):
             method(container_path, group=group)
         assert not path.exists()
+
+
+def _group_other_than_primary() -> str | None:
+    """Return a group the current user can chown to that isn't their primary group."""
+    primary_gid = pwd.getpwnam(getpass.getuser()).pw_gid
+    gids = [g.gr_gid for g in grp.getgrall()] if os.geteuid() == 0 else os.getgroups()
+    for gid in gids:
+        if gid != primary_gid:
+            try:
+                return grp.getgrgid(gid).gr_name
+            except KeyError:
+                continue
+    return None
+
+
+@pytest.mark.parametrize('method', [pytest.param(fn) for fn in (write_bytes, write_text)])
+def test_write_existing_file_keeps_group(
+    container: ops.Container,
+    tmp_path: pathlib.Path,
+    method: Callable[..., None],
+):
+    group = _group_other_than_primary()
+    if group is None:
+        pytest.skip('current user has no group other than their primary group')
+    user = getpass.getuser()
+    for path in (
+        LocalPath(tmp_path / 'local'),
+        ContainerPath(tmp_path / 'container', container=container),
+    ):
+        local_path = tmp_path / path.name
+        local_path.write_bytes(b'old')
+        os.chown(local_path, -1, grp.getgrnam(group).gr_gid)
+        assert (local_path.owner(), local_path.group()) == (user, group)
+        if (
+            isinstance(path, ContainerPath)
+            and not container.list_files(str(local_path), itself=True)[0].group
+        ):
+            pytest.xfail(f'Pebble cannot resolve the group {group!r}')
+        method(path)
+        assert (local_path.owner(), local_path.group()) == (user, group)
 
 
 @pytest.mark.parametrize(('filename', 'contents'), tuple(utils.BINARY_FILES.items()))

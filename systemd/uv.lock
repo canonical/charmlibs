@@ -17,7 +17,7 @@ unit = [
 functional = []
 integration = []
 lint = []
-unit = [{ name = "ops", extras = ["testing"] }]
+unit = [{ name = "ops", extras = ["testing"], specifier = ">=2.23.1" }]
 
 [[package]]
 name = "opentelemetry-api"

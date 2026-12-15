@@ -16,6 +16,8 @@
 from pathlib import Path
 from subprocess import check_output
 
+import pytest
+
 from charmlibs import sysctl
 
 
@@ -53,6 +55,18 @@ def test_multiple_configure():
         result = f.read()
         assert '# test1\nnet.ipv4.tcp_max_syn_backlog=4096' in result
         assert '# test2\nnet.ipv4.tcp_window_scaling=2' in result
+
+
+def test_configure_with_read_only_key_restores_snapshot():
+    original = check_output(['sysctl', '-n', 'net.core.somaxconn'], text=True).strip()
+    new = '1025' if original == '1024' else '1024'
+    cfg = sysctl.Config('test-read-only')
+
+    with pytest.raises(sysctl.ApplyError):
+        cfg.configure({'net.core.somaxconn': new, 'fs.inode-nr': '1'})
+
+    assert check_output(['sysctl', '-n', 'net.core.somaxconn'], text=True).strip() == original
+    assert not Path('/etc/sysctl.d/90-juju-test-read-only').exists()
 
 
 def test_remove():

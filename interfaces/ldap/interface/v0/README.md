@@ -17,7 +17,7 @@ be able to provide or consume the LDAP authentication configuration data.
 ```mermaid
 flowchart TD
     Requirer -- user, \ngroup --> Provider
-    Provider -- urls, \nldaps_urls, \nbase_dn, \nbind_dn, \nbind_password_secret, \nauth_method, \nstarttls --> Requirer
+    Provider -- urls, \nldaps_urls, \nbase_dn, \nbind_dn, \nbind_password_secret, \nauth_method, \nstarttls, \nldap_schema, \nread_only, \nuser_filter, \nuser_search_bases, \nuser_object_class, \nuser_name, \ngroup_search_bases, \ngroup_object_class, \ngroup_name, \ngroup_member --> Requirer
 ```
 
 ## Behavior
@@ -57,9 +57,16 @@ through the relation databag(s).
 
 ### Provider
 
-The `provider` provides LDAP URL, base DN, and bind DN, and LDAP
-authentication method for the `requirer` to connect and perform LDAP operations.
-It should be placed in the **application** databag.
+The `provider` provides LDAP URLs, base DN, bind DN, and LDAP authentication
+method for the `requirer` to connect and perform LDAP operations, along with
+optional directory schema, read-only capability, active-user filter, JSON-encoded
+user/group search bases, and user/group attribute mappings. It should be placed
+in the **application** databag.
+
+When a provider omits `ldap_schema` or `read_only` (for example, an older
+provider revision), the library defaults them to `rfc2307bis` and `true`;
+omitted optional fields default to `None` (meaning the requirer should fall back
+to its schema defaults).
 
 #### Example
 
@@ -75,6 +82,16 @@ It should be placed in the **application** databag.
         bind_password_secret: secret://59060ecc-0495-4a80-8006-5f1fc13fd783/cjqub6vubg2s77p3nio0
         auth_method: simple
         starttls: true
+        ldap_schema: rfc2307bis
+        read_only: true
+        user_filter: "(ak-active=TRUE)"
+        user_search_bases: ["ou=users,dc=canonical,dc=com"]
+        user_object_class: user
+        user_name: cn
+        group_search_bases: ["ou=groups,dc=canonical,dc=com", "ou=virtual-groups,dc=canonical,dc=com"]
+        group_object_class: group
+        group_name: cn
+        group_member: member
 ```
 
 ### Requirer
