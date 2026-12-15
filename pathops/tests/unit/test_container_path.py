@@ -527,20 +527,15 @@ def test_mkdir_parents_single_call(
 
 
 @pytest.mark.parametrize(
-    ('user', 'group', 'expected_user', 'expected_group'),
+    ('user', 'group'),
     (
-        ('root', 'daemon', 'root', 'daemon'),
-        ('root', '', 'root', None),  # Pebble can't name the group
-        ('', 'root', '', None),  # Pebble can't name the user, so it can't take a group
+        ('root', 'daemon'),
+        ('root', ''),  # Pebble can't name the group
+        ('', ''),  # Pebble can't name the user or the group
     ),
 )
 def test_write_bytes_keeps_existing_ownership(
-    monkeypatch: pytest.MonkeyPatch,
-    container: ops.Container,
-    user: str,
-    group: str,
-    expected_user: str,
-    expected_group: str | None,
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container, user: str, group: str
 ):
     def from_container_path(path: ContainerPath) -> pebble.FileInfo:
         return pebble.FileInfo(
@@ -552,7 +547,7 @@ def test_write_bytes_keeps_existing_ownership(
             last_modified=datetime.datetime.now(),
             user_id=1000,
             user=user,
-            group_id=1000,
+            group_id=1001,
             group=group,
         )
 
@@ -565,8 +560,10 @@ def test_write_bytes_keeps_existing_ownership(
     monkeypatch.setattr(container, 'push', push)
     ContainerPath('/a/b', container=container).write_bytes(b'data')
     assert pushed['permissions'] == 0o640
-    assert pushed['user'] == expected_user
-    assert pushed['group'] == expected_group
+    assert pushed['user_id'] == 1000
+    assert pushed['user'] is None
+    assert pushed['group_id'] == 1001
+    assert pushed['group'] is None
 
 
 def _root_daemon_file_info(path: ContainerPath) -> pebble.FileInfo:
@@ -595,7 +592,9 @@ def test_write_bytes_explicit_user_uses_default_group(
     monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
     monkeypatch.setattr(container, 'push', push)
     ContainerPath('/a/b', container=container).write_bytes(b'data', user='other')
+    assert pushed['user_id'] is None
     assert pushed['user'] == 'other'
+    assert pushed['group_id'] is None
     assert pushed['group'] is None
 
 
@@ -613,10 +612,42 @@ def test_write_bytes_retries_without_kept_group_on_permission_error(
     monkeypatch.setattr(container, 'push', push)
     ContainerPath('/a/b', container=container).write_bytes(b'data')
     assert len(calls) == 2
-    assert calls[0]['group'] == 'daemon'
+    assert calls[0]['group_id'] == 1
+    assert calls[1].get('user_id') is None
     assert calls[1]['user'] == 'root'
+    assert calls[1].get('group_id') is None
     assert calls[1].get('group') is None
     assert calls[1]['source'] == b'data'
+
+
+def test_write_bytes_doesnt_retry_kept_group_without_owner_name(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    def from_container_path(path: ContainerPath) -> pebble.FileInfo:
+        return pebble.FileInfo(
+            path=str(path),
+            name=path.name,
+            type=pebble.FileType.FILE,
+            size=0,
+            permissions=0o640,
+            last_modified=datetime.datetime.now(),
+            user_id=1000,
+            user='',  # Pebble can't name the owner
+            group_id=1,
+            group='daemon',
+        )
+
+    calls: list[dict[str, object]] = []
+
+    def push(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('permission-denied', 'chown: operation not permitted')
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', from_container_path)
+    monkeypatch.setattr(container, 'push', push)
+    with pytest.raises(PermissionError):
+        ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert len(calls) == 1
 
 
 def test_write_bytes_doesnt_retry_kept_group_on_other_errors(
@@ -633,7 +664,7 @@ def test_write_bytes_doesnt_retry_kept_group_on_other_errors(
     with pytest.raises(pebble.PathError):
         ContainerPath('/a/b', container=container).write_bytes(b'data')
     assert len(calls) == 1
-    assert calls[0]['group'] == 'daemon'
+    assert calls[0]['group_id'] == 1
 
 
 def test_write_bytes_doesnt_retry_explicit_group_on_permission_error(
