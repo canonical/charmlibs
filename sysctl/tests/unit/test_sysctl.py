@@ -295,8 +295,7 @@ class TestSysctlConfig(unittest.TestCase):
             e.exception.message, "Error executing '['sysctl', 'vm.swappiness=x']': apply error"
         )
         self.assertIn(
-            'ERROR:charmlibs.sysctl._sysctl:'
-            "Unable to restore snapshot for keys: ['vm.swappiness']",
+            "ERROR:charmlibs.sysctl._sysctl:Unable to restore snapshot: {'vm.swappiness': '60'}",
             logs.output,
         )
         self.assertEqual(mock_output.call_count, 3)
@@ -316,8 +315,7 @@ class TestSysctlConfig(unittest.TestCase):
 
         self.assertEqual(e.exception.message, "Unable to set params: ['vm.swappiness']")
         self.assertIn(
-            'ERROR:charmlibs.sysctl._sysctl:'
-            "Unable to restore snapshot for keys: ['vm.swappiness']",
+            "ERROR:charmlibs.sysctl._sysctl:Unable to restore snapshot: {'vm.swappiness': '60'}",
             logs.output,
         )
         self.assertEqual(mock_output.call_count, 3)

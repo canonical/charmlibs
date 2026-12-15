@@ -69,6 +69,19 @@ def test_configure_with_read_only_key_restores_snapshot():
     assert not Path('/etc/sysctl.d/90-juju-test-read-only').exists()
 
 
+def test_configure_with_invalid_value_restores_snapshot():
+    original = check_output(['sysctl', '-n', 'net.ipv4.tcp_max_syn_backlog'], text=True).strip()
+    new = '1025' if original == '1024' else '1024'
+    cfg = sysctl.Config('test-invalid-value')
+
+    with pytest.raises(sysctl.CommandError):
+        cfg.configure({'net.ipv4.tcp_max_syn_backlog': new, 'net.ipv4.tcp_syncookies': 'x'})
+
+    current = check_output(['sysctl', '-n', 'net.ipv4.tcp_max_syn_backlog'], text=True).strip()
+    assert current == original
+    assert not Path('/etc/sysctl.d/90-juju-test-invalid-value').exists()
+
+
 def test_remove():
     cfg = sysctl.Config('test')
     cfg.remove()
