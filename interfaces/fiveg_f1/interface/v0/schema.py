@@ -23,14 +23,11 @@ Examples:
         }
 """
 
-from dataclasses import dataclass
-
 from pydantic import BaseModel, Field, IPvAnyAddress, conlist
 
 
-@dataclass
-class PLMNConfig:
-    """Dataclass representing the configuration for a PLMN."""
+class PLMNConfig(BaseModel):
+    """Model representing the configuration for a PLMN."""
 
     mcc: str = Field(
         description="Mobile Country Code",

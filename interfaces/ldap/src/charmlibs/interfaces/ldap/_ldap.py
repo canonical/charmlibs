@@ -109,16 +109,37 @@ class Secret:
         self._secret.remove_all_revisions()
 
 
+LdapSchema = Literal['rfc2307', 'rfc2307bis', 'ad', 'ipa']
+
+
 class LdapProviderBaseData(BaseModel):
     urls: list[str] = Field(frozen=True)
     ldaps_urls: list[str] = Field(frozen=True)
     base_dn: str = Field(frozen=True)
     starttls: StrictBool = Field(frozen=True)
+    ldap_schema: LdapSchema | str = Field(default='rfc2307bis', frozen=True)
+    read_only: StrictBool = Field(default=True, frozen=True)
+    user_filter: str | None = Field(default=None, frozen=True)
+    user_search_bases: list[str] | None = Field(default=None, frozen=True)
+    user_object_class: str | None = Field(default=None, frozen=True)
+    user_name: str | None = Field(default=None, frozen=True)
+    group_search_bases: list[str] | None = Field(default=None, frozen=True)
+    group_object_class: str | None = Field(default=None, frozen=True)
+    group_name: str | None = Field(default=None, frozen=True)
+    group_member: str | None = Field(default=None, frozen=True)
 
     @property
     def ldaps_enabled(self) -> bool:
         """Whether LDAPS is enabled based on the presence of LDAPS URLs."""
         return bool(self.ldaps_urls)
+
+    @field_validator('ldap_schema')
+    @classmethod
+    def validate_ldap_schema(cls, v: str) -> str:
+        stripped = v.strip()
+        if not stripped:
+            raise ValueError('ldap_schema must not be empty.')
+        return stripped
 
     @field_validator('urls', mode='before')
     @classmethod
@@ -152,6 +173,46 @@ class LdapProviderBaseData(BaseModel):
     def serialize_list(self, urls: list[str]) -> str:
         return str(json.dumps(urls))
 
+    @field_validator('user_search_bases', 'group_search_bases', mode='before')
+    @classmethod
+    def deserialize_optional_list(cls, vs: Any) -> Any:
+        if vs is None or (isinstance(vs, str) and not vs.strip()):
+            return None
+        if isinstance(vs, str):
+            vs = json.loads(vs)
+            if vs is None:
+                return None
+            if isinstance(vs, str):
+                vs = [vs]
+        if isinstance(vs, list):
+            if not vs:
+                return None
+            for item in vs:
+                if isinstance(item, str) and not item.strip():
+                    raise ValueError('Search base entries must not be empty.')
+        return vs
+
+    @field_serializer('user_search_bases', 'group_search_bases')
+    def serialize_optional_list(self, value: list[str] | None) -> str | None:
+        if value is None:
+            return None
+        return json.dumps(value)
+
+    @field_validator(
+        'user_filter',
+        'user_object_class',
+        'user_name',
+        'group_object_class',
+        'group_name',
+        'group_member',
+        mode='before',
+    )
+    @classmethod
+    def deserialize_optional_str(cls, v: str | None) -> str | None:
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
+
     @field_validator('starttls', mode='before')
     @classmethod
     def deserialize_bool(cls, v: str | bool) -> bool:
@@ -160,9 +221,22 @@ class LdapProviderBaseData(BaseModel):
 
         return v
 
-    @field_serializer('starttls')
-    def serialize_bool(self, starttls: bool) -> str:
-        return str(starttls)
+    @field_validator('read_only', mode='before')
+    @classmethod
+    def deserialize_read_only(cls, v: str | bool) -> bool:
+        if isinstance(v, str):
+            normalized = v.casefold()
+            if normalized == 'true':
+                return True
+            if normalized == 'false':
+                return False
+            raise ValueError(f'Invalid boolean string for read_only: {v!r}')
+
+        return v
+
+    @field_serializer('starttls', 'read_only')
+    def serialize_bool(self, value: bool) -> str:
+        return str(value)
 
 
 class LdapProviderData(LdapProviderBaseData):

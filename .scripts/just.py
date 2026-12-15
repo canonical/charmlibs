@@ -473,6 +473,20 @@ def interfaces_json(argv: list[str]) -> int:
 
 
 @_register
+def interface_schemas(argv: list[str]) -> int:
+    """Check that interface schemas comply with the documented format."""
+    parser = _parser(interface_schemas)
+    parser.add_argument(
+        'interface', nargs='*', help='Interfaces to check, defaults to all of them.'
+    )
+    args = parser.parse_args(argv)
+    return _run(
+        ['.scripts/check_interface_schemas.py', *args.interface],
+        check=False,
+    )
+
+
+@_register
 def check_codeowners(argv: list[str]) -> int:
     """Check every package and interface has a CODEOWNERS entry, and no entries are bad."""
     _parser(check_codeowners).parse_args(argv)  # supports `-h`
@@ -485,6 +499,8 @@ def _scripts_unit(argv: list[str]) -> int:
     _parser(_scripts_unit).parse_args(argv)
     _run([
         *('uv', 'run', '--with-requirements', TEST_REQUIREMENTS, '--python', '3.12'),
+        # For check_interface_schemas.py.
+        *('--with', 'pydantic', '--with', 'ops[testing]', '--with', 'polyfactory'),
         *('pytest', '--tb=native', '-vv', '.scripts/tests', *(argv or ['-rA'])),
     ])
     return 0
@@ -499,7 +515,10 @@ def _scripts_static(argv: list[str]) -> int:
         'run',
         '--no-project',
         f'--with-requirements={TEST_REQUIREMENTS}',
-        '--with=pyyaml',
+        '--with=pyyaml',  # for ls.py
+        '--with=pydantic',  # for check_interface_schemas.py
+        '--with=ops[testing]',  # for check_interface_schemas.py
+        '--with=polyfactory',  # for check_interface_schemas.py
         '--python=3.12',
         'pyright',
     ]

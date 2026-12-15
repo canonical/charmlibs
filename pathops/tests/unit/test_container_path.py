@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import datetime
 import operator
 import pathlib
 import typing
@@ -374,6 +375,283 @@ def test_exists_reraises_unhandled_os_error(
     monkeypatch.setattr(_fileinfo, 'from_container_path', utils.raise_unknown_os_error)
     with pytest.raises(OSError):
         ContainerPath('/', container=container).exists()
+
+
+_MODE_OR_OWNER_CASES = (
+    (_constants.DEFAULT_MKDIR_MODE, 'user', None),
+    (_constants.DEFAULT_MKDIR_MODE, 'user', 'group'),
+    (0o700, None, None),
+    (0o700, 'user', 'group'),
+)
+
+
+def _target_call(mode: int, user: str | None, group: str | None) -> dict[str, object]:
+    return {
+        'path': pathlib.PurePosixPath('/a/b/c'),
+        'make_parents': False,
+        'permissions': mode,
+        'user': user,
+        'group': group,
+    }
+
+
+def _not_exists(self: ContainerPath) -> bool:
+    return False
+
+
+@pytest.mark.parametrize(('mode', 'user', 'group'), _MODE_OR_OWNER_CASES)
+def test_mkdir_parents_tries_target_first(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    mode: int,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=mode, parents=True, user=user, group=group
+    )
+    assert calls == [_target_call(mode, user, group)]
+
+
+@pytest.mark.parametrize(('mode', 'user', 'group'), _MODE_OR_OWNER_CASES)
+def test_mkdir_parents_dont_get_mode_or_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    mode: int,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise pebble.PathError('not-found', 'mkdir /a/b/c: no such file or directory')
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=mode, parents=True, user=user, group=group
+    )
+    assert calls == [
+        _target_call(mode, user, group),
+        {
+            'path': pathlib.PurePosixPath('/a/b'),
+            'make_parents': True,
+            'permissions': _constants.DEFAULT_MKDIR_MODE,
+            'user': None,
+            'group': None,
+        },
+        _target_call(mode, user, group),
+    ]
+
+
+def test_mkdir_parents_exist_ok_existing_directory(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'mkdir /a/b/c: file exists')
+
+    def is_dir(self: ContainerPath) -> bool:
+        return True
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'is_dir', is_dir)
+    ContainerPath('/a/b/c', container=container).mkdir(
+        mode=0o700, parents=True, exist_ok=True, user='user'
+    )
+    assert calls == [_target_call(0o700, 'user', None)]
+
+
+def test_mkdir_parents_exist_ok_existing_file_raises(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'mkdir /a/b/c: file exists')
+
+    def is_dir(self: ContainerPath) -> bool:
+        return False
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'is_dir', is_dir)
+    with pytest.raises(FileExistsError):
+        ContainerPath('/a/b/c', container=container).mkdir(
+            mode=0o700, parents=True, exist_ok=True, user='user'
+        )
+    assert calls == [_target_call(0o700, 'user', None)]
+
+
+@pytest.mark.parametrize(
+    ('user', 'group'),
+    (
+        (None, None),  # default mode, no owner
+        (None, 'group'),  # Pebble rejects a group without a user before creating anything
+    ),
+)
+def test_mkdir_parents_single_call(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    user: str | None,
+    group: str | None,
+):
+    calls: list[dict[str, object]] = []
+
+    def make_dir(**kwargs: object) -> None:
+        calls.append(kwargs)
+
+    monkeypatch.setattr(container, 'make_dir', make_dir)
+    monkeypatch.setattr(ContainerPath, 'exists', _not_exists)
+    ContainerPath('/a/b/c', container=container).mkdir(parents=True, user=user, group=group)
+    assert calls == [
+        {
+            'path': pathlib.PurePosixPath('/a/b/c'),
+            'make_parents': True,
+            'permissions': _constants.DEFAULT_MKDIR_MODE,
+            'user': user,
+            'group': group,
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ('user', 'group', 'expected_user', 'expected_group'),
+    (
+        ('root', 'daemon', 'root', 'daemon'),
+        ('root', '', 'root', None),  # Pebble can't name the group
+        ('', 'root', '', None),  # Pebble can't name the user, so it can't take a group
+    ),
+)
+def test_write_bytes_keeps_existing_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    container: ops.Container,
+    user: str,
+    group: str,
+    expected_user: str,
+    expected_group: str | None,
+):
+    def from_container_path(path: ContainerPath) -> pebble.FileInfo:
+        return pebble.FileInfo(
+            path=str(path),
+            name=path.name,
+            type=pebble.FileType.FILE,
+            size=0,
+            permissions=0o640,
+            last_modified=datetime.datetime.now(),
+            user_id=1000,
+            user=user,
+            group_id=1000,
+            group=group,
+        )
+
+    pushed: dict[str, object] = {}
+
+    def push(**kwargs: object) -> None:
+        pushed.update(kwargs)
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', from_container_path)
+    monkeypatch.setattr(container, 'push', push)
+    ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert pushed['permissions'] == 0o640
+    assert pushed['user'] == expected_user
+    assert pushed['group'] == expected_group
+
+
+def _root_daemon_file_info(path: ContainerPath) -> pebble.FileInfo:
+    return pebble.FileInfo(
+        path=str(path),
+        name=path.name,
+        type=pebble.FileType.FILE,
+        size=0,
+        permissions=0o640,
+        last_modified=datetime.datetime.now(),
+        user_id=0,
+        user='root',
+        group_id=1,
+        group='daemon',
+    )
+
+
+def test_write_bytes_explicit_user_uses_default_group(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    pushed: dict[str, object] = {}
+
+    def push(**kwargs: object) -> None:
+        pushed.update(kwargs)
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    ContainerPath('/a/b', container=container).write_bytes(b'data', user='other')
+    assert pushed['user'] == 'other'
+    assert pushed['group'] is None
+
+
+def test_write_bytes_retries_without_kept_group_on_permission_error(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def push(**kwargs: object) -> None:
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise pebble.PathError('permission-denied', 'chown: operation not permitted')
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert len(calls) == 2
+    assert calls[0]['group'] == 'daemon'
+    assert calls[1]['user'] == 'root'
+    assert calls[1].get('group') is None
+    assert calls[1]['source'] == b'data'
+
+
+def test_write_bytes_doesnt_retry_kept_group_on_other_errors(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def push(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('generic-file-error', 'write: no space left on device')
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    with pytest.raises(pebble.PathError):
+        ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert len(calls) == 1
+    assert calls[0]['group'] == 'daemon'
+
+
+def test_write_bytes_doesnt_retry_explicit_group_on_permission_error(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    calls: list[dict[str, object]] = []
+
+    def push(**kwargs: object) -> None:
+        calls.append(kwargs)
+        raise pebble.PathError('permission-denied', 'chown: operation not permitted')
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    with pytest.raises(PermissionError):
+        ContainerPath('/a/b', container=container).write_bytes(
+            b'data', user='root', group='daemon'
+        )
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(
