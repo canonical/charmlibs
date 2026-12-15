@@ -20,7 +20,7 @@ If you're new to charms, see {ref}`Juju | Charm <juju:charm>`.
 
 ### Libraries and interfaces
 
-````{domain}
+````{domain} Libraries and interfaces
 ```{slice} Available libraries
 {doc}`General libraries <reference/general-libs>`
 {doc}`Interface libraries <reference/interface-libs>`
