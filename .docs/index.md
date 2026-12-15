@@ -63,7 +63,7 @@ If you're new to charms, see {ref}`Juju | Charm <juju:charm>`.
 - {doc}`charmlibs packages <reference/charmlibs>`
 - {doc}`charmlibs.interfaces packages <reference/charmlibs-interfaces>`
 
-## How this documentation is organised
+## How this documentation is organized
 
 This documentation uses the [Diátaxis documentation structure](https://diataxis.fr/).
 
