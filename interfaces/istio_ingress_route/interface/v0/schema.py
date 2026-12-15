@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import typing
 
-from pydantic import BaseModel, ConfigDict, Field
+import pydantic
 
 _HTTP_LISTENER = {'port': 8080, 'protocol': 'HTTP'}
 _GRPC_LISTENER = {'port': 9090, 'protocol': 'GRPC'}
@@ -96,21 +96,21 @@ _HTTP_AND_GRPC_CONFIG = {
 }
 
 
-def _compact(value: object) -> str:
+def _encode(value: object) -> str:
     """Return `value` as compact JSON, as the library writes it."""
     return json.dumps(value, separators=(',', ':'), ensure_ascii=False)
 
 
-class Listener(BaseModel):
+class Listener(pydantic.BaseModel):
     """A port that the provider's gateway listens on."""
 
-    port: int = Field(
+    port: int = pydantic.Field(
         ge=1,
         le=65535,
         description='The port that the gateway listens on.',
         examples=[8080, 443],
     )
-    protocol: typing.Literal['HTTP', 'GRPC'] = Field(
+    protocol: typing.Literal['HTTP', 'GRPC'] = pydantic.Field(
         description=(
             'The application protocol. The provider serves the listener with TLS '
             '(HTTPS, or gRPC over TLS) when it has a certificate, and in cleartext otherwise.'
@@ -119,20 +119,20 @@ class Listener(BaseModel):
     )
 
 
-class BackendRef(BaseModel):
+class BackendRef(pydantic.BaseModel):
     """A Kubernetes service that a route sends traffic to."""
 
-    service: str = Field(
+    service: str = pydantic.Field(
         description='The name of the Kubernetes service, in the namespace given by `model`.',
         examples=['my-charm'],
     )
-    port: int = Field(
+    port: int = pydantic.Field(
         ge=1,
         le=65535,
         description='The port on the service to send traffic to.',
         examples=[8080],
     )
-    weight: int | None = Field(
+    weight: int | None = pydantic.Field(
         default=None,
         ge=1,
         le=100,
@@ -141,29 +141,29 @@ class BackendRef(BaseModel):
     )
 
 
-class HTTPPathMatch(BaseModel):
+class HTTPPathMatch(pydantic.BaseModel):
     """A match on the request path."""
 
-    type: typing.Literal['Exact', 'PathPrefix', 'RegularExpression'] = Field(
+    type: typing.Literal['Exact', 'PathPrefix', 'RegularExpression'] = pydantic.Field(
         default='PathPrefix',
         description='How to compare the request path with `value`.',
         examples=['PathPrefix', 'Exact'],
     )
-    value: str = Field(
+    value: str = pydantic.Field(
         description='The path to match.',
         examples=['/my-charm', '/api/v1/health'],
     )
 
 
-class HTTPRouteMatch(BaseModel):
+class HTTPRouteMatch(pydantic.BaseModel):
     """Conditions that an HTTP request must meet to match a route."""
 
-    headers: dict[str, str] | None = Field(
+    headers: dict[str, str] | None = pydantic.Field(
         default=None,
         description='Request headers and the values they must have.',
         examples=[None, {'x-my-header': 'my-value'}],
     )
-    path: HTTPPathMatch | None = Field(
+    path: HTTPPathMatch | None = pydantic.Field(
         default=None,
         description='A match on the request path.',
         examples=[{'type': 'PathPrefix', 'value': '/my-charm'}],
@@ -173,168 +173,168 @@ class HTTPRouteMatch(BaseModel):
             'GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS', 'CONNECT', 'TRACE'
         ]
         | None
-    ) = Field(
+    ) = pydantic.Field(
         default=None,
         description='The HTTP method that the request must use.',
         examples=[None, 'GET'],
     )
 
 
-class GRPCMethodMatch(BaseModel):
+class GRPCMethodMatch(pydantic.BaseModel):
     """A match on the gRPC method, `/service/method`."""
 
-    service: str = Field(
+    service: str = pydantic.Field(
         description='The gRPC service, which can be package-qualified.',
         examples=['myapp.MyService', 'MyService'],
     )
-    method: str | None = Field(
+    method: str | None = pydantic.Field(
         default=None,
         description='The gRPC method. If it is not set, every method of the service matches.',
         examples=['GetData', None],
     )
 
 
-class GRPCRouteMatch(BaseModel):
+class GRPCRouteMatch(pydantic.BaseModel):
     """Conditions that a gRPC request must meet to match a route."""
 
-    headers: dict[str, str] | None = Field(
+    headers: dict[str, str] | None = pydantic.Field(
         default=None,
         description='Request headers and the values they must have.',
         examples=[None, {'x-my-header': 'my-value'}],
     )
-    method: GRPCMethodMatch | None = Field(
+    method: GRPCMethodMatch | None = pydantic.Field(
         default=None,
         description='A match on the gRPC method.',
         examples=[{'service': 'myapp.MyService', 'method': 'GetData'}],
     )
 
 
-class ReplaceFullPath(BaseModel):
+class ReplaceFullPath(pydantic.BaseModel):
     """A path modifier that replaces the whole request path."""
 
-    type: typing.Literal['ReplaceFullPath'] = Field(
+    type: typing.Literal['ReplaceFullPath'] = pydantic.Field(
         default='ReplaceFullPath',
         description='The kind of path modifier.',
         examples=['ReplaceFullPath'],
     )
-    replaceFullPath: str = Field(  # noqa: N815
+    replaceFullPath: str = pydantic.Field(  # noqa: N815
         description='The path that replaces the request path.',
         examples=['/my-charm/'],
     )
 
 
-class ReplacePrefixMatch(BaseModel):
+class ReplacePrefixMatch(pydantic.BaseModel):
     """A path modifier that replaces the part of the request path that the route matched."""
 
-    type: typing.Literal['ReplacePrefixMatch'] = Field(
+    type: typing.Literal['ReplacePrefixMatch'] = pydantic.Field(
         default='ReplacePrefixMatch',
         description='The kind of path modifier.',
         examples=['ReplacePrefixMatch'],
     )
-    replacePrefixMatch: str = Field(  # noqa: N815
+    replacePrefixMatch: str = pydantic.Field(  # noqa: N815
         description='The prefix that replaces the matched prefix of the request path.',
         examples=['/'],
     )
 
 
-class URLRewriteSpec(BaseModel):
+class URLRewriteSpec(pydantic.BaseModel):
     """How to rewrite the request URL before it is sent to the backends."""
 
-    hostname: str | None = Field(
+    hostname: str | None = pydantic.Field(
         default=None,
         description='The hostname to rewrite the request to.',
         examples=[None, 'my-charm.example.com'],
     )
-    path: ReplaceFullPath | ReplacePrefixMatch | None = Field(
+    path: ReplaceFullPath | ReplacePrefixMatch | None = pydantic.Field(
         default=None,
         description='How to rewrite the request path.',
         examples=[{'type': 'ReplacePrefixMatch', 'replacePrefixMatch': '/'}],
     )
 
 
-class URLRewriteFilter(BaseModel):
+class URLRewriteFilter(pydantic.BaseModel):
     """A filter that rewrites the request URL before it is sent to the backends."""
 
-    urlRewrite: URLRewriteSpec = Field(  # noqa: N815
+    urlRewrite: URLRewriteSpec = pydantic.Field(  # noqa: N815
         description='How to rewrite the request URL.',
         examples=[_REWRITE['urlRewrite']],
     )
-    type: typing.Literal['URLRewrite'] = Field(
+    type: typing.Literal['URLRewrite'] = pydantic.Field(
         default='URLRewrite',
         description='The kind of filter.',
         examples=['URLRewrite'],
     )
 
 
-class RequestRedirectSpec(BaseModel):
+class RequestRedirectSpec(pydantic.BaseModel):
     """Where to redirect the request to."""
 
-    scheme: str | None = Field(
+    scheme: str | None = pydantic.Field(
         default=None,
         description='The scheme to redirect to, `http` or `https`.',
         examples=[None, 'https'],
     )
-    hostname: str | None = Field(
+    hostname: str | None = pydantic.Field(
         default=None,
         description='The hostname to redirect to.',
         examples=[None, 'my-charm.example.com'],
     )
-    path: ReplaceFullPath | ReplacePrefixMatch | None = Field(
+    path: ReplaceFullPath | ReplacePrefixMatch | None = pydantic.Field(
         default=None,
         description='How to change the path in the redirect.',
         examples=[{'type': 'ReplaceFullPath', 'replaceFullPath': '/my-charm/'}],
     )
-    port: int | None = Field(
+    port: int | None = pydantic.Field(
         default=None,
         ge=1,
         le=65535,
         description='The port to redirect to.',
         examples=[None, 443],
     )
-    statusCode: int = Field(  # noqa: N815
+    statusCode: int = pydantic.Field(  # noqa: N815
         default=301,
         description='The HTTP status code of the redirect response.',
         examples=[301, 302],
     )
 
 
-class RequestRedirectFilter(BaseModel):
+class RequestRedirectFilter(pydantic.BaseModel):
     """A filter that answers the request with a redirect."""
 
-    requestRedirect: RequestRedirectSpec = Field(  # noqa: N815
+    requestRedirect: RequestRedirectSpec = pydantic.Field(  # noqa: N815
         description='Where to redirect the request to.',
         examples=[_REDIRECT['requestRedirect']],
     )
-    type: typing.Literal['RequestRedirect'] = Field(
+    type: typing.Literal['RequestRedirect'] = pydantic.Field(
         default='RequestRedirect',
         description='The kind of filter.',
         examples=['RequestRedirect'],
     )
 
 
-class HTTPRoute(BaseModel):
+class HTTPRoute(pydantic.BaseModel):
     """A route for HTTP traffic."""
 
-    name: str = Field(
+    name: str = pydantic.Field(
         description="The name of the route, unique among the requirer's routes.",
         examples=['http-route'],
     )
-    listener: Listener = Field(
+    listener: Listener = pydantic.Field(
         description='The listener that the route is attached to.',
         examples=[_HTTP_LISTENER],
     )
-    backends: list[BackendRef] = Field(
+    backends: list[BackendRef] = pydantic.Field(
         description=(
             'The services to send matching requests to. Empty for a route that only redirects.'
         ),
         examples=[[_BACKEND], []],
     )
-    hostnames: list[str] | None = Field(
+    hostnames: list[str] | None = pydantic.Field(
         default=None,
         description='The hostnames that the request must be for.',
         examples=[None, ['my-charm.example.com']],
     )
-    matches: list[HTTPRouteMatch] | None = Field(
+    matches: list[HTTPRouteMatch] | None = pydantic.Field(
         default=None,
         description=(
             'The conditions for a request to match the route. '
@@ -342,34 +342,34 @@ class HTTPRoute(BaseModel):
         ),
         examples=[[_PREFIX_MATCH], None],
     )
-    filters: list[URLRewriteFilter | RequestRedirectFilter] | None = Field(
+    filters: list[URLRewriteFilter | RequestRedirectFilter] | None = pydantic.Field(
         default=None,
         description='Filters to apply to the requests that match the route.',
         examples=[[_REWRITE], [_REDIRECT], None],
     )
 
 
-class GRPCRoute(BaseModel):
+class GRPCRoute(pydantic.BaseModel):
     """A route for gRPC traffic."""
 
-    name: str = Field(
+    name: str = pydantic.Field(
         description="The name of the route, unique among the requirer's routes.",
         examples=['grpc-route'],
     )
-    listener: Listener = Field(
+    listener: Listener = pydantic.Field(
         description='The listener that the route is attached to.',
         examples=[_GRPC_LISTENER],
     )
-    backends: list[BackendRef] = Field(
+    backends: list[BackendRef] = pydantic.Field(
         description='The services to send matching requests to.',
         examples=[[{'service': 'my-charm', 'port': 9090, 'weight': None}]],
     )
-    hostnames: list[str] | None = Field(
+    hostnames: list[str] | None = pydantic.Field(
         default=None,
         description='The hostnames that the request must be for.',
         examples=[None, ['my-charm.example.com']],
     )
-    matches: list[GRPCRouteMatch] | None = Field(
+    matches: list[GRPCRouteMatch] | None = pydantic.Field(
         default=None,
         description=(
             'The conditions for a request to match the route. '
@@ -377,44 +377,44 @@ class GRPCRoute(BaseModel):
         ),
         examples=[_GRPC_ROUTE['matches'], None],
     )
-    filters: list[RequestRedirectFilter] | None = Field(
+    filters: list[RequestRedirectFilter] | None = pydantic.Field(
         default=None,
         description='Filters to apply to the requests that match the route.',
         examples=[None, [_REDIRECT]],
     )
 
 
-class IstioIngressRouteConfig(BaseModel):
+class IstioIngressRouteConfig(pydantic.BaseModel):
     """The listeners and routes that the requirer asks for."""
 
-    model: str = Field(
+    model: str = pydantic.Field(
         description=(
             'The name of the model that the backend services are in, '
             'which is their Kubernetes namespace.'
         ),
         examples=['my-model'],
     )
-    listeners: list[Listener] = Field(
-        default_factory=lambda: list[Listener](),
+    listeners: list[Listener] = pydantic.Field(
+        default_factory=list,
         description='The ports that the gateway listens on.',
         examples=[[_HTTP_LISTENER], [_HTTP_LISTENER, _GRPC_LISTENER]],
     )
-    http_routes: list[HTTPRoute] = Field(
-        default_factory=lambda: list[HTTPRoute](),
+    http_routes: list[HTTPRoute] = pydantic.Field(
+        default_factory=list,
         description='The routes for HTTP traffic.',
         examples=[[_HTTP_ROUTE], []],
     )
-    grpc_routes: list[GRPCRoute] = Field(
-        default_factory=lambda: list[GRPCRoute](),
+    grpc_routes: list[GRPCRoute] = pydantic.Field(
+        default_factory=list,
         description='The routes for gRPC traffic.',
         examples=[[_GRPC_ROUTE], []],
     )
 
 
-class ProviderAppData(BaseModel):
+class ProviderAppData(pydantic.BaseModel):
     """The provider's app data."""
 
-    model_config = ConfigDict(
+    model_config = pydantic.ConfigDict(
         json_schema_extra={
             'examples': [
                 {'external_host': 'ingress.example.com', 'tls_enabled': 'True'},
@@ -423,17 +423,7 @@ class ProviderAppData(BaseModel):
         }
     )
 
-    @staticmethod
-    def __juju_decoder__(value: str) -> str:
-        """Return the bare string unchanged."""
-        return value
-
-    @staticmethod
-    def __juju_encoder__(value: str | None) -> str:
-        """Return the string unchanged, or `''` for `None`, which removes the key."""
-        return '' if value is None else value
-
-    external_host: str | None = Field(
+    external_host: str | None = pydantic.Field(
         default=None,
         description=(
             'The external address of the gateway, without a scheme: a hostname or IP address, '
@@ -446,7 +436,7 @@ class ProviderAppData(BaseModel):
             'ingress.example.com/istio-system-istio-ingress-k8s',
         ],
     )
-    tls_enabled: typing.Literal['True', 'False'] | None = Field(
+    tls_enabled: typing.Literal['True', 'False'] | None = pydantic.Field(
         default=None,
         description=(
             'Whether the gateway serves the listeners with TLS. '
@@ -455,20 +445,39 @@ class ProviderAppData(BaseModel):
         examples=['True', 'False'],
     )
 
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Return the bare string unchanged."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Return the string unchanged, or `''` for `None`, which removes the key."""
+        return '' if value is None else value
+
 
 ProviderUnitData = None
 
 
-class RequirerAppData(BaseModel):
+class RequirerAppData(pydantic.BaseModel):
     """The requirer's app data."""
 
-    model_config = ConfigDict(
+    model_config = pydantic.ConfigDict(
         json_schema_extra={
             'examples': [
-                {'config': _compact(_HTTP_CONFIG)},
-                {'config': _compact(_HTTP_AND_GRPC_CONFIG)},
+                {'config': _encode(_HTTP_CONFIG)},
+                {'config': _encode(_HTTP_AND_GRPC_CONFIG)},
             ]
         }
+    )
+
+    config: IstioIngressRouteConfig | None = pydantic.Field(
+        default=None,
+        description=(
+            'The listeners and routes that the requirer asks for, as compact JSON. '
+            'Not set until the requirer has submitted a configuration.'
+        ),
+        examples=[_HTTP_CONFIG, _HTTP_AND_GRPC_CONFIG],
     )
 
     @staticmethod
@@ -479,16 +488,7 @@ class RequirerAppData(BaseModel):
     @staticmethod
     def __juju_encoder__(value: object) -> str:
         """Encode the value as compact JSON, or `''` for `None`, which removes the key."""
-        return '' if value is None else _compact(value)
-
-    config: IstioIngressRouteConfig | None = Field(
-        default=None,
-        description=(
-            'The listeners and routes that the requirer asks for, as compact JSON. '
-            'Not set until the requirer has submitted a configuration.'
-        ),
-        examples=[_HTTP_CONFIG, _HTTP_AND_GRPC_CONFIG],
-    )
+        return '' if value is None else _encode(value)
 
 
 RequirerUnitData = None
