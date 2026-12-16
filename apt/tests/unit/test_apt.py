@@ -713,7 +713,62 @@ class TestAptBareMethods:
             ['apt-get', 'update', '--error-on=any'], capture_output=True, check=True
         )
         assert exc_info.type == apt.PackageError
-        assert 'Failed to install packages: nothere' in exc_info.value.message
+        assert exc_info.value.message == 'Failed to install packages: nothere'
+
+    @patch.object(apt, 'check_output')
+    @patch.object(apt.subprocess, 'run')
+    def test_add_package_version_without_epoch_mentions_epoch(
+        self,
+        mock_subprocess: MagicMock,
+        mock_subprocess_output: MagicMock,
+    ):
+        mock_subprocess.return_value = 0
+        mock_subprocess_output.side_effect = [
+            'amd64',
+            subprocess.CalledProcessError(returncode=100, cmd=['dpkg', '-l', 'aisleriot']),
+            'amd64',
+            apt_cache_aisleriot,
+        ] * 2  # Double up for the retry after update
+        with pytest.raises(apt.PackageError) as exc_info:
+            apt.add_package('aisleriot', version='3.22.9-1')  # the epoch is 1
+        assert exc_info.value.message == (
+            'Failed to install packages: aisleriot (no match for version 3.22.9-1; note that '
+            'the version must include any epoch, as apt-cache policy shows it)'
+        )
+
+    @patch.object(apt, 'check_output')
+    @patch.object(apt.subprocess, 'run')
+    @patch('os.environ.copy')
+    def test_add_package_version_with_epoch(
+        self,
+        mock_environ: MagicMock,
+        mock_subprocess: MagicMock,
+        mock_subprocess_output: MagicMock,
+    ):
+        mock_subprocess.return_value = 0
+        mock_subprocess_output.side_effect = [
+            'amd64',
+            subprocess.CalledProcessError(returncode=100, cmd=['dpkg', '-l', 'aisleriot']),
+            'amd64',
+            apt_cache_aisleriot,
+        ]
+        mock_environ.return_value = {}
+        pkg = apt.add_package('aisleriot', version='1:3.22.9-1')
+        assert isinstance(pkg, apt.DebianPackage)
+        assert str(pkg.version) == '1:3.22.9-1'
+        mock_subprocess.assert_any_call(
+            [
+                'apt-get',
+                '-y',
+                '--option=Dpkg::Options::=--force-confold',
+                'install',
+                'aisleriot=1:3.22.9-1',
+            ],
+            capture_output=True,
+            check=True,
+            text=True,
+            env={'DEBIAN_FRONTEND': 'noninteractive'},
+        )
 
     @patch.object(apt, 'check_output')
     @patch.object(apt.subprocess, 'run')
