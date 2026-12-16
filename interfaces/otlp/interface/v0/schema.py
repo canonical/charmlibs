@@ -246,8 +246,9 @@ class RequirerAppData(BaseModel):
     rules: str | Rules = Field(
         description=(
             'The rules that the requirer sends to the provider. '
-            'The library writes the JSON-encoded `Rules` object LZMA-compressed and '
-            'base64-encoded, as a JSON string, as in the example for the whole app data. '
+            'The library writes the JSON-encoded `Rules` object LZMA-compressed (in the `.xz` '
+            'format) and base64-encoded, as a JSON string, as in the example for the whole app '
+            'data. To read it, remove the quotes and use `base64 -d | xz -d`. '
             'The library also reads the `Rules` object without compression, as in the '
             'example for this field.'
         ),
