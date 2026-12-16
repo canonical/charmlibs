@@ -386,8 +386,9 @@ class DebianPackage:
             # This seems unnecessary, but virtually all `apt` commands have a return code of `100`,
             # and providing meaningful error messages without this is ugly.
             arch_str = f'.{arch}' if arch else ''
+            version_str = f' version {version}' if version else ''
             raise PackageNotFoundError(
-                f"Package '{package}{arch_str}' "
+                f"Package '{package}{arch_str}'{version_str} "
                 'could not be found on the system or in the apt cache!'
             ) from None
 
@@ -761,10 +762,12 @@ def add_package(
     if failed:
         msg = f'Failed to install packages: {", ".join(failed)}'
         if version:
-            msg += (
-                f' (no match for version {version}; note that the version must include any'
-                ' epoch, as apt-cache policy shows it)'
-            )
+            msg += f' (no match for version {version}'
+            if ':' not in version:
+                msg += (
+                    '; note that the version must include any epoch, as apt-cache policy shows it'
+                )
+            msg += ')'
         raise PackageError(msg)
 
     return succeeded[0] if len(succeeded) == 1 else succeeded

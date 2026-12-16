@@ -224,6 +224,22 @@ class TestApt:
             apt.DebianPackage.from_installed_package('zsh', version='1.2-3')
 
     @patch.object(apt, 'check_output')
+    def test_from_system_not_found_mentions_version(self, mock_subprocess: MagicMock):
+        mock_subprocess.side_effect = [
+            'amd64',
+            dpkg_output_vim,
+            'amd64',
+            subprocess.CalledProcessError(returncode=100, cmd=['apt-cache', 'show', 'vim']),
+        ]
+
+        with pytest.raises(apt.PackageNotFoundError) as exc_info:
+            apt.DebianPackage.from_system('vim', version='8.1.2269-1ubuntu5')  # the epoch is 2
+        assert exc_info.value.message == (
+            "Package 'vim' version 8.1.2269-1ubuntu5 "
+            'could not be found on the system or in the apt cache!'
+        )
+
+    @patch.object(apt, 'check_output')
     def test_can_load_from_dpkg_with_arch(self, mock_subprocess: MagicMock):
         mock_subprocess.side_effect = ['amd64', dpkg_output_zsh]
 
@@ -734,6 +750,26 @@ class TestAptBareMethods:
         assert exc_info.value.message == (
             'Failed to install packages: aisleriot (no match for version 3.22.9-1; note that '
             'the version must include any epoch, as apt-cache policy shows it)'
+        )
+
+    @patch.object(apt, 'check_output')
+    @patch.object(apt.subprocess, 'run')
+    def test_add_package_version_with_epoch_not_found_has_no_epoch_note(
+        self,
+        mock_subprocess: MagicMock,
+        mock_subprocess_output: MagicMock,
+    ):
+        mock_subprocess.return_value = 0
+        mock_subprocess_output.side_effect = [
+            'amd64',
+            subprocess.CalledProcessError(returncode=100, cmd=['dpkg', '-l', 'aisleriot']),
+            'amd64',
+            apt_cache_aisleriot,
+        ] * 2  # Double up for the retry after update
+        with pytest.raises(apt.PackageError) as exc_info:
+            apt.add_package('aisleriot', version='1:9.9-1')
+        assert exc_info.value.message == (
+            'Failed to install packages: aisleriot (no match for version 1:9.9-1)'
         )
 
     @patch.object(apt, 'check_output')
