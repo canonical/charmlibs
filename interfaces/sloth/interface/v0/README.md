@@ -15,5 +15,5 @@ Keywords are as in RFC 2119.
 
 - MUST NOT write to the relation data.
 - SHOULD collect the SLO specifications from every related application, and treat a missing `slos` value as no SLO specifications.
-- SHOULD ignore all of an application's SLO specifications if any of them is invalid, and keep using the SLO specifications from other applications.
+- SHOULD ignore SLO specifications that aren't valid, and keep using those from other applications. MAY ignore all of an application's SLO specifications if any of them is invalid, as the library does.
 - SHOULD stop using an application's SLO specifications when the relation with it is removed.
