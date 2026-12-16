@@ -85,6 +85,16 @@ class ProviderAppData(BaseModel):
         examples=['[]\n'],
     )
 
+    @staticmethod
+    def __juju_decoder__(value: str) -> str:
+        """Return the YAML string unchanged."""
+        return value
+
+    @staticmethod
+    def __juju_encoder__(value: str | None) -> str:
+        """Return the YAML string unchanged, or `''` for `None`, which removes the key."""
+        return '' if value is None else value
+
 
 ProviderUnitData = None
 RequirerAppData = None
