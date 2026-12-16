@@ -619,7 +619,8 @@ class ContainerPath:
                 If the file already exists, its group will be changed,
                 unless ``user`` and ``group`` are ``None`` (default). In that case, if
                 Pebble isn't permitted to keep the existing group, the user's default
-                group is used instead.
+                group is used instead, or Pebble's user and group if it can't name the
+                existing user.
 
         Returns: The number of bytes written.
 
@@ -666,17 +667,18 @@ class ContainerPath:
                     group=group,
                 )
             except pebble.PathError as e:
-                if not (group_id is not None and owner and e.kind == 'permission-denied'):
+                if not (group_id is not None and e.kind == 'permission-denied'):
                     raise
                 # Pebble may not be allowed to chown to the existing group. Changing the group,
                 # as before, is better than losing the write. Pass the owner's name, not their
-                # ID, because older versions of Pebble don't accept a user ID without a group.
+                # ID, because older versions of Pebble don't accept a user ID without a group. If
+                # Pebble can't name the owner, the file gets Pebble's user and group, as before.
                 self._container.push(
                     path=self._path,
                     source=data,
                     make_dirs=False,
                     permissions=mode,
-                    user=owner,
+                    user=owner or None,
                 )
         except pebble.PathError as e:
             _errors.raise_if_matches_lookup(e, msg=e.message)
@@ -716,7 +718,8 @@ class ContainerPath:
                 If the file already exists, its group will be changed,
                 unless ``user`` and ``group`` are ``None`` (default). In that case, if
                 Pebble isn't permitted to keep the existing group, the user's default
-                group is used instead.
+                group is used instead, or Pebble's user and group if it can't name the
+                existing user.
 
         Returns: The number of bytes written.
 

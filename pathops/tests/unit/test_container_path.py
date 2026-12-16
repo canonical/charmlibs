@@ -598,6 +598,23 @@ def test_write_bytes_explicit_user_uses_default_group(
     assert pushed['group'] is None
 
 
+def test_write_bytes_explicit_group_keeps_user_id(
+    monkeypatch: pytest.MonkeyPatch, container: ops.Container
+):
+    pushed: dict[str, object] = {}
+
+    def push(**kwargs: object) -> None:
+        pushed.update(kwargs)
+
+    monkeypatch.setattr(_fileinfo, 'from_container_path', _root_daemon_file_info)
+    monkeypatch.setattr(container, 'push', push)
+    ContainerPath('/a/b', container=container).write_bytes(b'data', group='other')
+    assert pushed['user_id'] == 0
+    assert pushed['user'] is None
+    assert pushed['group_id'] is None
+    assert pushed['group'] == 'other'
+
+
 def test_write_bytes_retries_without_kept_group_on_permission_error(
     monkeypatch: pytest.MonkeyPatch, container: ops.Container
 ):
@@ -620,7 +637,7 @@ def test_write_bytes_retries_without_kept_group_on_permission_error(
     assert calls[1]['source'] == b'data'
 
 
-def test_write_bytes_doesnt_retry_kept_group_without_owner_name(
+def test_write_bytes_retries_without_owner_if_pebble_cant_name_them(
     monkeypatch: pytest.MonkeyPatch, container: ops.Container
 ):
     def from_container_path(path: ContainerPath) -> pebble.FileInfo:
@@ -641,13 +658,20 @@ def test_write_bytes_doesnt_retry_kept_group_without_owner_name(
 
     def push(**kwargs: object) -> None:
         calls.append(kwargs)
-        raise pebble.PathError('permission-denied', 'chown: operation not permitted')
+        if len(calls) == 1:
+            raise pebble.PathError('permission-denied', 'chown: operation not permitted')
 
     monkeypatch.setattr(_fileinfo, 'from_container_path', from_container_path)
     monkeypatch.setattr(container, 'push', push)
-    with pytest.raises(PermissionError):
-        ContainerPath('/a/b', container=container).write_bytes(b'data')
-    assert len(calls) == 1
+    ContainerPath('/a/b', container=container).write_bytes(b'data')
+    assert len(calls) == 2
+    assert calls[0]['user_id'] == 1000
+    assert calls[0]['group_id'] == 1
+    assert calls[1].get('user_id') is None
+    assert calls[1].get('user') is None
+    assert calls[1].get('group_id') is None
+    assert calls[1].get('group') is None
+    assert calls[1]['source'] == b'data'
 
 
 def test_write_bytes_doesnt_retry_kept_group_on_other_errors(
