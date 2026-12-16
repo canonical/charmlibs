@@ -16,17 +16,17 @@ classifiers = [
 dynamic = ["version"]
 dependencies = [
     "cryptography>=43.0.0",
-    "ops",
-    "pydantic",
+    "ops>=2.23.0,<4",
+    "pydantic>=1.10.0",
 ]
 
 [dependency-groups]
 lint = [  # installed for `just lint interfaces/tls_certificates` (unit, functional, and integration are also installed)
-    "typing_extensions",
+    "typing_extensions>=4.6",
 ]
 unit = [  # installed for `just unit interfaces/tls_certificates`
-    "ops[testing]",
-    "pkilint",
+    "ops[testing]>=3.4.0",
+    "pkilint>=0.13.0",
 ]
 functional = [  # installed for `just functional interfaces/tls_certificates`
 ]
