@@ -21,7 +21,7 @@ Keywords are as in RFC 2119.
 
 - MUST write `rules` and `metadata` together to its app data from the leader unit.
 - SHOULD LZMA-compress and base64-encode `rules`, to keep the relation data small.
-- SHOULD include the generic alert rules from cos-lib in `rules`, using the rules for aggregators if it is an aggregator, such as an OpenTelemetry Collector.
+- MAY include the generic alert rules from cos-lib in `rules`, so that there's an alert when its metrics stop arriving. The library always includes them, and uses the rules for aggregators if the charm is one, such as an OpenTelemetry Collector.
 - SHOULD label its rules with its Juju topology.
 - SHOULD ignore the provider's app data if it isn't valid.
 - MUST ignore endpoints that use a protocol that it doesn't support, and endpoints that offer none of the telemetry types that it sends.
