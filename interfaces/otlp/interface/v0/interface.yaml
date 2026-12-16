@@ -17,7 +17,7 @@ requirers:
   - name: airflow-coordinator-k8s
     url: https://github.com/canonical/airflow-coordinator-k8s-operator
   - name: canonical-livepatch-server-k8s
-    url: https://github.com/canonical/livepatch-k8s-operator
+    url: https://github.com/canonical/livepatch-server-operators/tree/main/livepatch-k8s-operator
   - name: envoy-ai-controller-k8s
     url: https://github.com/canonical/service-mesh
   - name: envoy-controller-k8s
