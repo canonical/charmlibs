@@ -139,8 +139,9 @@ class ProviderAppData(BaseModel):
     event: Event | None = Field(
         default=None,
         description=(
-            'Set when the provider has dropped some of the rule groups that the requirer sent, '
-            'because they were invalid.'
+            "The most recent error from the provider dropping some of the requirer's rule groups "
+            'because they were invalid. The library does not clear this when the rules are fixed, '
+            'and keeps only one error when both LogQL and PromQL groups are dropped.'
         ),
         examples=[_EVENT],
     )
