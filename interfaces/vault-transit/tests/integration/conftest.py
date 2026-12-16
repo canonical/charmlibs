@@ -1,0 +1,51 @@
+# Copyright 2026 Canonical Ltd.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Fixtures for Juju integration tests."""
+
+import pathlib
+from collections.abc import Iterator
+
+import jubilant
+import pytest
+
+# pack.sh packs charms/<id>-charm/ to .packed/<id>.charm, deployed below as the fixture's app name
+PACKED = pathlib.Path(__file__).parent / '.packed'
+
+
+@pytest.fixture(scope='session')
+def provider() -> str:
+    """Return the provider app name, as deployed by the juju fixture."""
+    return 'provider'
+
+
+@pytest.fixture(scope='session')
+def requirer() -> str:
+    """Return the requirer app name, as deployed by the juju fixture."""
+    return 'requirer'
+
+
+@pytest.fixture(scope='module')
+def juju(juju: jubilant.Juju, provider: str, requirer: str) -> Iterator[jubilant.Juju]:
+    """Deploy the test charms into pytest-jubilant's temporary model.
+
+    pytest-jubilant creates the model and tears it down afterwards. See its
+    ``--no-juju-teardown`` and ``--juju-dump-logs`` options.
+    """
+    juju.model_config({'logging-config': '<root>=INFO;unit=DEBUG'})
+    # tag = os.environ.get('CHARMLIBS_TAG', '')  # get the tag if needed
+    juju.deploy(PACKED / 'provider.charm', app=provider)  # charm ID -> app name
+    juju.deploy(PACKED / 'requirer.charm', app=requirer)
+    juju.wait(jubilant.all_active)
+    yield juju
