@@ -25,6 +25,10 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field
 
 # The library adds the Juju topology labels to the queries.
+_TOPOLOGY = (
+    'juju_application="my-charm",juju_charm="my-charm",juju_model="my-model",'
+    'juju_model_uuid="f4d59020-c8e7-4053-8044-a2c1e5591c7f"'
+)
 _SINGLE_SERVICE = """\
 - labels:
     team: my-team
@@ -42,26 +46,34 @@ _SINGLE_SERVICE = """\
         error_query: sum(rate(http_requests_total{status=~"5..",TOPOLOGY}[{{.window}}]))
         total_query: sum(rate(http_requests_total{TOPOLOGY}[{{.window}}]))
   version: prometheus/v1
-""".replace(
-    'TOPOLOGY',
-    'juju_application="my-charm",juju_charm="my-charm",juju_model="my-model",'
-    'juju_model_uuid="f4d59020-c8e7-4053-8044-a2c1e5591c7f"',
-)
+""".replace('TOPOLOGY', _TOPOLOGY)
 
 _TWO_SERVICES = """\
 - labels: {}
   service: my-service
   slos:
-  - name: requests-availability
+  - alerting:
+      name: MyServiceHighErrorRate
+    name: requests-availability
     objective: 99.9
+    sli:
+      events:
+        error_query: sum(rate(http_requests_total{status=~"5..",TOPOLOGY}[{{.window}}]))
+        total_query: sum(rate(http_requests_total{TOPOLOGY}[{{.window}}]))
   version: prometheus/v1
 - labels: {}
   service: my-other-service
   slos:
-  - name: requests-latency
+  - alerting:
+      name: MyOtherServiceHighErrorRate
+    name: jobs-success
     objective: 99.5
+    sli:
+      events:
+        error_query: sum(rate(jobs_failed_total{TOPOLOGY}[{{.window}}]))
+        total_query: sum(rate(jobs_total{TOPOLOGY}[{{.window}}]))
   version: prometheus/v1
-"""
+""".replace('TOPOLOGY', _TOPOLOGY)
 
 
 class ProviderAppData(BaseModel):
@@ -79,6 +91,8 @@ class ProviderAppData(BaseModel):
             'such as `prometheus/v1`, a `service` string, an optional `labels` mapping of '
             'string to string, and a non-empty `slos` list of SLO definitions, '
             "in Sloth's format. "
+            'Sloth also needs each SLO to have an `sli`, and an `alerting` name unless its alerts '
+            'are disabled, but the library does not check this. '
             'An empty list is written as `[]`. '
             'The examples for the whole app data show the YAML that the library writes.'
         ),
