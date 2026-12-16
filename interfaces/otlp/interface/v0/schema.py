@@ -32,6 +32,7 @@ from pydantic import (
     Field,
     SerializerFunctionWrapHandler,
     model_serializer,
+    model_validator,
 )
 
 _ENDPOINTS = [
@@ -188,6 +189,13 @@ class Rule(BaseModel):
         description='Annotations to add to the alert.',
         examples=[{'summary': "Host '{{ $labels.instance }}' is down."}],
     )
+
+    @model_validator(mode='after')
+    def _check_name(self) -> Rule:
+        """Check that the rule is an alerting rule or a recording rule."""
+        if self.alert is None and self.record is None:
+            raise ValueError('a rule needs alert or record')
+        return self
 
     @model_serializer(mode='wrap')
     def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:

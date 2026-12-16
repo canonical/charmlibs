@@ -12,7 +12,7 @@ Keywords are as in RFC 2119.
 - SHOULD use `grpc` or `http` as the `protocol` of an endpoint, and `logs`, `metrics` or `traces` as its `telemetries`.
 - SHOULD set `insecure` to `true` for an endpoint that doesn't use TLS.
 - MUST accept `rules` either LZMA-compressed and base64-encoded or as a plain JSON object.
-- SHOULD ignore the requirer's app data if it isn't valid.
+- SHOULD ignore the requirer's app data if it isn't valid. This means that one rule that doesn't match the schema loses all of the requirer's rules.
 - SHOULD label the requirer's rules and their expressions with the requirer's Juju topology from `metadata`.
 - SHOULD validate the requirer's rules group by group, and drop only the groups that aren't valid.
 - MAY write the reason that it dropped rule groups to `event` in its app data from the leader unit.
