@@ -1717,6 +1717,18 @@ interfaces:
   description: Deprecated in favour of ``charmlibs.interfaces.service_mesh``.
   tags:
   - networking
+- name: charmlibs.interfaces.sloth
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-sloth
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/sloth
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/sloth
+  kind: PyPI
+  rel_name: sloth
+  rel_url_charmhub: https://charmhub.io/integrations/sloth
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/sloth/v0/
+  description: 'Send SLO specifications to Sloth, or collect them from related charms.'
+  tags:
+  - observability
 - name: charms.smtp_integrator.smtp
   status: legacy
   url: https://charmhub.io/smtp-integrator/libraries/smtp

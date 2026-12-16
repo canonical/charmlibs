@@ -786,12 +786,14 @@
     "name": "sloth",
     "version": "0",
     "lib": "charmlibs.interfaces.sloth",
-    "lib_url": "",
-    "lib_docs_url": "https://documentation.ubuntu.com/charmlibs/reference/charmlibs/interfaces/sloth",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-sloth",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/sloth",
     "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/sloth/",
     "summary": "Send SLO specifications to Sloth.",
     "description": "The `sloth` interface allows charms to send SLO (Service Level Objective) specifications to the Sloth charm, which turns them into Prometheus recording and alerting rules.\nThe provider charm sends its SLO specifications, in Sloth's format, and the requirer charm collects them from every related application.",
-    "tags": [],
+    "tags": [
+      "observability"
+    ],
     "status": "published"
   },
   {
