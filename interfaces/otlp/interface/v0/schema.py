@@ -24,8 +24,15 @@ as a string.
 from __future__ import annotations
 
 import json
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+)
 
 _ENDPOINTS = [
     {
@@ -182,6 +189,11 @@ class Rule(BaseModel):
         examples=[{'summary': "Host '{{ $labels.instance }}' is down."}],
     )
 
+    @model_serializer(mode='wrap')
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Leave out fields that are `None`, since the library doesn't accept null for them."""
+        return {name: value for name, value in handler(self).items() if value is not None}
+
 
 class RuleGroup(BaseModel):
     """A named group of rules."""
@@ -196,8 +208,8 @@ class RuleGroup(BaseModel):
 class RuleFile(BaseModel):
     """Rules in the Prometheus rule file format."""
 
-    groups: list[RuleGroup] | None = Field(
-        default=None,
+    groups: list[RuleGroup] = Field(
+        default_factory=list,
         description='The rule groups.',
     )
 
