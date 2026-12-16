@@ -1,0 +1,13 @@
+name: vault-transit
+version: 0
+status: published
+lib: charmlibs.interfaces.vault_transit
+summary: Give each unit its own Vault transit key, and credentials that can only use that key.
+description: |
+  The `vault-transit` interface gives each unit of a charm its own key in Vault's transit secrets engine, to generate, decrypt and rewrap data keys without the key ever leaving Vault.
+  The requirer charm asks for a transit mount, and the provider charm creates a key, a policy and AppRole credentials for each requirer unit, limited to that unit's key and that unit's network.
+
+providers: []
+requirers: []
+
+maintainer: tls

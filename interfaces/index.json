@@ -889,6 +889,20 @@
     "status": "draft"
   },
   {
+    "name": "vault-transit",
+    "version": "0",
+    "lib": "charmlibs.interfaces.vault_transit",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-vault-transit",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/vault-transit",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/vault-transit/",
+    "summary": "Give each unit its own Vault transit key, and credentials that can only use that key.",
+    "description": "The `vault-transit` interface gives each unit of a charm its own key in Vault's transit secrets engine, to generate, decrypt and rewrap data keys without the key ever leaving Vault.\nThe requirer charm asks for a transit mount, and the provider charm creates a key, a policy and AppRole credentials for each requirer unit, limited to that unit's key and that unit's network.",
+    "tags": [
+      "security"
+    ],
+    "status": "published"
+  },
+  {
     "name": "velero_backup_config",
     "version": "0",
     "lib": "",

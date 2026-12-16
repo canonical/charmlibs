@@ -1,0 +1,1 @@
+../../src/charmlibs/interfaces/vault_transit/_schema.py
