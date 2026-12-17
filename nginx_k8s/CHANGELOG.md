@@ -1,3 +1,7 @@
+# 1.1.1 - 30 November 2026
+
+- `Nginx` and `NginxPrometheusExporter` now only add their Pebble layer when its services or checks differ from the current plan. Previously, every reconcile added the layer, and with Pebble versions before 1.33 (including the one shipped with Juju 3.6) this re-sent the services' recent logs to every log target, which Loki rejects as "entry too far behind".
+
 # 1.1.0 - 25 November 2026
 
 - Added the `client_max_body_size` argument to `NginxConfig` (default `'1m'`, matching the nginx default), rendering the `client_max_body_size` directive in the `http` block.

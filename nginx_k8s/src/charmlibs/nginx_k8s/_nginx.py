@@ -24,6 +24,7 @@ import ops
 from ops import pebble
 
 from ._config import NginxConfig
+from ._pebble_layer import layer_changed
 from ._tls_config import TLSConfig, TLSConfigManager
 from ._tracer import tracer as _tracer
 
@@ -138,7 +139,9 @@ class Nginx:
     def _reconcile_nginx_config(self, nginx_config: str):
         should_restart = self._has_config_changed(nginx_config)
         self._container.push(self.NGINX_CONFIG, nginx_config, make_dirs=True)
-        self._container.add_layer('nginx', self._pebble_layer(), combine=True)
+        layer = self._pebble_layer()
+        if layer_changed(layer, self._container.get_plan()):
+            self._container.add_layer('nginx', layer, combine=True)
         try:
             self._container.autostart()
         except pebble.ChangeError:
