@@ -364,7 +364,9 @@ class DebianPackage:
 
         Args:
             package: a string representing the package
-            version: an optional string if a specific version is requested
+            version: an optional string if a specific version is requested. This must be the
+                full version, including any epoch, as ``apt-cache policy`` shows it (for
+                example, ``2:8.1.2269-1ubuntu5``, not ``8.1.2269-1ubuntu5``).
             arch: an optional architecture, defaulting to ``dpkg --print-architecture``.
                 If an architecture is not specified, this will be used for selection.
 
@@ -384,8 +386,9 @@ class DebianPackage:
             # This seems unnecessary, but virtually all `apt` commands have a return code of `100`,
             # and providing meaningful error messages without this is ugly.
             arch_str = f'.{arch}' if arch else ''
+            version_str = f' version {version}' if version else ''
             raise PackageNotFoundError(
-                f"Package '{package}{arch_str}' "
+                f"Package '{package}{arch_str}'{version_str} "
                 'could not be found on the system or in the apt cache!'
             ) from None
 
@@ -397,7 +400,9 @@ class DebianPackage:
 
         Args:
             package: a string representing the package
-            version: an optional string if a specific version is requested
+            version: an optional string if a specific version is requested. This must be the
+                full version, including any epoch, as ``apt-cache policy`` shows it (for
+                example, ``2:8.1.2269-1ubuntu5``, not ``8.1.2269-1ubuntu5``).
             arch: an optional architecture, defaulting to ``dpkg --print-architecture``.
                 If an architecture is not specified, this will be used for selection.
         """
@@ -473,7 +478,9 @@ class DebianPackage:
 
         Args:
             package: a string representing the package
-            version: an optional string if a specific version is requested
+            version: an optional string if a specific version is requested. This must be the
+                full version, including any epoch, as ``apt-cache policy`` shows it (for
+                example, ``2:8.1.2269-1ubuntu5``, not ``8.1.2269-1ubuntu5``).
             arch: an optional architecture, defaulting to ``dpkg --print-architecture``.
                 If an architecture is not specified, this will be used for selection.
         """
@@ -701,7 +708,9 @@ def add_package(
     Args:
         package_names: single package name, or list of package names
         name: the name(s) of the package(s)
-        version: an (optional) version as a string. Defaults to the latest known
+        version: an (optional) version as a string. Defaults to the latest known. This must be
+            the full version, including any epoch, as ``apt-cache policy`` shows it (for
+            example, ``2:8.1.2269-1ubuntu5``, not ``8.1.2269-1ubuntu5``).
         arch: an optional architecture for the package
         update_cache: whether or not to run `apt-get update` prior to operating
 
@@ -751,7 +760,15 @@ def add_package(
                 failed.append(p)
 
     if failed:
-        raise PackageError(f'Failed to install packages: {", ".join(failed)}')
+        msg = f'Failed to install packages: {", ".join(failed)}'
+        if version:
+            msg += f' (requested version {version}'
+            if ':' not in version:
+                msg += (
+                    '; note that the version must include any epoch, as apt-cache policy shows it'
+                )
+            msg += ')'
+        raise PackageError(msg)
 
     return succeeded[0] if len(succeeded) == 1 else succeeded
 
