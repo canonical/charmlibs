@@ -748,7 +748,7 @@ class TestAptBareMethods:
         with pytest.raises(apt.PackageError) as exc_info:
             apt.add_package('aisleriot', version='3.22.9-1')  # the epoch is 1
         assert exc_info.value.message == (
-            'Failed to install packages: aisleriot (no match for version 3.22.9-1; note that '
+            'Failed to install packages: aisleriot (requested version 3.22.9-1; note that '
             'the version must include any epoch, as apt-cache policy shows it)'
         )
 
@@ -769,7 +769,7 @@ class TestAptBareMethods:
         with pytest.raises(apt.PackageError) as exc_info:
             apt.add_package('aisleriot', version='1:9.9-1')
         assert exc_info.value.message == (
-            'Failed to install packages: aisleriot (no match for version 1:9.9-1)'
+            'Failed to install packages: aisleriot (requested version 1:9.9-1)'
         )
 
     @patch.object(apt, 'check_output')

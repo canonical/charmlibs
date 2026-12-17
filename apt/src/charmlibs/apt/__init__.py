@@ -762,7 +762,7 @@ def add_package(
     if failed:
         msg = f'Failed to install packages: {", ".join(failed)}'
         if version:
-            msg += f' (no match for version {version}'
+            msg += f' (requested version {version}'
             if ':' not in version:
                 msg += (
                     '; note that the version must include any epoch, as apt-cache policy shows it'
