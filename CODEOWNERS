@@ -313,6 +313,9 @@
 # /interfaces/vault-kv/
 /interfaces/vault-kv/ @canonical/tls
 
+# /interfaces/vault-transit/
+/interfaces/vault-transit/ @canonical/tls
+
 # /interfaces/valkey_client/
 /interfaces/valkey_client/interface/ @canonical/data-nosql
 /interfaces/valkey_client/ruff.toml @canonical/data-nosql

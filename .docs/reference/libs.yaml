@@ -1865,6 +1865,18 @@ interfaces:
     ``charmlibs.interfaces.vault_kv``.
   tags:
   - security
+- name: charmlibs.interfaces.vault_transit
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-vault-transit
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/vault-transit
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/vault-transit
+  kind: PyPI
+  rel_name: vault-transit
+  rel_url_charmhub: https://charmhub.io/integrations/vault-transit
+  rel_url_schema: https://github.com/canonical/charmlibs/tree/main/interfaces/vault-transit/interface/v0
+  description: Share a Vault transit key with a charm's units, each with its own credentials.
+  tags:
+  - security
 - name: litmus-libs
   status: ''
   url: https://pypi.org/project/litmus-libs/
