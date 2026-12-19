@@ -1,0 +1,20 @@
+name: sloth
+version: 0
+status: published
+lib: charmlibs.interfaces.sloth
+summary: Send SLO specifications to Sloth.
+description: |
+  The `sloth` interface allows charms to send SLO (Service Level Objective) specifications to the Sloth charm, which turns them into Prometheus recording and alerting rules.
+  The provider charm sends its SLO specifications, in Sloth's format, and the requirer charm collects them from every related application.
+
+# Each entry has the charm's `name` and its repository's `url`.
+providers:
+  - name: cos-configuration-k8s
+    url: https://github.com/canonical/cos-configuration-k8s-operator
+  - name: parca-k8s
+    url: https://github.com/canonical/parca-k8s-operator
+requirers:
+  - name: sloth-k8s
+    url: https://github.com/canonical/sloth-k8s-operator
+
+maintainer: tracing-and-profiling

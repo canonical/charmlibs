@@ -36,7 +36,7 @@ integration = [  # installed for `just integration interfaces/sloth`
 ]
 
 [project.urls]
-"Documentation" = "https://documentation.ubuntu.com/charmlibs/reference/charmlibs/interfaces/sloth"
+"Documentation" = "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/sloth"
 "Repository" = "https://github.com/canonical/charmlibs/tree/main/interfaces/sloth"
 "Issues" = "https://github.com/canonical/charmlibs/issues"
 "Changelog" = "https://github.com/canonical/charmlibs/blob/main/interfaces/sloth/CHANGELOG.md"
