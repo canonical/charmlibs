@@ -1,0 +1,38 @@
+name: istio_ingress_route
+version: 0
+status: published
+lib: charmlibs.interfaces.istio_ingress_route
+summary: Ask an Istio ingress gateway for listeners and HTTP and gRPC routes.
+description: |
+  The `istio_ingress_route` interface allows a charm to ask the istio-ingress-k8s gateway for ingress that the `ingress` interface can't express: several ports, HTTP and gRPC listeners, path and gRPC method matches, URL rewrites, and redirects.
+  The requirer charm sends its listeners and routes, which the provider turns into Kubernetes Gateway API resources, and the provider sends back the gateway's external address and whether it serves TLS.
+
+# Each entry has the charm's `name` and its repository's `url`.
+providers:
+  - name: istio-ingress-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/istio-ingress-k8s
+requirers:
+  - name: dex-auth
+    url: https://github.com/canonical/dex-auth-operator
+  - name: envoy
+    url: https://github.com/canonical/envoy-operator
+  - name: jupyter-ui
+    url: https://github.com/canonical/notebook-operators/tree/main/charms/jupyter-ui
+  - name: katib-ui
+    url: https://github.com/canonical/katib-operators/tree/main/charms/katib-ui
+  - name: kfp-ui
+    url: https://github.com/canonical/kfp-operators/tree/main/charms/kfp-ui
+  - name: kubeflow-dashboard
+    url: https://github.com/canonical/kubeflow-dashboard-operator
+  - name: kubeflow-volumes
+    url: https://github.com/canonical/kubeflow-volumes-operator
+  - name: mlflow-server
+    url: https://github.com/canonical/mlflow-operator
+  - name: oidc-gatekeeper
+    url: https://github.com/canonical/oidc-gatekeeper-operator
+  - name: opentelemetry-collector-k8s
+    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
+  - name: tensorboards-web-app
+    url: https://github.com/canonical/kubeflow-tensorboards-operator/tree/main/charms/tensorboards-web-app
+
+maintainer: service-mesh

@@ -1,0 +1,20 @@
+name: istio_request_auth
+version: 0
+status: published
+lib: charmlibs.interfaces.istio_request_auth
+summary: Ask an Istio ingress gateway to validate JWTs for a charm.
+description: |
+  The `istio_request_auth` interface allows a charm to tell an Istio ingress gateway charm which JWT issuers it trusts, so that Istio validates the JWTs on requests through the gateway and copies their claims to request headers.
+  The requirer charm sends its JWT rules, and the provider charm (the ingress gateway) turns each requirer's rules into an Istio `RequestAuthentication` resource for its gateway.
+
+providers:
+  - name: istio-ingress-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/istio-ingress-k8s
+
+requirers:
+  - name: bookinfo-productpage-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/bookinfo-productpage-k8s
+  - name: request-authentication-configurator
+    url: https://github.com/canonical/request-authentication-configurator
+
+maintainer: service-mesh
