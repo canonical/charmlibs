@@ -6,6 +6,8 @@
 
 The snapshot that `configure()` restores on failure now reads each key separately. Previously, the values were matched to keys by position, so a directory key (which prints a line for every key below it) or a write-only key (which prints nothing) caused other keys to be restored to the wrong values.
 
+If `sysctl` fails part way through `configure()`, so that `CommandError` is raised, the snapshot is now restored, as it already was for `ApplyError`. If restoring the snapshot also fails, the failure is logged and the original error is still raised. Previously, a failed restore after `ApplyError` raised `CommandError` instead.
+
 # 1.0.1 - 7 December 2026
 
 If `configure()` fails, the merged file and the `Config` mapping keep this charm's current values, instead of the merged file being rewritten without them.

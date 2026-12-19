@@ -121,8 +121,11 @@ class Config(dict[str, str]):
         logger.debug('Created snapshot for keys: %s', snapshot)
         try:
             self._apply()
-        except ApplyError:
-            self._restore_snapshot(snapshot)
+        except (ApplyError, CommandError):
+            try:
+                self._restore_snapshot(snapshot)
+            except CommandError:
+                logger.error('Unable to restore snapshot: %s', snapshot)
             raise
 
         self._create_charm_file()
