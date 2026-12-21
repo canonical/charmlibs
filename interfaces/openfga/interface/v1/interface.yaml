@@ -5,9 +5,10 @@ lib: charmlibs.interfaces.openfga
 summary: Set up and connect to an OpenFGA store.
 description: |
   The `openfga` interface supports setting up an OpenFGA store and connecting to it.
-  The requirer specifies the store name, while the provider creates the store and shares the data needed to connect.
+  The requirer specifies the store name, while the provider creates the store and shares the data needed to connect, with the token in a Juju secret.
 
 providers: []
+
 requirers: []
 
 maintainer: identity
