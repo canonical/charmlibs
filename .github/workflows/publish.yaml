@@ -45,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.unify-inputs.outputs.include) }}
-    uses: ./.github/workflows/test-package.yaml
+    uses: $/.github/workflows/test-package.yaml
     with:
       package: ${{ matrix.package }}
       skip-juju: ${{ fromJSON(needs.unify-inputs.outputs.skip-juju) }}
@@ -112,3 +112,20 @@ jobs:
             --target "${SHA}" \
             --title "${TAG}" \
             --notes-file "${notes_file}"
+
+  sbom-secscan:
+    needs: [unify-inputs, build-n-publish]
+    # Scan every package that was published, even if publishing another one
+    # failed. The scan workflow skips a package that isn't on PyPI.
+    if: >-
+      ${{ !cancelled() && needs.unify-inputs.result == 'success'
+      && needs.unify-inputs.outputs.include != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.unify-inputs.outputs.include) }}
+    uses: $/.github/workflows/sbom-secscan.yaml
+    with:
+      name: ${{ matrix.name }}
+      tag: ${{ matrix.tag }}
+      version: ${{ matrix.version }}
