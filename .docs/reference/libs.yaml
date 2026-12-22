@@ -1741,6 +1741,18 @@ interfaces:
   description: Library to manage the integration with the SMTP Integrator charm.
   tags:
   - operations
+- name: charms.spark_integration_hub_k8s.spark_service_account
+  status: ''
+  url: https://charmhub.io/spark-integration-hub-k8s/libraries/spark_service_account
+  docs: ''
+  src: https://github.com/canonical/spark-integration-hub-k8s-operator
+  kind: Charmhub
+  rel_name: spark_service_account
+  rel_url_charmhub: https://charmhub.io/integrations/spark_service_account
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/spark_service_account/v0/
+  description: Request a Kubernetes service account for Spark jobs from the Spark Integration Hub.
+  tags:
+  - data
 - name: charms.tempo_coordinator_k8s.tempo_api
   status: ''
   url: https://charmhub.io/tempo-coordinator-k8s/libraries/tempo_api
