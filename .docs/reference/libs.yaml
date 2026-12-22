@@ -2004,6 +2004,18 @@ interfaces:
   description: Manage S3 (and Azure Blob Storage / GCS) credentials and metadata.
   tags:
   - data
+- name: object-storage-charmlib
+  status: recommended
+  url: https://pypi.org/project/object-storage-charmlib
+  docs: https://github.com/canonical/object-storage-integrator/blob/main/lib/README.md
+  src: https://github.com/canonical/object-storage-integrator/tree/main/lib
+  kind: PyPI
+  rel_name: azure_storage
+  rel_url_charmhub: https://charmhub.io/integrations/azure_storage
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_storage/v0/
+  description: Manage S3 (and Azure Blob Storage / GCS) credentials and metadata.
+  tags:
+  - data
 - name: charmlibs.interfaces.k8s_backup_target
   status: recommended
   url: https://pypi.org/project/charmlibs-interfaces-k8s-backup-target
@@ -2028,6 +2040,20 @@ interfaces:
   rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/v0/
   description: Database charms from the Data Platform Team recommend using the generic
     ``data_platform_libs.data_interfaces`` library to implement the interface.
+  tags:
+  - data
+  - identity-auth
+- name: charms.azure_auth_integrator.azure_service_principal
+  status: ''
+  url: https://charmhub.io/azure-auth-integrator/libraries/azure_service_principal
+  docs: ''
+  src: https://github.com/canonical/azure-auth-integrator
+  kind: Charmhub
+  rel_name: azure_service_principal
+  rel_url_charmhub: https://charmhub.io/integrations/azure_service_principal
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/azure_service_principal/v0/
+  description: Get Microsoft Entra ID service principal credentials from the Azure auth
+    integrator.
   tags:
   - data
   - identity-auth
