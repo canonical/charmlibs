@@ -79,6 +79,7 @@ if {{cookiecutter._interface}}:  # noqa: F821
     shutil.rmtree(pathlib.Path('tests', 'integration', 'charms', 'k8s-charm'))
     shutil.rmtree(pathlib.Path('tests', 'integration', 'charms', 'machine-charm'))
 else:  # Not an interface library.
+    shutil.rmtree('interface')
     shutil.rmtree('testing')
     # General libraries only use the k8s and machine test charms.
     shutil.rmtree(pathlib.Path('tests', 'integration', 'charms', 'provider-charm'))
