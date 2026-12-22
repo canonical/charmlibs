@@ -184,7 +184,7 @@ def test_new_request_does_not_overwrite_state_if_queue_not_empty(
 def test_relation_changed_without_grant_does_not_run_operation(
     ctx: Context[RollingOpsCharm],
 ):
-    remote_unit_name = f'{ctx.app_name}/1'
+    remote_unit_name = 'charm/1'
     queue = _make_operation_queue(callback_id='_failed_restart', kwargs={}, max_retry=3)
     peer = PeerRelation(
         endpoint='restart',
@@ -207,8 +207,8 @@ def test_relation_changed_without_grant_does_not_run_operation(
 
 
 def test_lock_complete_pops_head(ctx: Context[RollingOpsCharm]):
-    remote_unit_name = f'{ctx.app_name}/1'
-    local_unit_name = f'{ctx.app_name}/0'
+    remote_unit_name = 'charm/1'
+    local_unit_name = 'charm/0'
     queue = _make_operation_queue(callback_id='_restart', kwargs={}, max_retry=0)
     peer = PeerRelation(
         endpoint='restart',
@@ -234,8 +234,8 @@ def test_lock_complete_pops_head(ctx: Context[RollingOpsCharm]):
 def test_successful_operation_leaves_state_request_when_more_ops_remain(
     ctx: Context[RollingOpsCharm],
 ):
-    local_unit_name = f'{ctx.app_name}/0'
-    remote_unit_name = f'{ctx.app_name}/1'
+    local_unit_name = 'charm/0'
+    remote_unit_name = 'charm/1'
     queue = _OperationQueue()
     op1 = _Operation.create(callback_id='_restart', kwargs={}, max_retry=None)
     op2 = _Operation.create(callback_id='_failed_restart', kwargs={}, max_retry=None)
@@ -277,8 +277,8 @@ def test_lock_retry_marks_retry(
     callback_id: str,
     lock_intent: LockIntent,
 ):
-    remote_unit_name = f'{ctx.app_name}/1'
-    local_unit_name = f'{ctx.app_name}/0'
+    remote_unit_name = 'charm/1'
+    local_unit_name = 'charm/0'
     queue = _make_operation_queue(callback_id=callback_id, kwargs={}, max_retry=3)
     peer = PeerRelation(
         endpoint='restart',
@@ -320,8 +320,8 @@ def test_lock_retry_drops_when_max_retry_reached(
     ctx: Context[RollingOpsCharm],
     callback_id: str,
 ):
-    remote_unit_name = f'{ctx.app_name}/1'
-    local_unit_name = f'{ctx.app_name}/0'
+    remote_unit_name = 'charm/1'
+    local_unit_name = 'charm/0'
 
     queue = _OperationQueue()
     op1 = _Operation.create(callback_id=callback_id, kwargs={}, max_retry=3)
@@ -366,7 +366,7 @@ def test_lock_grant_and_release(
     state = ctx.run(ctx.on.leader_elected(), state_in)
     databag = _app_databag(state, peer)
 
-    unit_name = f'{ctx.app_name}/1'
+    unit_name = 'charm/1'
     assert unit_name in databag['granted_unit']
     assert databag['granted_at'] is not None
 
@@ -376,7 +376,7 @@ def test_scheduling_does_nothing_if_lock_already_granted(
     ctx: Context[RollingOpsCharm],
 ):
     queue = _make_operation_queue(callback_id='_failed_restart', kwargs={}, max_retry=3)
-    remote_unit_name = f'{ctx.app_name}/1'
+    remote_unit_name = 'charm/1'
     now_timestamp_str = str(now_timestamp().timestamp())
     peer = PeerRelation(
         endpoint='restart',
@@ -428,7 +428,7 @@ def test_schedule_picks_retry_hold(
     state_out = ctx.run(ctx.on.leader_elected(), state_in)
 
     databag = _app_databag(state_out, peer)
-    remote_unit_name = f'{ctx.app_name}/3'
+    remote_unit_name = 'charm/3'
     assert databag['granted_unit'] == remote_unit_name
 
 
@@ -455,7 +455,7 @@ def test_schedule_picks_oldest_requested_at_among_requests(
 
     state_out = ctx.run(ctx.on.leader_elected(), state_in)
     databag = _app_databag(state_out, peer)
-    remote_unit_name = f'{ctx.app_name}/2'
+    remote_unit_name = 'charm/2'
     assert databag['granted_unit'] == remote_unit_name
 
 
@@ -487,7 +487,7 @@ def test_schedule_picks_oldest_executed_at_among_retries_when_no_requests(
     state_out = ctx.run(ctx.on.leader_elected(), state_in)
 
     databag = _app_databag(state_out, peer)
-    remote_unit_name = f'{ctx.app_name}/2'
+    remote_unit_name = 'charm/2'
     assert databag['granted_unit'] == remote_unit_name
 
 
@@ -513,7 +513,7 @@ def test_schedule_prioritizes_requests_over_retries(
     state_out = ctx.run(ctx.on.leader_elected(), state_in)
 
     databag = _app_databag(state_out, peer)
-    remote_unit_name = f'{ctx.app_name}/2'
+    remote_unit_name = 'charm/2'
     assert databag['granted_unit'] == remote_unit_name
 
 

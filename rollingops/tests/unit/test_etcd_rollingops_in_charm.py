@@ -238,7 +238,7 @@ def test_state_peer_is_granted(ctx: Context[RollingOpsCharm]):
     peer_rel = PeerRelation(
         endpoint='restart',
         local_app_data={
-            'granted_unit': f'{ctx.app_name}/0',
+            'granted_unit': 'charm/0',
         },
         local_unit_data={
             'state': 'retry-release',
