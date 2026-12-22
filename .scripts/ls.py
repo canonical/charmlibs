@@ -380,7 +380,8 @@ def _get_lib_docs_url(category: str, root: pathlib.Path, path: pathlib.Path) -> 
     lib = _get_lib_name('interfaces', root, path)
     if not lib:
         return ''
-    if lib.startswith('charmlibs.'):
+    # The library for this interface can be in another interface's directory.
+    if lib.startswith('charmlibs.') and _is_package(root / path):
         return _get_docs_url('packages', root, path)
     return _lib_docs_urls().get(lib, '')
 

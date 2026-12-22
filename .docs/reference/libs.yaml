@@ -1699,9 +1699,21 @@ interfaces:
   docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/service-mesh
   src: https://github.com/canonical/charmlibs/tree/main/interfaces/service_mesh
   kind: PyPI
+  rel_name: cross_model_mesh
+  rel_url_charmhub: https://charmhub.io/integrations/cross_model_mesh
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/cross_model_mesh/v0/
+  description: Enroll charms onto a service mesh and provision network policies.
+  tags:
+  - networking
+- name: charmlibs.interfaces.service_mesh
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-service-mesh
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/service-mesh
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/service_mesh
+  kind: PyPI
   rel_name: service_mesh
   rel_url_charmhub: https://charmhub.io/integrations/service_mesh
-  rel_url_schema: ''
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/service_mesh/v0/
   description: Enroll charms onto a service mesh and provision network policies.
   tags:
   - networking
@@ -1713,7 +1725,7 @@ interfaces:
   kind: Charmhub
   rel_name: service_mesh
   rel_url_charmhub: https://charmhub.io/integrations/service_mesh
-  rel_url_schema: ''
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/service_mesh/v0/
   description: Deprecated in favour of ``charmlibs.interfaces.service_mesh``.
   tags:
   - networking
@@ -1885,8 +1897,8 @@ interfaces:
   src: https://github.com/canonical/charmlibs/tree/main/interfaces/istio_request_auth
   kind: PyPI
   rel_name: istio_request_auth
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/istio_request_auth
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_request_auth/v0/
   description: Configure Istio RequestAuthentication resources via relation data.
   tags:
   - identity-auth
@@ -1898,8 +1910,8 @@ interfaces:
   src: https://github.com/canonical/charmed-service-mesh-helpers
   kind: PyPI
   rel_name: istio_request_auth
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/istio_request_auth
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_request_auth/v0/
   description: Deprecated in favour of charmlibs.interfaces.istio_request_auth.
   tags:
   - identity-auth
@@ -1911,8 +1923,8 @@ interfaces:
   src: https://github.com/canonical/charmlibs/tree/main/interfaces/gateway_metadata
   kind: PyPI
   rel_name: gateway_metadata
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/gateway_metadata
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/gateway_metadata/v0/
   description: Share Kubernetes Gateway API workload metadata between charms.
   tags:
   - networking
@@ -1923,8 +1935,8 @@ interfaces:
   src: https://github.com/canonical/charmed-service-mesh-helpers
   kind: PyPI
   rel_name: gateway_metadata
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/gateway_metadata
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/gateway_metadata/v0/
   description: Deprecated in favour of ``charmlibs.interfaces.gateway_metadata``.
   tags:
   - networking
@@ -1972,8 +1984,8 @@ interfaces:
   src: https://github.com/canonical/charmlibs/tree/main/interfaces/istio_ingress_route
   kind: PyPI
   rel_name: istio_ingress_route
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/istio_ingress_route
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_ingress_route/v0/
   description: Advanced ingress routing through the istio-ingress-k8s charm with multi-port
     listeners and gRPC support.
   tags:
@@ -1986,8 +1998,8 @@ interfaces:
   src: https://github.com/canonical/istio-ingress-k8s-operator
   kind: Charmhub
   rel_name: istio_ingress_route
-  rel_url_charmhub: ''
-  rel_url_schema: ''
+  rel_url_charmhub: https://charmhub.io/integrations/istio_ingress_route
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_ingress_route/v0/
   description: Deprecated in favour of ``charmlibs.interfaces.istio_ingress_route``.
   tags:
   - ingress

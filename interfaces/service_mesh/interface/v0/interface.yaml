@@ -1,0 +1,48 @@
+name: service_mesh
+version: 0
+status: published
+lib: charmlibs.interfaces.service_mesh
+summary: Put a charm on a service mesh and ask the mesh to allow traffic to it.
+description: |
+  The `service_mesh` interface enrols a charm in a Charmed Service Mesh and lets it say which traffic the mesh should allow to it.
+  The provider charm manages the mesh and sends the labels that put a charm's pods on the mesh. The requirer charm applies those labels, and sends the access policies that the mesh should enforce for traffic from the applications related to it.
+
+# Each entry has the charm's `name` and its repository's `url`.
+providers:
+  - name: istio-beacon-k8s
+    url: https://github.com/canonical/service-mesh/tree/main/charms/istio-beacon-k8s
+requirers:
+  - name: alertmanager-k8s
+    url: https://github.com/canonical/alertmanager-k8s-operator
+  - name: avalanche-k8s
+    url: https://github.com/canonical/avalanche-k8s-operator
+  - name: blackbox-exporter-k8s
+    url: https://github.com/canonical/blackbox-exporter-k8s-operator
+  - name: catalogue-k8s
+    url: https://github.com/canonical/catalogue-k8s-operator/tree/main/charm
+  - name: dex-auth
+    url: https://github.com/canonical/dex-auth-operator
+  - name: envoy
+    url: https://github.com/canonical/envoy-operator
+  - name: grafana-k8s
+    url: https://github.com/canonical/grafana-k8s-operator
+  - name: k6-k8s
+    url: https://github.com/canonical/k6-k8s-operator
+  - name: loki-coordinator-k8s
+    url: https://github.com/canonical/loki-operators/tree/main/coordinator
+  - name: metacontroller-operator
+    url: https://github.com/canonical/metacontroller-operator
+  - name: mimir-coordinator-k8s
+    url: https://github.com/canonical/mimir-operators/tree/main/coordinator
+  - name: oidc-gatekeeper
+    url: https://github.com/canonical/oidc-gatekeeper-operator
+  - name: opentelemetry-collector-k8s
+    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
+  - name: parca-k8s
+    url: https://github.com/canonical/parca-k8s-operator
+  - name: tempo-coordinator-k8s
+    url: https://github.com/canonical/tempo-operators/tree/main/coordinator
+  - name: training-operator
+    url: https://github.com/canonical/training-operator
+
+maintainer: service-mesh

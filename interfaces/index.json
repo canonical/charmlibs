@@ -99,6 +99,20 @@
     "status": "published"
   },
   {
+    "name": "cross_model_mesh",
+    "version": "0",
+    "lib": "charmlibs.interfaces.service_mesh",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-service-mesh",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/service-mesh",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/cross_model_mesh/",
+    "summary": "Share an application's real name and model over a cross-model relation.",
+    "description": "The `cross_model_mesh` interface allows a charm to tell an application in another model its real application name and model name, which Juju doesn't provide over a cross-model relation.\nThe requirer charm sends its names, and the provider charm uses them as the source in the access policies that it sends over the `service_mesh` interface, so that the mesh allows traffic from the requirer.",
+    "tags": [
+      "networking"
+    ],
+    "status": "published"
+  },
+  {
     "name": "database_backup",
     "version": "0",
     "lib": "",
@@ -270,6 +284,20 @@
     "status": "draft"
   },
   {
+    "name": "gateway_metadata",
+    "version": "0",
+    "lib": "charmlibs.interfaces.gateway_metadata",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-gateway-metadata",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/gateway-metadata",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/gateway_metadata/",
+    "summary": "Share the names of a Gateway API workload's Kubernetes resources.",
+    "description": "The `gateway_metadata` interface allows a charm that manages a Kubernetes Gateway API `Gateway` to tell other charms where its Gateway workload is: its namespace, the name of the `Gateway` resource, and the names of the Deployment and ServiceAccount that run it.\nThe provider charm (an ingress gateway charm) publishes the metadata, and requirer charms use it to attach their own resources to the Gateway, such as routes, and to refer to the Gateway workload in authorization policies.",
+    "tags": [
+      "networking"
+    ],
+    "status": "published"
+  },
+  {
     "name": "grafana_auth",
     "version": "0",
     "lib": "charms.grafana_k8s.grafana_auth",
@@ -370,6 +398,21 @@
     "status": "draft"
   },
   {
+    "name": "istio_ingress_route",
+    "version": "0",
+    "lib": "charmlibs.interfaces.istio_ingress_route",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-istio-ingress-route",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/istio-ingress-route",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_ingress_route/",
+    "summary": "Ask an Istio ingress gateway for listeners and HTTP and gRPC routes.",
+    "description": "The `istio_ingress_route` interface allows a charm to ask the istio-ingress-k8s gateway for ingress that the `ingress` interface can't express: several ports, HTTP and gRPC listeners, path and gRPC method matches, URL rewrites, and redirects.\nThe requirer charm sends its listeners and routes, which the provider turns into Kubernetes Gateway API resources, and the provider sends back the gateway's external address and whether it serves TLS.",
+    "tags": [
+      "ingress",
+      "networking"
+    ],
+    "status": "published"
+  },
+  {
     "name": "istio_metadata",
     "version": "0",
     "lib": "charmlibs.interfaces.istio_metadata",
@@ -382,6 +425,21 @@
       "networking"
     ],
     "status": "draft"
+  },
+  {
+    "name": "istio_request_auth",
+    "version": "0",
+    "lib": "charmlibs.interfaces.istio_request_auth",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-istio-request-auth",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/istio-request-auth",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/istio_request_auth/",
+    "summary": "Ask an Istio ingress gateway to validate JWTs for a charm.",
+    "description": "The `istio_request_auth` interface allows a charm to tell an Istio ingress gateway charm which JWT issuers it trusts, so that Istio validates the JWTs on requests through the gateway and copies their claims to request headers.\nThe requirer charm sends its JWT rules, and the provider charm (the ingress gateway) turns each requirer's rules into an Istio `RequestAuthentication` resource for its gateway.",
+    "tags": [
+      "identity-auth",
+      "networking"
+    ],
+    "status": "published"
   },
   {
     "name": "jwt",
@@ -781,6 +839,20 @@
       "telco"
     ],
     "status": "draft"
+  },
+  {
+    "name": "service_mesh",
+    "version": "0",
+    "lib": "charmlibs.interfaces.service_mesh",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-service-mesh",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/service-mesh",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/service_mesh/",
+    "summary": "Put a charm on a service mesh and ask the mesh to allow traffic to it.",
+    "description": "The `service_mesh` interface enrols a charm in a Charmed Service Mesh and lets it say which traffic the mesh should allow to it.\nThe provider charm manages the mesh and sends the labels that put a charm's pods on the mesh. The requirer charm applies those labels, and sends the access policies that the mesh should enforce for traffic from the applications related to it.",
+    "tags": [
+      "networking"
+    ],
+    "status": "published"
   },
   {
     "name": "smtp",

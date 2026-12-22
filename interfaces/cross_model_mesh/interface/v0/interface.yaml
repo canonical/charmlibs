@@ -1,0 +1,13 @@
+name: cross_model_mesh
+version: 0
+status: published
+lib: charmlibs.interfaces.service_mesh
+summary: Share an application's real name and model over a cross-model relation.
+description: |
+  The `cross_model_mesh` interface allows a charm to tell an application in another model its real application name and model name, which Juju doesn't provide over a cross-model relation.
+  The requirer charm sends its names, and the provider charm uses them as the source in the access policies that it sends over the `service_mesh` interface, so that the mesh allows traffic from the requirer.
+
+providers: []
+requirers: []
+
+maintainer: service-mesh
