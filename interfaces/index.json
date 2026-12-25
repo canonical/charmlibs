@@ -660,6 +660,20 @@
     "status": "draft"
   },
   {
+    "name": "otlp",
+    "version": "0",
+    "lib": "charmlibs.interfaces.otlp",
+    "lib_url": "https://pypi.org/project/charmlibs-interfaces-otlp",
+    "lib_docs_url": "https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/otlp",
+    "docs_url": "https://canonical.com/juju/docs/charmlibs/reference/interfaces/otlp/",
+    "summary": "Send telemetry to an OTLP endpoint.",
+    "description": "The `otlp` interface allows charms to find the OTLP (OpenTelemetry Protocol) endpoints that they can send logs, metrics and traces to, and to send their Loki and Prometheus alerting and recording rules along with them.\nThe provider charm offers its OTLP endpoints, and the requirer charm sends its rules and its Juju topology.",
+    "tags": [
+      "observability"
+    ],
+    "status": "published"
+  },
+  {
     "name": "postgresql_client",
     "version": "0",
     "lib": "charms.data_platform_libs.data_interfaces",

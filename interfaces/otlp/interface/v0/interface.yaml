@@ -1,0 +1,30 @@
+name: otlp
+version: 0
+status: published
+lib: charmlibs.interfaces.otlp
+summary: Send telemetry to an OTLP endpoint.
+description: |
+  The `otlp` interface allows charms to find the OTLP (OpenTelemetry Protocol) endpoints that they can send logs, metrics and traces to, and to send their Loki and Prometheus alerting and recording rules along with them.
+  The provider charm offers its OTLP endpoints, and the requirer charm sends its rules and its Juju topology.
+
+# Each entry has the charm's `name` and its repository's `url`.
+providers:
+  - name: opentelemetry-collector-k8s
+    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
+requirers:
+  - name: airbyte-k8s
+    url: https://github.com/canonical/airbyte-k8s-operator
+  - name: airflow-coordinator-k8s
+    url: https://github.com/canonical/airflow-coordinator-k8s-operator
+  - name: canonical-livepatch-server-k8s
+    url: https://github.com/canonical/livepatch-server-operators/tree/main/livepatch-k8s-operator
+  - name: envoy-ai-controller-k8s
+    url: https://github.com/canonical/service-mesh
+  - name: envoy-controller-k8s
+    url: https://github.com/canonical/service-mesh
+  - name: opentelemetry-collector
+    url: https://github.com/canonical/opentelemetry-collector-operator
+  - name: opentelemetry-collector-k8s
+    url: https://github.com/canonical/opentelemetry-collector-k8s-operator
+
+maintainer: observability-core

@@ -1559,6 +1559,18 @@ interfaces:
   description: ''
   tags:
   - operations
+- name: charmlibs.interfaces.otlp
+  status: recommended
+  url: https://pypi.org/project/charmlibs-interfaces-otlp
+  docs: https://canonical.com/juju/docs/charmlibs/reference/charmlibs/interfaces/otlp
+  src: https://github.com/canonical/charmlibs/tree/main/interfaces/otlp
+  kind: PyPI
+  rel_name: otlp
+  rel_url_charmhub: https://charmhub.io/integrations/otlp
+  rel_url_schema: https://canonical.com/juju/docs/charmlibs/reference/interfaces/otlp/v0/
+  description: 'Find OTLP endpoints to send telemetry to, and send alerting and recording rules with it.'
+  tags:
+  - observability
 - name: charms.parca.parca_scrape
   status: legacy
   url: https://charmhub.io/parca/libraries/parca_scrape
